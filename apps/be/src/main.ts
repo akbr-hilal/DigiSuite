@@ -87,7 +87,7 @@ async function bootstrap() {
   });
 
   const port = process.env.PORT || 5000;
-  await app.listen(port);
+  await app.listen(port, '0.0.0.0');
   logger.log(`🚀 DigiSuite Core Backend Engine running on: http://localhost:${port}/api/v1`);
   logger.log(`📚 Swagger API Documentation available on: http://localhost:${port}/docs`);
 }

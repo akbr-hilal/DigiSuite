@@ -84,7 +84,8 @@ const entities = [
       useFactory: async (configService: ConfigService) => {
         const databaseUrl = configService.get<string>('DATABASE_URL');
         const nodeEnv = configService.get<string>('NODE_ENV', 'development');
-        const isCloudEnv = nodeEnv === 'production' || nodeEnv === 'staging';
+        const dbSsl = configService.get<string>('DB_SSL', 'false') === 'true';
+        const ssl = dbSsl ? { rejectUnauthorized: false } : false;
 
         const host = configService.get<string>('DB_HOST', 'localhost');
         const port = configService.get<number>('DB_PORT', 5433);
@@ -97,7 +98,7 @@ const entities = [
           const clientConfig: any = databaseUrl
             ? {
                 connectionString: databaseUrl,
-                ssl: isCloudEnv ? { rejectUnauthorized: false } : false,
+                ssl,
               }
             : {
                 host,
@@ -105,7 +106,7 @@ const entities = [
                 user: username,
                 password,
                 database,
-                ssl: isCloudEnv ? { rejectUnauthorized: false } : false,
+                ssl,
               };
 
           const client = new Client(clientConfig);
@@ -134,7 +135,7 @@ const entities = [
 
         return {
           ...baseConnectionConfig,
-          ssl: isCloudEnv ? { rejectUnauthorized: false } : false,
+          ssl,
           entities,
           synchronize: nodeEnv !== 'production', // Auto sync multi-schema tables in dev/staging
           autoLoadEntities: true,

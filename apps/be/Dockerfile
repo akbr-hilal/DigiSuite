@@ -32,6 +32,7 @@ ENV NODE_ENV=production
 # Copy root workspace manifests
 COPY package.json yarn.lock tsconfig.base.json ./
 COPY apps/be/package.json ./apps/be/
+COPY apps/fe/package.json ./apps/fe/
 
 # Install production dependencies only
 RUN yarn install --production --frozen-lockfile && yarn cache clean
