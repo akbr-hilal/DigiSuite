@@ -10,7 +10,7 @@ COPY apps/be/package.json ./apps/be/
 COPY apps/fe/package.json ./apps/fe/
 
 # Install dependencies for monorepo
-RUN yarn install --frozen-lockfile
+RUN yarn install
 
 # Copy frontend source
 COPY apps/fe ./apps/fe
