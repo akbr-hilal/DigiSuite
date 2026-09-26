@@ -9,7 +9,8 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['var(--font-poppins)', 'Poppins', 'system-ui', 'sans-serif'],
+        sans: ['Poppins', 'var(--font-poppins)', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        poppins: ['Poppins', 'sans-serif'],
       },
       colors: {
         brand: {
