@@ -8,6 +8,7 @@ RUN apk add --no-cache libc6-compat
 COPY package.json yarn.lock tsconfig.base.json ./
 COPY apps/be/package.json ./apps/be/
 COPY apps/fe/package.json ./apps/fe/
+COPY postcss.config.js postcss.config.mjs tailwind.config.js ./
 
 # Install dependencies for monorepo
 RUN yarn install
