@@ -1,0 +1,24 @@
+{
+  "name": "digisuite-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DigiSuite Monorepo - Enterprise Modular Platform (DigiPoS, DigiStock, CashDigi & Future Modules)",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "yarn workspace @digisuite/be dev & yarn workspace @digisuite/fe dev",
+    "be:dev": "yarn workspace @digisuite/be dev",
+    "be:build": "yarn workspace @digisuite/be build",
+    "fe:dev": "yarn workspace @digisuite/fe dev",
+    "fe:build": "yarn workspace @digisuite/fe build",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "build": "yarn be:build && yarn fe:build",
+    "test": "yarn workspace @digisuite/be test"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.3"
+  }
+}

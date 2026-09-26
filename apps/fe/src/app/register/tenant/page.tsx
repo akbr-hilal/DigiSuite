@@ -1,0 +1,266 @@
+'use client';
+
+import { useState, useEffect, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import Image from 'next/image';
+import { Building, Store, Phone, ArrowRight, AlertCircle, Link2, Globe, Tag } from 'lucide-react';
+import { useAuthStore } from '@/store/auth-store';
+import { authApi } from '@/services/api/auth-api';
+import { categoryApi, BusinessCategoryItem } from '@/services/api/category-api';
+
+const slugify = (text: string): string => {
+  return text
+    .toString()
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/[^\w\-]+/g, '')
+    .replace(/\-\-+/g, '-')
+    .replace(/^-+/, '')
+    .replace(/-+$/, '');
+};
+
+function TenantSetupContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const ownerId = searchParams.get('ownerId') || '';
+
+  const { setAuthSession } = useAuthStore();
+
+  const [tenantName, setTenantName] = useState('');
+  const [slug, setSlug] = useState('');
+  const [isCustomSlug, setIsCustomSlug] = useState(false);
+
+  const [businessType, setBusinessType] = useState('Retail & Perdagangan');
+  const [waNumber, setWaNumber] = useState('');
+  const [initialStoreName, setInitialStoreName] = useState('');
+  const [initialStoreCode, setInitialStoreCode] = useState('');
+  const [isCustomStoreCode, setIsCustomStoreCode] = useState(false);
+  const [categoriesList, setCategoriesList] = useState<BusinessCategoryItem[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+
+  useEffect(() => {
+    categoryApi
+      .getActiveCategories()
+      .then((data) => {
+        setCategoriesList(data);
+        if (data.length > 0) {
+          setBusinessType(data[0].name);
+        }
+      })
+      .catch((err) => console.error('Failed to load categories:', err));
+  }, []);
+
+  const handleTenantNameChange = (val: string) => {
+    setTenantName(val);
+    if (!isCustomSlug) {
+      setSlug(slugify(val));
+    }
+    if (!isCustomStoreCode) {
+      const words = val.trim().split(/\s+/);
+      let initials = '';
+      if (words.length >= 2 && words[0] && words[1]) {
+        initials = (words[0][0] + words[1][0] + (words[2]?.[0] || '')).toUpperCase();
+      } else if (val.trim().length >= 3) {
+        initials = val.trim().substring(0, 3).toUpperCase();
+      } else {
+        initials = 'OTL';
+      }
+      setInitialStoreCode(`${initials.replace(/[^A-Z0-9]/g, 'OTL')}-001`);
+    }
+  };
+
+  const handleSlugChange = (val: string) => {
+    setIsCustomSlug(true);
+    setSlug(slugify(val));
+  };
+
+  const handleStoreCodeChange = (val: string) => {
+    setIsCustomStoreCode(true);
+    setInitialStoreCode(val.toUpperCase().replace(/[^A-Z0-9\-]/g, ''));
+  };
+
+  const handleSetupTenant = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMessage('');
+    setIsLoading(true);
+
+    try {
+      const data = await authApi.setupTenant({
+        ownerId,
+        tenantName,
+        slug: slug || slugify(tenantName),
+        businessType,
+        waNumber,
+        initialStoreName,
+        initialStoreCode,
+      });
+
+      // Save real user session & tokens to Redux Toolkit store & localStorage
+      setAuthSession(data.user, data.accessToken, data.refreshToken);
+
+      router.push('/dashboard');
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Gagal terhubung ke server DigiSuite.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-6 font-sans">
+      <div className="w-full max-w-lg space-y-6">
+        {/* Header Branding */}
+        <div className="text-center space-y-3">
+          <div className="flex justify-center">
+            <Image
+              src="/logo/logo-digisuite.png"
+              alt="DigiSuite Logo"
+              width={160}
+              height={45}
+              className="h-10 w-auto object-contain brightness-0 invert"
+              priority
+            />
+          </div>
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0093E5]/10 border border-[#0093E5]/20 text-[#0093E5] text-xs font-bold">
+            <Building className="w-3.5 h-3.5" /> Langkah 2: Profil Perusahaan / Usaha Tenant
+          </div>
+          <p className="text-xs text-slate-400">
+            Lengkapi data usaha & identifier slug URL unik untuk mengaktifkan modul DigiSuite.
+          </p>
+        </div>
+
+        {errorMessage && (
+          <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-bold flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+            <span>{errorMessage}</span>
+          </div>
+        )}
+
+        {/* Tenant Setup Form */}
+        <form onSubmit={handleSetupTenant} className="bg-slate-900 border border-slate-800 rounded-3xl p-8 space-y-4 shadow-2xl">
+          <div>
+            <label className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center gap-1.5">
+              <Building className="w-3.5 h-3.5 text-[#0093E5]" /> Nama Perusahaan / Toko Usaha
+            </label>
+            <input
+              type="text"
+              required
+              placeholder="Kopi Kenangan Sejahtera"
+              value={tenantName}
+              onChange={(e) => handleTenantNameChange(e.target.value)}
+              className="w-full px-4 py-3 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-[#0093E5] font-medium"
+            />
+          </div>
+
+          {/* Dedicated Tenant Unique Slug Field */}
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                <Link2 className="w-3.5 h-3.5 text-amber-400" /> Slug Unik Tenant (URL Identifier)
+              </label>
+              <span className="text-[10px] text-slate-500 font-mono">Unique Key (Auto-Generated)</span>
+            </div>
+            <input
+              type="text"
+              required
+              placeholder="kopi-kenangan-sejahtera"
+              value={slug}
+              onChange={(e) => handleSlugChange(e.target.value)}
+              className="w-full px-4 py-3 bg-slate-950 border border-slate-800 rounded-xl text-xs text-amber-300 focus:outline-none focus:border-amber-400 font-mono"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center gap-1.5">
+              <Store className="w-3.5 h-3.5 text-[#0093E5]" /> Kategori Sektor Bisnis
+            </label>
+            <select
+              value={businessType}
+              onChange={(e) => setBusinessType(e.target.value)}
+              className="w-full px-4 py-3 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-[#0093E5]"
+            >
+              {categoriesList.length === 0 ? (
+                <option value="Retail & Perdagangan">Retail & Perdagangan</option>
+              ) : (
+                categoriesList.map((cat) => (
+                  <option key={cat.id} value={cat.name}>
+                    {cat.name}
+                  </option>
+                ))
+              )}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center gap-1.5">
+              <Phone className="w-3.5 h-3.5 text-[#0093E5]" /> Nomor WhatsApp Resmi Usaha
+            </label>
+            <input
+              type="text"
+              required
+              placeholder="081234567890"
+              value={waNumber}
+              onChange={(e) => setWaNumber(e.target.value)}
+              className="w-full px-4 py-3 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-[#0093E5] font-mono"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center gap-1.5">
+                <Store className="w-3.5 h-3.5 text-[#0093E5]" /> Nama Cabang Pertama
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="Barokah Balokang"
+                value={initialStoreName}
+                onChange={(e) => setInitialStoreName(e.target.value)}
+                className="w-full px-4 py-3 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-[#0093E5]"
+              />
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                  <Tag className="w-3.5 h-3.5 text-amber-400" /> Kode Cabang Toko
+                </label>
+                <span className="text-[10px] text-slate-500 font-mono">Custom Prefix</span>
+              </div>
+              <input
+                type="text"
+                required
+                placeholder="KPN-001"
+                value={initialStoreCode}
+                onChange={(e) => handleStoreCodeChange(e.target.value)}
+                className="w-full px-4 py-3 bg-slate-950 border border-slate-800 rounded-xl text-xs text-amber-300 focus:outline-none focus:border-amber-400 font-mono uppercase"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#00507C] to-[#0093E5] hover:from-[#003d61] hover:to-[#0082cb] text-white font-extrabold text-xs transition-all shadow-xl flex items-center justify-center gap-2 mt-4"
+          >
+            {isLoading ? 'Mengaktifkan Sesi Suite...' : 'Selesaikan & Masuk Dashboard'} <ArrowRight className="w-4 h-4" />
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+export default function TenantSetupPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center text-white text-xs font-mono">
+        Memuat Form Setup Tenant...
+      </div>
+    }>
+      <TenantSetupContent />
+    </Suspense>
+  );
+}

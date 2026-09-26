@@ -1,0 +1,707 @@
+import { Injectable, OnModuleInit, Logger } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { ConfigService } from '@nestjs/config';
+import * as bcrypt from 'bcryptjs';
+import { User } from './entities/iam/user.entity';
+import { Role } from './entities/iam/role.entity';
+import { RolePermission } from './entities/iam/role-permission.entity';
+import { BusinessCategory } from './entities/tenant/business-category.entity';
+import { SubscriptionPlan } from './entities/tenant/subscription-plan.entity';
+import { PromoCoupon } from './entities/tenant/promo-coupon.entity';
+import { ModuleRegistry } from './entities/module/module-registry.entity';
+import { SupportTicketCategory } from './entities/tenant/support-ticket-category.entity';
+import { SupportTicket } from './entities/tenant/support-ticket.entity';
+import { NotificationTemplate } from './entities/tenant/notification-template.entity';
+import { PosCategory } from './entities/tenant/pos-category.entity';
+import { PosProduct } from './entities/tenant/pos-product.entity';
+
+@Injectable()
+export class SuperAdminSeederService implements OnModuleInit {
+  private readonly logger = new Logger('SuperAdminSeeder');
+
+  constructor(
+    @InjectRepository(User)
+    private readonly userRepository: Repository<User>,
+    @InjectRepository(Role)
+    private readonly roleRepository: Repository<Role>,
+    @InjectRepository(RolePermission)
+    private readonly rolePermissionRepository: Repository<RolePermission>,
+    @InjectRepository(BusinessCategory)
+    private readonly categoryRepository: Repository<BusinessCategory>,
+    @InjectRepository(SubscriptionPlan)
+    private readonly planRepository: Repository<SubscriptionPlan>,
+    @InjectRepository(PromoCoupon)
+    private readonly promoRepository: Repository<PromoCoupon>,
+    @InjectRepository(ModuleRegistry)
+    private readonly moduleRegistryRepository: Repository<ModuleRegistry>,
+    @InjectRepository(SupportTicketCategory)
+    private readonly ticketCatRepository: Repository<SupportTicketCategory>,
+    @InjectRepository(SupportTicket)
+    private readonly ticketRepository: Repository<SupportTicket>,
+    @InjectRepository(NotificationTemplate)
+    private readonly notificationTplRepository: Repository<NotificationTemplate>,
+    @InjectRepository(PosCategory)
+    private readonly posCatRepository: Repository<PosCategory>,
+    @InjectRepository(PosProduct)
+    private readonly posProdRepository: Repository<PosProduct>,
+    private readonly configService: ConfigService,
+  ) {}
+
+  async onModuleInit() {
+    await this.seedSuperAdmin();
+    await this.seedDefaultRoles();
+    await this.seedBusinessCategories();
+    await this.seedModuleCatalog();
+    await this.seedSubscriptionPlans();
+    await this.seedPromoCoupons();
+    await this.seedSupportTicketCategories();
+    await this.clearSampleSupportTickets();
+    await this.seedNotificationTemplates();
+    await this.seedSamplePosData();
+  }
+
+  async clearSampleSupportTickets() {
+    try {
+      const result = await this.ticketRepository.delete({ tenantId: 'TNT-KOPI-01' });
+      if (result.affected && result.affected > 0) {
+        this.logger.log(`🧹 [Support Ticket Cleanup] ${result.affected} sampel tiket support dummy berhasil dibersihkan.`);
+      }
+    } catch (e: any) {}
+  }
+
+  async seedSuperAdmin() {
+    try {
+      const existingSuperAdmin = await this.userRepository.findOne({
+        where: { role: 'SUPERADMIN' },
+      });
+
+      if (existingSuperAdmin) {
+        this.logger.log(`✅ [SuperAdmin Seeder] Akun SuperAdmin ('${existingSuperAdmin.email}') sudah ada di database.`);
+        return;
+      }
+
+      const email = this.configService.get<string>('SUPERADMIN_EMAIL', 'ceo@digitalink.id');
+      const rawPassword = this.configService.get<string>('SUPERADMIN_PASSWORD', 'SuperAdmin_Secret_Pass_2026!');
+      const name = this.configService.get<string>('SUPERADMIN_NAME', 'CEO PT DigitaLink');
+      const phoneNumber = this.configService.get<string>('SUPERADMIN_PHONE', '081299998888');
+
+      const hashedPassword = await bcrypt.hash(rawPassword, 12);
+
+      const superAdminUser = this.userRepository.create({
+        email,
+        password: hashedPassword,
+        name,
+        phoneNumber,
+        role: 'SUPERADMIN',
+        isSuperAdmin: true,
+        tenantId: 'INTERNAL_DIGITALINK',
+        assignedModules: ['DIGIPOS', 'DIGISTOCK', 'CASHDIGI', 'DIGICRM', 'DIGITAX', 'DIGIHR'],
+      });
+
+      await this.userRepository.save(superAdminUser);
+      this.logger.log(`🎉 [SuperAdmin Seeder] Akun SuperAdmin CEO berhasil di-seed otomatis! (Email: ${email})`);
+    } catch (error: any) {
+      this.logger.error(`❌ [SuperAdmin Seeder] Gagal seeding SuperAdmin: ${error?.message}`);
+    }
+  }
+
+  async seedDefaultRoles() {
+    try {
+      const count = await this.roleRepository.count();
+      if (count > 0) return;
+
+      const roles = [
+        {
+          code: 'OWNER',
+          name: 'Owner (Pemilik Usaha)',
+          description: 'Akses penuh ke seluruh modul, manajemen tim, pengaturan tenant, dan laporan keuangan.',
+          isSystemDefault: true,
+        },
+        {
+          code: 'ADMIN',
+          name: 'Admin Tenant (Pengelola)',
+          description: 'Akses operasional tinggi untuk membantu owner mengelola cabang, staf, dan katalog.',
+          isSystemDefault: true,
+        },
+        {
+          code: 'KASIR',
+          name: 'Kasir POS (Front Office)',
+          description: 'Akses khusus modul DigiPoS untuk pemrosesan transaksi kasir dan shift laci kas.',
+          isSystemDefault: true,
+        },
+        {
+          code: 'GUDANG',
+          name: 'Staf Gudang (Logistik)',
+          description: 'Akses modul DigiStock untuk pengelolaan persediaan, stock opname, dan mutasi barang.',
+          isSystemDefault: true,
+        },
+        {
+          code: 'FINANCE',
+          name: 'Staf Keuangan (Finance)',
+          description: 'Akses modul CashDigi untuk pembukuan kas, tagihan invoice, dan laporan keuangan.',
+          isSystemDefault: true,
+        },
+      ];
+
+      for (const r of roles) {
+        const savedRole = await this.roleRepository.save(this.roleRepository.create(r));
+
+        // Seed default permissions per role
+        if (r.code === 'KASIR') {
+          const kasirPerms = [
+            { roleId: savedRole.id, moduleCode: 'DIGIPOS', permissionKey: 'digipos:checkout', isAllowed: true },
+            { roleId: savedRole.id, moduleCode: 'DIGIPOS', permissionKey: 'digipos:open_shift', isAllowed: true },
+            { roleId: savedRole.id, moduleCode: 'DIGIPOS', permissionKey: 'digipos:void_order', isAllowed: false },
+            { roleId: savedRole.id, moduleCode: 'DIGIPOS', permissionKey: 'digipos:apply_discount', isAllowed: true },
+          ];
+          await this.rolePermissionRepository.save(this.rolePermissionRepository.create(kasirPerms));
+        }
+      }
+
+      this.logger.log(`🎉 [Role Seeder] 5 Default System Roles (OWNER, ADMIN, KASIR, GUDANG, FINANCE) berhasil di-seed!`);
+    } catch (error: any) {
+      this.logger.error(`❌ [Role Seeder] Gagal seeding default roles: ${error?.message}`);
+    }
+  }
+
+  async seedBusinessCategories() {
+    try {
+      const count = await this.categoryRepository.count();
+      if (count > 0) return;
+
+      const defaultCategories = [
+        { name: 'Retail & Perdagangan', code: 'RETAIL', description: 'Toko kelontong, minimarket, distro, ATK, pakaian', isActive: true },
+        { name: 'F&B (Kafe, Resto, Kuliner)', code: 'FNB', description: 'Restoran, kafe, kedai kopi, katering, franchise makanan', isActive: true },
+        { name: 'Jasa & Servis', code: 'SERVICES', description: 'Salon, laundry, cuci mobil, bengkel, konsultasi, perbaikan', isActive: true },
+        { name: 'Kesehatan & Kecantikan', code: 'HEALTH_BEAUTY', description: 'Apotek, klinik, toko obat, spa, produk kecantikan', isActive: true },
+        { name: 'Manufaktur & Produksi', code: 'MANUFACTURING', description: 'Pabrik skala kecil, konveksi, percetakan, pengolahan', isActive: true },
+        { name: 'Lainnya', code: 'OTHER', description: 'Sektor usaha umum lainnya', isActive: true },
+      ];
+
+      await this.categoryRepository.save(defaultCategories);
+      this.logger.log(`🎉 [Seeder] 6 Kategori Sektor Bisnis default berhasil di-seed.`);
+    } catch (error: any) {
+      this.logger.error(`❌ [Seeder] Gagal seeding kategori bisnis: ${error?.message}`);
+    }
+  }
+
+  async seedModuleCatalog() {
+    try {
+      const count = await this.moduleRegistryRepository.count();
+      if (count > 0) return;
+
+      const modules = [
+        {
+          code: 'CASHDIGI',
+          name: 'CashDigi',
+          subtitle: 'Pembukuan & Keuangan',
+          description: 'Pencatatan arus kas (cashflow), laba rugi otomatis, neraca keuangan, dan invoice.',
+          iconName: 'Wallet',
+          category: 'KEUANGAN & AKUNTANSI',
+          status: 'ACTIVE',
+          sortOrder: 1,
+          href: '/cashdigi',
+          allowedRoles: ['OWNER', 'ADMIN', 'FINANCE'],
+          featureFlags: { autoJournal: true, exportExcel: true },
+        },
+        {
+          code: 'DIGIPOS',
+          name: 'DigiPoS',
+          subtitle: 'Aplikasi Kasir & Penjualan',
+          description: 'Aplikasi kasir digital multi-cabang, cetak struk thermal, QRIS dinamis, dan manajemen shift.',
+          iconName: 'ShoppingBag',
+          category: 'KASIR & PENJUALAN',
+          status: 'ACTIVE',
+          sortOrder: 2,
+          href: '/digipos',
+          allowedRoles: ['OWNER', 'ADMIN', 'KASIR'],
+          featureFlags: { offlineMode: true, thermalPrint: true, qrisDynamic: true },
+        },
+        {
+          code: 'DIGISTOCK',
+          name: 'DigiStock',
+          subtitle: 'Kontrol Stok & Gudang',
+          description: 'Kontrol stok opname, peringatan stok menipis, pengadaan barang, & pergerakan inventaris.',
+          iconName: 'Warehouse',
+          category: 'INVENTARIS & LOGISTIK',
+          status: 'ACTIVE',
+          sortOrder: 3,
+          href: '/digistock',
+          allowedRoles: ['OWNER', 'ADMIN', 'GUDANG'],
+          featureFlags: { stockAlert: true, barcodeScanner: true },
+        },
+        {
+          code: 'DIGICRM',
+          name: 'DigiCRM',
+          subtitle: 'Loyalitas Pelanggan & WA Marketing',
+          description: 'Program loyalitas poin, segmen pelanggan, dan blast promosi WhatsApp resmi.',
+          iconName: 'Users',
+          category: 'PEMASARAN & CRM',
+          status: 'COMING_SOON',
+          sortOrder: 4,
+          href: '/digicrm',
+          allowedRoles: ['OWNER', 'ADMIN'],
+          featureFlags: { waBroadcast: false },
+        },
+        {
+          code: 'DIGITAX',
+          name: 'DigiTax',
+          subtitle: 'Perpajakan Usaha & PPN',
+          description: 'Kalkulasi otomatis PPN 11%, laporan pajak bulanan, dan integrasi DJP.',
+          iconName: 'FileText',
+          category: 'PERPAJAKAN & LEGAL',
+          status: 'COMING_SOON',
+          sortOrder: 5,
+          href: '/digitax',
+          allowedRoles: ['OWNER', 'FINANCE'],
+          featureFlags: { efaktur: false },
+        },
+        {
+          code: 'DIGIHR',
+          name: 'DigiHR',
+          subtitle: 'Manajemen Karyawan & Payroll',
+          description: 'Absensi GPS/Foto, manajemen shift kerja karyawan, dan hitung gaji bersih otomatis.',
+          iconName: 'UserCheck',
+          category: 'SUMBER DAYA MANUSIA',
+          status: 'COMING_SOON',
+          sortOrder: 6,
+          href: '/digihr',
+          allowedRoles: ['OWNER', 'ADMIN'],
+          featureFlags: { gpsAttendance: false },
+        },
+      ];
+
+      await this.moduleRegistryRepository.save(modules);
+      this.logger.log(`🎉 [Seeder] 6 Katalog Modul DigiSuite berhasil di-seed.`);
+    } catch (error: any) {
+      this.logger.error(`❌ [Seeder] Gagal seeding katalog modul: ${error?.message}`);
+    }
+  }
+
+  async seedSubscriptionPlans() {
+    try {
+      const count = await this.planRepository.count();
+      if (count > 0) return;
+
+      const plans = [
+        {
+          code: 'STARTER_FREE',
+          name: 'Starter Free',
+          description: 'Paket dasar gratis untuk usaha rintisan baru.',
+          priceMonthly: 0,
+          priceYearly: 0,
+          maxOutlets: 1,
+          maxStaff: 2,
+          includedModules: ['DIGIPOS'],
+          isPopular: false,
+          isActive: true,
+        },
+        {
+          code: 'GROWTH_PRO',
+          name: 'Growth Pro',
+          description: 'Paket terpopuler untuk usaha berkembang dengan 3 cabang.',
+          priceMonthly: 149000,
+          priceYearly: 1490000,
+          maxOutlets: 3,
+          maxStaff: 10,
+          includedModules: ['DIGIPOS', 'DIGISTOCK', 'CASHDIGI'],
+          isPopular: true,
+          isActive: true,
+        },
+        {
+          code: 'ENTERPRISE_ULTIMA',
+          name: 'Enterprise Ultima',
+          description: 'Akses tanpa batas ke seluruh modul DigiSuite untuk cabang tak terbatas.',
+          priceMonthly: 399000,
+          priceYearly: 3990000,
+          maxOutlets: 99,
+          maxStaff: 100,
+          includedModules: ['DIGIPOS', 'DIGISTOCK', 'CASHDIGI', 'DIGICRM', 'DIGITAX', 'DIGIHR'],
+          isPopular: false,
+          isActive: true,
+        },
+      ];
+
+      await this.planRepository.save(plans);
+      this.logger.log(`🎉 [Seeder] 3 Paket Subskripsi berhasil di-seed.`);
+    } catch (error: any) {
+      this.logger.error(`❌ [Seeder] Gagal seeding paket subskripsi: ${error?.message}`);
+    }
+  }
+
+  async seedPromoCoupons() {
+    try {
+      const count = await this.promoRepository.count();
+      if (count > 0) return;
+
+      const coupons = [
+        {
+          code: 'DIGILINKMERDEKA',
+          title: 'Promo Merdeka 50%',
+          description: 'Diskon 50% untuk pengusaha baru di seluruh Indonesia.',
+          discountType: 'PERCENTAGE',
+          discountValue: 50,
+          maxDiscountAmount: 200000,
+          minPurchaseAmount: 100000,
+          usageLimit: 500,
+          usedCount: 12,
+          startDate: new Date('2026-01-01'),
+          endDate: new Date('2026-12-31'),
+          isActive: true,
+        },
+        {
+          code: 'WELCOMEKOPI',
+          title: 'Diskon Spesial F&B',
+          description: 'Potongan Rp 50.000 khusus registrasi usaha sektor F&B.',
+          discountType: 'FIXED_AMOUNT',
+          discountValue: 50000,
+          maxDiscountAmount: 50000,
+          minPurchaseAmount: 149000,
+          usageLimit: 1000,
+          usedCount: 45,
+          startDate: new Date('2026-01-01'),
+          endDate: new Date('2026-12-31'),
+          isActive: true,
+        },
+      ];
+
+      await this.promoRepository.save(coupons);
+      this.logger.log(`🎉 [Seeder] 2 Kupon Promo berhasil di-seed.`);
+    } catch (error: any) {
+      this.logger.error(`❌ [Seeder] Gagal seeding kupon promo: ${error?.message}`);
+    }
+  }
+
+  async seedSupportTicketCategories() {
+    try {
+      const count = await this.ticketCatRepository.count();
+      if (count > 0) return;
+
+      const ticketCats = [
+        { code: 'POS_TERMINAL', name: 'Masalah Mesin Kasir & Struk', description: 'Kendala seputar transaksi kasir, printer thermal, laci kas, atau QRIS.', slaResponseHours: 1, isActive: true },
+        { code: 'SUBSCRIPTION_BILLING', name: 'Pembayaran Subskripsi & Invoice', description: 'Pertanyaan seputar bukti bayar, perpanjangan paket, dan kode promo.', slaResponseHours: 4, isActive: true },
+        { code: 'INVENTORY_STOCK', name: 'Masalah Stok & Sync Produk', description: 'Penyesuaian stok opname, barcode scanner, atau barang hilang.', slaResponseHours: 2, isActive: true },
+        { code: 'ACCOUNT_SECURITY', name: 'Akun, Otentikasi & Reset Password', description: 'Gagal login, permintaan lupa password, atau kendala hak akses staf.', slaResponseHours: 1, isActive: true },
+        { code: 'BUG_FEATURE_REQ', name: 'Laporan Bug & Saran Fitur', description: 'Umpan balik perbaikan sistem dan ide pengembangan modul.', slaResponseHours: 24, isActive: true },
+      ];
+
+      await this.ticketCatRepository.save(ticketCats);
+      this.logger.log(`🎉 [Support Ticket Seeder] 5 Kategori Tiket SLA berhasil di-seed.`);
+    } catch (error: any) {
+      this.logger.error(`❌ [Support Ticket Seeder] Gagal seeding kategori tiket: ${error?.message}`);
+    }
+  }
+
+  async seedSampleSupportTickets() {
+    try {
+      const count = await this.ticketRepository.count();
+      if (count > 0) return;
+
+      const tickets = [
+        {
+          ticketNumber: 'TCK/2026/08/001',
+          tenantId: 'TNT-KOPI-01',
+          tenantName: 'Kopi Kenangan',
+          createdById: 'usr-owner-01',
+          createdByName: 'Budi Santoso',
+          createdByEmail: 'budi@kopikenangan.co.id',
+          categoryCode: 'POS_TERMINAL',
+          categoryName: 'Masalah Mesin Kasir & Struk',
+          subject: 'Printer Thermal 58mm Bluetooth Tidak Merespons Saat Cetak Struk',
+          description: 'Permisi min, pas kasir mau cetak struk dari POS Terminal indikator printer kedip merah terus. Mohon bantuan panduan setupnya.',
+          status: 'OPEN',
+          priority: 'HIGH',
+          slaHours: 1,
+          slaDeadline: new Date(Date.now() + 1 * 60 * 60 * 1000),
+          isSlaBreached: false,
+        },
+        {
+          ticketNumber: 'TCK/2026/08/002',
+          tenantId: 'TNT-KOPI-01',
+          tenantName: 'Kopi Kenangan',
+          createdById: 'usr-owner-01',
+          createdByName: 'Budi Santoso',
+          createdByEmail: 'budi@kopikenangan.co.id',
+          categoryCode: 'SUBSCRIPTION_BILLING',
+          categoryName: 'Pembayaran Subskripsi & Invoice',
+          subject: 'Konfirmasi Pembayaran Paket Growth Pro via Bank Transfer',
+          description: 'Halo tim DigiSuite, saya sudah melakukan transfer untuk perpanjangan paket Growth Pro cabang Bandung. Mohon verifikasi invoice INV/2026/DIGI-8821.',
+          status: 'RESOLVED',
+          priority: 'MEDIUM',
+          slaHours: 4,
+          slaDeadline: new Date(Date.now() + 4 * 60 * 60 * 1000),
+          isSlaBreached: false,
+        },
+      ];
+
+      await this.ticketRepository.save(tickets);
+      this.logger.log(`🎉 [Support Ticket Seeder] 2 Sampel Tiket Support berhasil di-seed.`);
+    } catch (error: any) {
+      this.logger.error(`❌ [Support Ticket Seeder] Gagal seeding sampel tiket: ${error?.message}`);
+    }
+  }
+
+  async seedNotificationTemplates() {
+    try {
+      const templates = [
+        {
+          code: 'STAFF_WELCOME_EMAIL',
+          title: 'Pesan Selamat Datang & Password Sementara Staf Baru',
+          channel: 'EMAIL',
+          subject: 'Selamat Datang! Login Portal Staf DigiSuite',
+          bodyTemplate: `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #090d16; color: #e2e8f0; margin: 0; padding: 20px; }
+    .container { max-width: 550px; margin: 0 auto; background: #0f172a; border-radius: 16px; border: 1px solid #1e293b; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+    .header { background: linear-gradient(135deg, #00507C 0%, #0093E5 100%); padding: 24px; text-align: center; }
+    .header h1 { color: #ffffff; margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+    .header p { color: rgba(255,255,255,0.8); margin: 4px 0 0 0; font-size: 12px; }
+    .body { padding: 28px; font-size: 14px; line-height: 1.6; }
+    .greeting { font-size: 16px; font-weight: 700; color: #ffffff; margin-bottom: 12px; }
+    .credential-box { background: #1e293b; border-left: 4px solid #0093E5; border-radius: 8px; padding: 16px; margin: 20px 0; }
+    .credential-item { margin-bottom: 8px; }
+    .credential-item:last-child { margin-bottom: 0; }
+    .label { font-size: 11px; text-transform: uppercase; color: #94a3b8; font-weight: 700; letter-spacing: 0.5px; }
+    .value { font-size: 15px; font-weight: 700; color: #f59e0b; font-family: monospace; }
+    .warning { background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2); color: #fbbf24; padding: 12px; border-radius: 8px; font-size: 12px; margin-top: 20px; }
+    .button-container { text-align: center; margin-top: 24px; }
+    .btn { display: inline-block; background: linear-gradient(135deg, #00507C 0%, #0093E5 100%); color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 10px; font-weight: 700; font-size: 13px; shadow: 0 4px 12px rgba(0,147,229,0.3); }
+    .footer { background: #090d16; padding: 16px; text-align: center; font-size: 11px; color: #64748b; border-top: 1px solid #1e293b; }
+  </style>
+</head>
+<body>
+  <div className="container">
+    <div className="header">
+      <h1>PT DigitaLink Global Integration Innovation</h1>
+      <p>Aktivasi Akun Staf Portal DigiSuite</p>
+    </div>
+    <div className="body">
+      <div className="greeting">Halo, {{staffName}}!</div>
+      <p>Anda telah ditambahkan sebagai staf operasional di portal usaha <strong>DigiSuite</strong> dengan peran sebagai <strong>{{role}}</strong>.</p>
+      
+      <p>Berikut adalah informasi kredensial kata sandi sementara Anda untuk melakukan login pertama kali:</p>
+      
+      <div className="credential-box">
+        <div className="credential-item">
+          <div className="label">Alamat Email Login</div>
+          <div className="value" style="color: #38bdf8;">{{toEmail}}</div>
+        </div>
+        <div className="credential-item" style="margin-top: 12px;">
+          <div className="label">Password Sementara</div>
+          <div className="value">{{tempPassword}}</div>
+        </div>
+      </div>
+      
+      <div className="warning">
+        📌 <strong>Perhatian Keamanan:</strong> Demi keamanan akun Anda, Anda diwajibkan untuk <strong>mengganti kata sandi sementara ini</strong> dengan kata sandi baru pilihan Anda begitu berhasil masuk ke sistem untuk pertama kali.
+      </div>
+      
+      <div className="button-container">
+        <a href="{{portalUrl}}" class="btn">Login ke Portal Staf Sekarang</a>
+      </div>
+    </div>
+    <div className="footer">
+      Email ini dikirim secara otomatis oleh Sistem Otentikasi DigiSuite.<br>
+      © 2026 PT DigitaLink Global Integration Innovation. All rights reserved.
+    </div>
+  </div>
+</body>
+</html>
+          `.trim(),
+          variables: ['staffName', 'toEmail', 'tempPassword', 'role', 'portalUrl'],
+          isActive: true,
+        },
+        {
+          code: 'WELCOME_OWNER_REGISTRATION',
+          title: 'Pesan Selamat Datang & Paket Trial 30 Hari Owner Baru',
+          channel: 'EMAIL',
+          subject: 'Selamat Datang di DigiSuite - Akun Usaha {{tenantName}} & Paket Trial Anda Telah Aktif!',
+          bodyTemplate: `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #090d16; color: #e2e8f0; margin: 0; padding: 20px; }
+    .container { max-width: 550px; margin: 0 auto; background: #0f172a; border-radius: 16px; border: 1px solid #1e293b; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+    .header { background: linear-gradient(135deg, #00507C 0%, #0093E5 100%); padding: 24px; text-align: center; }
+    .header h1 { color: #ffffff; margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+    .header p { color: rgba(255,255,255,0.8); margin: 4px 0 0 0; font-size: 12px; }
+    .body { padding: 28px; font-size: 14px; line-height: 1.6; }
+    .greeting { font-size: 16px; font-weight: 700; color: #ffffff; margin-bottom: 12px; }
+    .trial-box { background: rgba(0, 147, 229, 0.1); border: 1px solid rgba(0, 147, 229, 0.3); border-radius: 12px; padding: 18px; margin: 20px 0; text-align: center; }
+    .trial-badge { display: inline-block; background: #0093E5; color: #ffffff; font-weight: 800; font-size: 11px; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; margin-bottom: 8px; }
+    .trial-title { font-size: 16px; font-weight: 800; color: #ffffff; }
+    .module-list { text-align: left; background: #1e293b; border-radius: 8px; padding: 12px 16px; margin-top: 12px; font-size: 12px; color: #94a3b8; }
+    .module-item { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .module-item:last-child { margin-bottom: 0; }
+    .button-container { text-align: center; margin-top: 24px; }
+    .btn { display: inline-block; background: linear-gradient(135deg, #00507C 0%, #0093E5 100%); color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 10px; font-weight: 700; font-size: 13px; }
+    .footer { background: #090d16; padding: 16px; text-align: center; font-size: 11px; color: #64748b; border-top: 1px solid #1e293b; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>PT DigitaLink Global Integration Innovation</h1>
+      <p>Registrasi Akun Usaha DigiSuite Berhasil</p>
+    </div>
+    <div class="body">
+      <div class="greeting">Selamat Datang, {{ownerName}}!</div>
+      <p>Terima kasih telah mendaftarkan usaha <strong>{{tenantName}}</strong> Anda di platform <strong>DigiSuite</strong>.</p>
+      
+      <div class="trial-box">
+        <div class="trial-badge">Paket Trial {{trialDurationDays}} Hari Aktif</div>
+        <div class="trial-title">Seluruh Modul Bebas Diakses!</div>
+        <p style="font-size: 12px; color: #94a3b8; margin: 6px 0 0 0;">Nikmati akses penuh tanpa batas untuk seluruh ekosistem DigiSuite selama {{trialDurationDays}} hari pertama.</p>
+        
+        <div class="module-list">
+          <div class="module-item">✓ <strong>DigiPoS:</strong> Kasir Kasir WA & Multi-Outlet</div>
+          <div class="module-item">✓ <strong>DigiStock:</strong> AI Inventory & Manajemen Stok</div>
+          <div class="module-item">✓ <strong>CashDigi:</strong> Keuangan, Laporan & OCR Struct</div>
+        </div>
+      </div>
+      
+      <p>Anda sudah dapat langsung login dan mulai mengelola operasional bisnis Anda sekarang:</p>
+      
+      <div class="button-container">
+        <a href="{{loginUrl}}" class="btn">Login ke Dashboard Usaha Anda</a>
+      </div>
+    </div>
+    <div class="footer">
+      Email konfirmasi ini dikirim secara otomatis oleh Sistem DigiSuite.<br>
+      © 2026 PT DigitaLink Global Integration Innovation. All rights reserved.
+    </div>
+  </div>
+</body>
+</html>
+          `.trim(),
+          variables: ['ownerName', 'tenantName', 'ownerEmail', 'loginUrl', 'trialDurationDays'],
+          isActive: true,
+        },
+        {
+          code: 'WELCOME_TENANT',
+          title: 'Pesan Selamat Datang Owner Baru',
+          channel: 'WHATSAPP',
+          subject: 'Selamat Datang di DigiSuite Platform!',
+          bodyTemplate: 'Halo {{ownerName}}, selamat datang di platform DigiSuite! Akun usaha {{tenantName}} Anda berhasil diaktifkan. Silakan login di {{portalUrl}}.',
+          variables: ['ownerName', 'tenantName', 'portalUrl'],
+          isActive: true,
+        },
+      ];
+
+      for (const tpl of templates) {
+        const existing = await this.notificationTplRepository.findOne({ where: { code: tpl.code } });
+        if (!existing) {
+          await this.notificationTplRepository.save(tpl);
+          this.logger.log(`🎉 [Notification Template Seeder] Templat notifikasi '${tpl.code}' berhasil di-seed.`);
+        }
+      }
+    } catch (error: any) {
+      this.logger.error(`❌ [Notification Template Seeder] Gagal seeding templat notifikasi: ${error?.message}`);
+    }
+  }
+
+  async seedSamplePosData() {
+    try {
+      const count = await this.posCatRepository.count();
+      if (count > 0) return;
+
+      const tenantId = 'TNT-KOPI-01';
+
+      const catKopi = await this.posCatRepository.save(
+        this.posCatRepository.create({
+          tenantId,
+          code: 'CAT-KOPI',
+          name: 'Minuman Kopi',
+          description: 'Aneka olahan kopi espresso, americano, dan latte',
+          isActive: true,
+        }),
+      );
+
+      const catNonKopi = await this.posCatRepository.save(
+        this.posCatRepository.create({
+          tenantId,
+          code: 'CAT-NONKOPI',
+          name: 'Non-Kopi & Milk Tea',
+          description: 'Matcha, chocolate, matcha latte, dan teh buah segar',
+          isActive: true,
+        }),
+      );
+
+      const catSnack = await this.posCatRepository.save(
+        this.posCatRepository.create({
+          tenantId,
+          code: 'CAT-SNACK',
+          name: 'Cemilan & Roti',
+          description: 'Croissant, toast, dan cemilan pendamping kopi',
+          isActive: true,
+        }),
+      );
+
+      const sampleProducts = [
+        {
+          tenantId,
+          categoryId: catKopi.id,
+          sku: 'SKU-KPG-001',
+          name: 'Kopi Kenangan Mantan (Gula Aren)',
+          description: 'Espresso blend khas dengan gula aren asli dan susu segar',
+          price: 18000,
+          costPrice: 7000,
+          stock: 120,
+          unit: 'Cup',
+          isActive: true,
+        },
+        {
+          tenantId,
+          categoryId: catKopi.id,
+          sku: 'SKU-KPG-002',
+          name: 'Americano Cold Brew',
+          description: 'Single origin espresso dengan es batu',
+          price: 15000,
+          costPrice: 5000,
+          stock: 90,
+          unit: 'Cup',
+          isActive: true,
+        },
+        {
+          tenantId,
+          categoryId: catNonKopi.id,
+          sku: 'SKU-TEA-001',
+          name: 'Earl Grey Milk Tea',
+          description: 'Teh earl grey wangi berpadu susu kental manis',
+          price: 20000,
+          costPrice: 8500,
+          stock: 75,
+          unit: 'Cup',
+          isActive: true,
+        },
+        {
+          tenantId,
+          categoryId: catSnack.id,
+          sku: 'SKU-SNK-001',
+          name: 'Roti Cokelat Keju Melt',
+          description: 'Roti bantal empuk isian cokelat dan keju leleh',
+          price: 12000,
+          costPrice: 5500,
+          stock: 45,
+          unit: 'Porsi',
+          isActive: true,
+        },
+      ];
+
+      for (const prod of sampleProducts) {
+        await this.posProdRepository.save(this.posProdRepository.create(prod));
+      }
+
+      this.logger.log(`🎉 [DigiPoS Seeder] 3 Kategori & 4 Produk Kasir Sampel berhasil di-seed otomatis untuk tenant 'Kopi Kenangan Nusantara'!`);
+    } catch (error: any) {
+      this.logger.error(`❌ [DigiPoS Seeder] Gagal seeding sampel produk POS: ${error?.message}`);
+    }
+  }
+}

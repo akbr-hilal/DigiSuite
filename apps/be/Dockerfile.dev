@@ -1,0 +1,26 @@
+FROM node:22-alpine
+
+WORKDIR /app
+
+# Install build dependencies if needed (e.g. python, make, g++ for native packages)
+RUN apk add --no-cache libc6-compat
+
+# Copy workspace dependency definitions
+COPY package.json yarn.lock tsconfig.base.json ./
+COPY apps/be/package.json ./apps/be/
+COPY apps/fe/package.json ./apps/fe/
+
+# Install dependencies for monorepo
+RUN yarn install --frozen-lockfile
+
+# Copy backend source
+COPY apps/be ./apps/be
+
+WORKDIR /app/apps/be
+
+EXPOSE 5000
+
+ENV PORT=5000
+ENV NODE_ENV=development
+
+CMD ["yarn", "dev"]

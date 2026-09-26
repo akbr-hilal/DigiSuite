@@ -1,0 +1,596 @@
+import {
+  Injectable,
+  UnauthorizedException,
+  BadRequestException,
+  NotFoundException,
+  ForbiddenException,
+  Logger,
+} from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import * as bcrypt from 'bcryptjs';
+import { isUUID } from 'class-validator';
+import { User } from '../database/entities/iam/user.entity';
+import { UserSession } from '../database/entities/iam/user-session.entity';
+import { AuditLog } from '../database/entities/iam/audit-log.entity';
+import { Tenant } from '../database/entities/tenant/tenant.entity';
+import { TenantSubscription, ModuleCode } from '../database/entities/tenant/tenant-subscription.entity';
+import { Subscription } from '../database/entities/tenant/subscription.entity';
+import { TurnstileService } from '../security/turnstile.service';
+import { RegisterOwnerDto } from './dto/register-owner.dto';
+import { SetupTenantDto } from './dto/setup-tenant.dto';
+import { LoginDto } from './dto/login.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
+
+import { NotificationTemplate } from '../database/entities/tenant/notification-template.entity';
+import { SubscriptionPlan } from '../database/entities/tenant/subscription-plan.entity';
+import { Outlet } from '../database/entities/tenant/outlet.entity';
+import { ModuleRegistry } from '../database/entities/module/module-registry.entity';
+import { MailService } from '../mail/mail.service';
+
+function slugify(text: string): string {
+  return text
+    .toString()
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/[^\w\-]+/g, '')
+    .replace(/\-\-+/g, '-');
+}
+
+@Injectable()
+export class AuthService {
+  private readonly logger = new Logger('AuthService');
+
+  constructor(
+    @InjectRepository(User)
+    private readonly userRepository: Repository<User>,
+    @InjectRepository(UserSession)
+    private readonly sessionRepository: Repository<UserSession>,
+    @InjectRepository(AuditLog)
+    private readonly auditLogRepository: Repository<AuditLog>,
+    @InjectRepository(Tenant)
+    private readonly tenantRepository: Repository<Tenant>,
+    @InjectRepository(TenantSubscription)
+    private readonly subscriptionRepository: Repository<TenantSubscription>,
+    @InjectRepository(Subscription)
+    private readonly mainSubRepository: Repository<Subscription>,
+    @InjectRepository(NotificationTemplate)
+    private readonly notificationTplRepository: Repository<NotificationTemplate>,
+    @InjectRepository(SubscriptionPlan)
+    private readonly subscriptionPlanRepository: Repository<SubscriptionPlan>,
+    @InjectRepository(Outlet)
+    private readonly outletRepository: Repository<Outlet>,
+    @InjectRepository(ModuleRegistry)
+    private readonly moduleRegistryRepository: Repository<ModuleRegistry>,
+    private readonly jwtService: JwtService,
+    private readonly turnstileService: TurnstileService,
+    private readonly mailService: MailService,
+  ) {}
+
+  /**
+   * Step 1: Owner Registration (Saves real User into iam.users)
+   */
+  async registerOwner(dto: RegisterOwnerDto) {
+    if (dto.turnstileToken) {
+      await this.turnstileService.verifyToken(dto.turnstileToken);
+    }
+
+    const existingUser = await this.userRepository.findOne({
+      where: { email: dto.email },
+    });
+
+    if (existingUser && !existingUser.isSuperAdmin) {
+      const tenantExists = existingUser.tenantId
+        ? await this.tenantRepository.findOne({ where: { id: existingUser.tenantId } })
+        : null;
+
+      if (!tenantExists) {
+        // Previous tenant was deleted by SuperAdmin. Clear orphan user account to allow fresh re-registration!
+        await this.sessionRepository.delete({ userId: existingUser.id });
+        await this.userRepository.delete({ id: existingUser.id });
+        this.logger.log(`🧹 [Registration Clean] Akun yatim '${existingUser.email}' dari tenant terhapus telah dibersihkan.`);
+      } else {
+        throw new BadRequestException('Email sudah terdaftar. Silakan gunakan email lain atau login.');
+      }
+    }
+
+    const hashedPassword = await bcrypt.hash(dto.password, 12);
+
+    const activeRegMods = await this.moduleRegistryRepository.find({
+      where: { isActive: true },
+      select: ['code'],
+    });
+    const defaultOwnerModules = activeRegMods.map((m) => m.code);
+
+    const newUser = this.userRepository.create({
+      name: dto.name,
+      email: dto.email,
+      password: hashedPassword,
+      phoneNumber: dto.phoneNumber || '',
+      role: 'OWNER',
+      assignedModules: defaultOwnerModules,
+      mustChangePassword: false,
+    });
+
+    const savedUser = await this.userRepository.save(newUser);
+
+    const payload = { sub: savedUser.id, email: savedUser.email, name: savedUser.name, role: savedUser.role };
+    const accessToken = this.jwtService.sign(payload);
+    const refreshToken = this.jwtService.sign(payload, { expiresIn: '30d' });
+
+    await this.sessionRepository.save({
+      userId: savedUser.id,
+      refreshToken,
+      deviceInfo: 'Browser Web App',
+      expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+    });
+
+    return {
+      success: true,
+      message: 'Registrasi berhasil! Silakan lengkapi profil usaha Anda.',
+      accessToken,
+      refreshToken,
+      user: {
+        id: savedUser.id,
+        name: savedUser.name,
+        email: savedUser.email,
+        role: savedUser.role,
+        mustChangePassword: false,
+      },
+    };
+  }
+
+  async googleAuth(token: string, email: string, name: string) {
+    let user = await this.userRepository.findOne({ where: { email } });
+    if (!user) {
+      const activeRegMods = await this.moduleRegistryRepository.find({
+        where: { isActive: true },
+        select: ['code'],
+      });
+      const defaultOwnerModules = activeRegMods.map((m) => m.code);
+
+      const hashedPassword = await bcrypt.hash('GoogleOAuth_' + Math.random(), 12);
+      user = this.userRepository.create({
+        email,
+        name,
+        password: hashedPassword,
+        role: 'OWNER',
+        assignedModules: defaultOwnerModules,
+      });
+      user = await this.userRepository.save(user);
+    }
+
+    const payload = { sub: user.id, email: user.email, name: user.name, role: user.role, tenantId: user.tenantId };
+    const accessToken = this.jwtService.sign(payload);
+    const refreshToken = this.jwtService.sign(payload, { expiresIn: '30d' });
+
+    return {
+      success: true,
+      accessToken,
+      refreshToken,
+      user,
+    };
+  }
+
+  /**
+   * Step 2: Setup Tenant Business Profile
+   */
+  async setupTenant(userId: string, dto: SetupTenantDto) {
+    const targetUserId = userId || dto.ownerId;
+    const user = await this.userRepository.findOne({ where: { id: targetUserId } });
+    if (!user) {
+      throw new BadRequestException(`User owner dengan ID '${targetUserId}' tidak ditemukan.`);
+    }
+
+    const businessCat = dto.businessCategory || 'FNB';
+    const targetSlug = slugify(dto.slug || dto.tenantName);
+
+    const existingSlug = await this.tenantRepository.findOne({ where: { slug: targetSlug } });
+    if (existingSlug) {
+      throw new BadRequestException(
+        `Slug tenant '${targetSlug}' sudah digunakan oleh usaha lain. Silakan ubah slug usaha Anda.`
+      );
+    }
+
+    const tenant = this.tenantRepository.create({
+      name: dto.tenantName,
+      slug: targetSlug,
+      businessCategory: businessCat,
+      whatsappNumber: dto.waNumber,
+      ownerName: user.name,
+      ownerEmail: user.email,
+      status: 'ACTIVE',
+    });
+
+    const savedTenant = await this.tenantRepository.save(tenant);
+
+    user.tenantId = savedTenant.id;
+    await this.userRepository.save(user);
+
+    // Dynamically fetch trial duration days configured by SuperAdmin in SubscriptionPlan
+    let trialDays = 14;
+    let trialPlan: SubscriptionPlan | null = null;
+    try {
+      trialPlan = await this.subscriptionPlanRepository.findOne({
+        where: [
+          { isTrial: true, isActive: true },
+          { code: 'TRIAL', isActive: true },
+          { code: 'PLAN_TRIAL', isActive: true },
+        ],
+      });
+      if (trialPlan && trialPlan.durationDays) {
+        trialDays = Number(trialPlan.durationDays);
+      }
+    } catch (e: any) {
+      this.logger.warn(`⚠️ [Trial Plan Lookup] Gagal memuat durasi trial dari DB: ${e?.message}`);
+    }
+
+    const trialExpiresAt = new Date(Date.now() + trialDays * 24 * 60 * 60 * 1000);
+
+    // Dynamically resolve trial modules from SubscriptionPlan (Single Source of Truth) or ModuleRegistry
+    let trialModuleCodes: string[] = [];
+    if (trialPlan && trialPlan.includedModules) {
+      trialModuleCodes = (Array.isArray(trialPlan.includedModules)
+        ? trialPlan.includedModules
+        : String(trialPlan.includedModules).split(',')
+      ).map((c: string) => c.trim()).filter(Boolean);
+    }
+
+    if (trialModuleCodes.length === 0) {
+      const coreModules = await this.moduleRegistryRepository.find({
+        where: { isActive: true },
+        order: { sortOrder: 'ASC' },
+      });
+      trialModuleCodes = coreModules.map((m) => m.code);
+    }
+
+    for (const modCode of trialModuleCodes) {
+      await this.subscriptionRepository.save({
+        tenantId: savedTenant.id,
+        moduleCode: modCode,
+        status: 'ACTIVE',
+        amountPaidIdr: 0,
+        expiresAt: trialExpiresAt,
+      });
+    }
+
+    // Smart auto-generate outlet code if initialStoreCode is empty (e.g. "Kopi Kenangan" -> "KPN-001")
+    let storeCode = dto.initialStoreCode?.trim();
+    if (!storeCode) {
+      const words = savedTenant.name.trim().split(/\s+/);
+      let initials = '';
+      if (words.length >= 2) {
+        initials = (words[0][0] + words[1][0] + (words[2]?.[0] || '')).toUpperCase();
+      } else {
+        initials = savedTenant.name.substring(0, 3).toUpperCase();
+      }
+      storeCode = `${initials.replace(/[^A-Z0-9]/g, 'OTL')}-001`;
+    }
+
+    // Automatically create and save the First Main Outlet for this tenant
+    const mainOutlet = this.outletRepository.create({
+      tenantId: savedTenant.id,
+      code: storeCode,
+      name: dto.initialStoreName || `${savedTenant.name} - Cabang Utama`,
+      isMain: true,
+      timezone: 'WIB',
+      isActive: true,
+    });
+    const savedOutlet = await this.outletRepository.save(mainOutlet);
+    this.logger.log(`🏪 [Setup Tenant] Cabang Utama '${savedOutlet.name}' (${savedOutlet.code}) berhasil dibuat untuk tenant '${savedTenant.name}'.`);
+
+    // Trigger Notification Email Template via Nodemailer (Fetched dynamically from Notification Templates Catalog)
+    try {
+      await this.mailService.sendOwnerWelcomeEmail(
+        user.email,
+        user.name || 'Owner Usaha',
+        savedTenant.name,
+        trialDays,
+      );
+    } catch (e: any) {
+      this.logger.warn(`⚠️ [Email Dispatch Warning] Gagal mengirim notifikasi email: ${e?.message}`);
+    }
+
+    const payload = { sub: user.id, email: user.email, name: user.name, role: user.role, tenantId: savedTenant.id };
+    const accessToken = this.jwtService.sign(payload);
+    const refreshToken = this.jwtService.sign(payload, { expiresIn: '30d' });
+
+    await this.sessionRepository.save({
+      userId: user.id,
+      refreshToken,
+      deviceInfo: 'Browser Setup Tenant',
+      rememberMe: true,
+      expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+    });
+
+    // Record Audit Log for Tenant Registration & Setup
+    try {
+      const auditEntry = this.auditLogRepository.create({
+        userId: user.id,
+        userName: user.name || user.email,
+        userRole: user.role || 'OWNER',
+        tenantId: savedTenant.id,
+        action: 'REGISTER_TENANT',
+        moduleCode: 'AUTH',
+        ipAddress: '127.0.0.1',
+        details: `Pendaftaran tenant baru '${savedTenant.name}' (Kategori: ${savedTenant.businessCategory}) dan aktivasi lisensi trial ${trialDays} hari.`,
+      });
+      await this.auditLogRepository.save(auditEntry);
+    } catch (err: any) {
+      this.logger.warn(`⚠️ [Audit Log] Gagal mencatat log registrasi tenant: ${err.message}`);
+    }
+
+    return {
+      success: true,
+      message: 'Setup Tenant dan aktivasi modul berhasil!',
+      accessToken,
+      refreshToken,
+      tenant: savedTenant,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        tenantId: savedTenant.id,
+        tenantName: savedTenant.name,
+        activeModules: trialModuleCodes,
+        mustChangePassword: false,
+      },
+    };
+  }
+
+  /**
+   * User Login with mustChangePassword flag & Tenant INACTIVE Status Check
+   * Fully dynamic module resolution and strict RBAC matrix enforcement
+   */
+  async login(dto: LoginDto, ipAddress: string = '127.0.0.1') {
+    if (dto.turnstileToken) {
+      await this.turnstileService.verifyToken(dto.turnstileToken, ipAddress);
+    }
+
+    const user = await this.userRepository.findOne({ where: { email: dto.email } });
+    if (!user) {
+      throw new NotFoundException(
+        'Email belum terdaftar. Silakan melakukan pendaftaran akun (register) terlebih dahulu.'
+      );
+    }
+
+    const isPasswordValid = await bcrypt.compare(dto.password, user.password);
+    if (!isPasswordValid) {
+      throw new UnauthorizedException('Password yang Anda masukkan salah. Silakan coba lagi.');
+    }
+
+    let tenantName = 'DigitaLink Suite';
+    let activeModules: string[] = [];
+
+    if (user.role === 'SUPERADMIN') {
+      tenantName = 'PT DigitaLink Global Integration Innovation';
+      const allModules = await this.moduleRegistryRepository.find({
+        select: ['code'],
+        order: { sortOrder: 'ASC' },
+      });
+      activeModules = allModules.map((m) => m.code);
+    } else if (user.tenantId && isUUID(user.tenantId)) {
+      const tenant = await this.tenantRepository.findOne({ where: { id: user.tenantId } });
+      if (tenant) {
+        if (tenant.status === 'INACTIVE') {
+          throw new ForbiddenException(
+            'Akun usaha / tenant Anda saat ini sedang dinonaktifkan. Silakan hubungi tim DigitaLink.'
+          );
+        }
+        tenantName = tenant.name;
+      }
+
+      // 1. Get modules from active / trial tier plan
+      const mainSub = await this.mainSubRepository.findOne({
+        where: { tenantId: user.tenantId },
+        relations: ['plan'],
+      });
+
+      let planModules: string[] = [];
+      if (mainSub && mainSub.plan) {
+        planModules = (Array.isArray(mainSub.plan.includedModules)
+          ? mainSub.plan.includedModules
+          : String(mainSub.plan.includedModules || '').split(',')
+        ).map((s) => s.trim()).filter(Boolean);
+      } else {
+        const coreModules = await this.moduleRegistryRepository.find({
+          where: { isActive: true },
+        });
+        planModules = coreModules.map((m) => m.code);
+      }
+
+      // 2. Get active a-la-carte add-on modules
+      const now = new Date();
+      const addonSubs = await this.subscriptionRepository.find({
+        where: { tenantId: user.tenantId, status: 'ACTIVE' },
+      });
+      const validAddons = addonSubs
+        .filter((s) => !s.expiresAt || new Date(s.expiresAt) > now)
+        .map((s) => s.moduleCode as string);
+
+      const tenantActiveModules = Array.from(new Set([...planModules, ...validAddons]));
+
+      // 3. Strict RBAC Enforcement
+      if (user.role === 'OWNER' || user.role === 'ADMIN') {
+        // Owner and Admin Tenant (Pengelola / Assistant) get 100% of all active subscribed modules of this tenant
+        activeModules = tenantActiveModules;
+      } else {
+        // Specific staff roles (KASIR, GUDANG, FINANCE, or future custom roles)
+        const defaultRoleModules: string[] =
+          user.role === 'KASIR'
+            ? ['DIGIPOS']
+            : user.role === 'GUDANG'
+            ? ['DIGISTOCK']
+            : user.role === 'FINANCE'
+            ? ['CASHDIGI']
+            : [];
+
+        const assigned =
+          user.assignedModules && user.assignedModules.length > 0
+            ? user.assignedModules
+            : defaultRoleModules;
+
+        // Security check: staff only get their assigned modules that are ACTIVE in tenant subscription
+        activeModules = assigned.filter((m) => tenantActiveModules.includes(m));
+      }
+    } else if (user.role === 'OWNER') {
+      return {
+        success: true,
+        step: 'TENANT_FORM_REQUIRED',
+        user: { id: user.id, name: user.name, email: user.email, role: user.role },
+      };
+    }
+
+    const payload = {
+      sub: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      tenantId: user.tenantId,
+      primaryOutletId: user.primaryOutletId,
+      activeModules,
+    };
+
+    const isRemember = dto.rememberMe === true;
+    const sessionDurationDays = isRemember ? 30 : 1;
+    const expiresAt = new Date(Date.now() + sessionDurationDays * 24 * 60 * 60 * 1000);
+
+    const accessToken = this.jwtService.sign(payload);
+    const refreshToken = this.jwtService.sign(payload, { expiresIn: `${sessionDurationDays}d` });
+
+    await this.sessionRepository.save({
+      userId: user.id,
+      refreshToken,
+      deviceInfo: dto.deviceInfo || 'Chrome / Edge on Windows (Device Recorded)',
+      ipAddress,
+      rememberMe: isRemember,
+      expiresAt,
+      isRevoked: false,
+    });
+
+    // Record Audit Log for Successful User Login
+    try {
+      const auditEntry = this.auditLogRepository.create({
+        userId: user.id,
+        userName: user.name || user.email,
+        userRole: user.role,
+        tenantId: user.tenantId || 'INTERNAL_DIGITALINK',
+        action: 'USER_LOGIN',
+        moduleCode: 'AUTH',
+        ipAddress: ipAddress || '127.0.0.1',
+        details: `Pengguna '${user.name || user.email}' (${user.role}) berhasil masuk (login) ke platform DigiSuite.`,
+      });
+      await this.auditLogRepository.save(auditEntry);
+    } catch (err: any) {
+      this.logger.warn(`⚠️ [Audit Log] Gagal mencatat log login: ${err.message}`);
+    }
+
+    return {
+      success: true,
+      accessToken,
+      refreshToken,
+      mustChangePassword: user.mustChangePassword === true,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        tenantId: user.tenantId || 'INTERNAL_DIGITALINK',
+        tenantName,
+        primaryOutletId: user.primaryOutletId,
+        assignedOutletIds: user.assignedOutletIds || (user.primaryOutletId ? [user.primaryOutletId] : []),
+        activeModules,
+        mustChangePassword: user.mustChangePassword === true,
+      },
+    };
+  }
+
+  async changePassword(userId: string, dto: ChangePasswordDto) {
+    const user = await this.userRepository.findOne({ where: { id: userId } });
+    if (!user) {
+      throw new NotFoundException('User tidak ditemukan.');
+    }
+
+    const isPasswordValid = await bcrypt.compare(dto.oldPassword, user.password);
+    if (!isPasswordValid) {
+      throw new BadRequestException('Password lama yang Anda masukkan salah.');
+    }
+
+    const hashedPassword = await bcrypt.hash(dto.newPassword, 12);
+    user.password = hashedPassword;
+    user.mustChangePassword = false;
+    await this.userRepository.save(user);
+
+    // Record Audit Log for Password Change
+    try {
+      const auditEntry = this.auditLogRepository.create({
+        userId: user.id,
+        userName: user.name || user.email,
+        userRole: user.role,
+        tenantId: user.tenantId || 'INTERNAL_DIGITALINK',
+        action: 'CHANGE_PASSWORD',
+        moduleCode: 'IAM',
+        ipAddress: '127.0.0.1',
+        details: `Pengguna '${user.email}' berhasil memperbarui kata sandi akun.`,
+      });
+      await this.auditLogRepository.save(auditEntry);
+    } catch (err: any) {}
+
+    return {
+      success: true,
+      message: 'Password berhasil diperbarui.',
+    };
+  }
+
+  async logout(refreshToken: string) {
+    if (refreshToken) {
+      const session = await this.sessionRepository.findOne({ where: { refreshToken } });
+      if (session) {
+        session.isRevoked = true;
+        await this.sessionRepository.save(session);
+      }
+    }
+    return {
+      success: true,
+      message: 'Logout berhasil.',
+    };
+  }
+
+  async refreshSession(refreshToken: string) {
+    if (!refreshToken) {
+      throw new BadRequestException('Refresh token tidak boleh kosong.');
+    }
+
+    try {
+      const payload = this.jwtService.verify(refreshToken, {
+        secret: process.env.JWT_SECRET || 'super_secret_digisuite_jwt_key_2026',
+      });
+
+      const user = await this.userRepository.findOne({ where: { id: payload.sub || payload.id } });
+      if (!user) {
+        throw new UnauthorizedException('User tidak ditemukan.');
+      }
+
+      const newPayload = {
+        sub: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        tenantId: user.tenantId,
+        primaryOutletId: user.primaryOutletId,
+      };
+
+      const newAccessToken = this.jwtService.sign(newPayload);
+
+      return {
+        success: true,
+        accessToken: newAccessToken,
+      };
+    } catch (err) {
+      throw new UnauthorizedException('Refresh token tidak valid atau telah kadaluwarsa.');
+    }
+  }
+}

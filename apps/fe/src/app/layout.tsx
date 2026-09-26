@@ -1,0 +1,124 @@
+import "./globals.css";
+import type { Metadata } from "next";
+import { Poppins } from "next/font/google";
+import { ReduxProvider } from "@/components/providers/redux-provider";
+
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700", "800", "900"],
+  variable: "--font-poppins",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: {
+    default: "DigiSuite - Platform Ekosistem Bisnis Terpadu & Modular Cloud",
+    template: "%s | DigiSuite",
+  },
+  description:
+    "Portal terintegrasi percepatan digitalisasi bisnis. Solusi lengkap untuk seluruh sektor usaha di Indonesia.",
+  keywords: [
+    "DigiSuite",
+    "DigitaLink",
+    "DigiPoS",
+    "DigiStock",
+    "CashDigi",
+    "DigiHR",
+    "DigiTax",
+    "DigiLegal",
+    "enterprise modular saas",
+    "aplikasi bisnis terpadu",
+    "software erp indonesia",
+    "pos kasir multi cabang",
+    "manajemen inventori gudang",
+    "pembukuan kas otomatis",
+    "hr payroll absensi online",
+    "aplikasi pajak bisnis",
+    "layanan legalitas usaha",
+  ],
+  authors: [
+    {
+      name: "PT DigitaLink Global Integration Innovation",
+      url: "https://digitalinkglobal.id",
+    },
+  ],
+  creator: "PT DigitaLink Global Integration Innovation",
+  publisher: "PT DigitaLink Global Integration Innovation",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+  ),
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: "DigiSuite - Platform Ekosistem Bisnis Terpadu & Modular Cloud",
+    description:
+      "Portal terintegrasi percepatan digitalisasi bisnis. Solusi lengkap untuk seluruh sektor usaha di Indonesia.",
+    url: "http://localhost:3000",
+    siteName: "DigiSuite by DigitaLink",
+    locale: "id_ID",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "DigiSuite - Platform Ekosistem Bisnis Terpadu & Modular Cloud",
+    description:
+      "Portal terintegrasi percepatan digitalisasi bisnis. Solusi lengkap untuk seluruh sektor usaha di Indonesia.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+    },
+  },
+  icons: {
+    icon: "/logo.svg",
+    shortcut: "/logo.svg",
+    apple: "/logo.svg",
+  },
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "DigiSuite",
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Cloud, Web Browser, Android, iOS",
+    description:
+      "Satu pintu platform bisnis terpadu untuk Kasir Cloud (DigiPoS), Manajemen Stok (DigiStock), dan Pembukuan Kas (CashDigi).",
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "IDR",
+      description: "Free Trial 14 Hari",
+    },
+    provider: {
+      "@type": "Organization",
+      name: "PT DigitaLink Global Integration Innovation",
+      url: "https://digitalinkglobal.id",
+    },
+  };
+
+  return (
+    <html lang="id" className={`light ${poppins.variable} scroll-smooth`}>
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      </head>
+      <body
+        className={`${poppins.className} bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200 antialiased`}
+      >
+        <ReduxProvider>{children}</ReduxProvider>
+      </body>
+    </html>
+  );
+}
