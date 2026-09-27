@@ -23,6 +23,8 @@ import {
   Building,
   CheckCircle2,
   AlertCircle,
+  AlertTriangle,
+  FlaskConical,
   ExternalLink,
   Tag,
   Receipt,
@@ -66,6 +68,35 @@ export default function SubscriptionsPage() {
   const [checkoutError, setCheckoutError] = useState('');
 
   const [successBannerMessage, setSuccessBannerMessage] = useState('');
+
+  // Staging / Sandbox Environment Detection State
+  const [isStagingDismissed, setIsStagingDismissed] = useState(false);
+  const [isStagingEnvironment, setIsStagingEnvironment] = useState<boolean>(() => {
+    if (process.env.NEXT_PUBLIC_APP_ENV === 'production') return false;
+    if (process.env.NEXT_PUBLIC_APP_ENV === 'staging' || process.env.NEXT_PUBLIC_APP_ENV === 'development') return true;
+    return true;
+  });
+
+  useEffect(() => {
+    if (process.env.NEXT_PUBLIC_APP_ENV === 'production') {
+      setIsStagingEnvironment(false);
+      return;
+    }
+    if (process.env.NEXT_PUBLIC_APP_ENV === 'staging') {
+      setIsStagingEnvironment(true);
+      return;
+    }
+    if (typeof window !== 'undefined') {
+      const hostname = window.location.hostname.toLowerCase();
+      const isStagingHost =
+        hostname === 'localhost' ||
+        hostname === '127.0.0.1' ||
+        hostname.includes('staging') ||
+        hostname.includes('sandbox') ||
+        hostname.includes('cloudjkt02');
+      setIsStagingEnvironment(isStagingHost);
+    }
+  }, []);
 
   const loadSubscriptionData = async () => {
     setIsLoading(true);
@@ -390,6 +421,49 @@ export default function SubscriptionsPage() {
         }
         description="Pilih Paket Bundling Lisensi atau Langganan Add-On Modul Individual secara A-La-Carte. Didukung pembayaran resmi (QRIS, VA Bank, & E-Wallet)."
       />
+
+      {/* Staging / Sandbox Environment Warning Banner */}
+      {isStagingEnvironment && !isStagingDismissed && (
+        <div className="p-5 rounded-2xl bg-amber-500/10 border-2 border-amber-500/40 text-slate-800 dark:text-slate-100 shadow-md relative overflow-hidden transition-all animate-in fade-in duration-300">
+          <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
+            <div className="flex items-start gap-3.5">
+              <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                <AlertTriangle className="w-6 h-6 animate-pulse" />
+              </div>
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30 uppercase tracking-wider flex items-center gap-1">
+                    <FlaskConical className="w-3 h-3" />
+                    LINGKUNGAN STAGING / SANDBOX
+                  </span>
+                  <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 uppercase tracking-wider">
+                    JANGAN LAKUKAN PEMBAYARAN UANG ASLI
+                  </span>
+                </div>
+                <h4 className="text-base font-black text-slate-900 dark:text-white">
+                  Perhatian Khusus Owner &amp; Evaluator Sistem
+                </h4>
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl">
+                  Halaman ini berjalan di server <strong>Staging / Uji Coba</strong> yang disiapkan agar Owner dapat bebas mencoba seluruh fitur, alur aktivasi modul, dan simulasi transaksi sebelum rilis resmi ke Production. 
+                  Mohon <strong>TIDAK melakukan pembayaran menggunakan saldo / rekening bank sungguhan</strong>. Semua invoice, nomor QRIS, dan Virtual Account di server ini hanya simulasi sandbox.
+                </p>
+                <div className="pt-0.5 flex items-center gap-1.5 text-[11px] text-amber-700 dark:text-amber-400 font-semibold">
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                  <span>Saat sistem dijalankan di environment Production (Prod), banner peringatan ini otomatis disembunyikan.</span>
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsStagingDismissed(true)}
+              className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-amber-800 dark:text-amber-300 hover:bg-amber-500/20 border border-amber-500/30 transition-all cursor-pointer shrink-0 self-start sm:self-center"
+            >
+              Saya Mengerti
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Success Notification Banner */}
       {successBannerMessage && (
@@ -1150,6 +1224,18 @@ export default function SubscriptionsPage() {
               </p>
             )}
           </div>
+
+          {isStagingEnvironment && (
+            <div className="p-3.5 rounded-xl bg-amber-500/10 border-2 border-amber-500/30 text-xs text-amber-900 dark:text-amber-200 space-y-1">
+              <p className="font-bold flex items-center gap-1.5 text-amber-700 dark:text-amber-400">
+                <AlertTriangle className="w-4 h-4 shrink-0 text-amber-500" />
+                Mode Pengujian Staging (Sandbox):
+              </p>
+              <p className="text-[11px] leading-relaxed">
+                Ini adalah invoice simulasi uji coba untuk Owner / Penguji. <strong>Jangan melakukan transfer atau pembayaran dengan uang sungguhan</strong> ke nomor QRIS / VA simulasi ini.
+              </p>
+            </div>
+          )}
 
           <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs text-slate-600 dark:text-slate-300 space-y-1">
             <p className="font-bold text-[#0093E5] flex items-center gap-1">

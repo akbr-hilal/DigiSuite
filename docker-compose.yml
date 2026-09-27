@@ -90,6 +90,7 @@ services:
       NODE_ENV: development
       PORT: 3000
       NEXT_PUBLIC_API_URL: http://localhost:5000/api/v1
+      NEXT_PUBLIC_APP_ENV: ${NEXT_PUBLIC_APP_ENV:-staging}
     volumes:
       - ./apps/fe:/app/apps/fe
       - /app/node_modules
