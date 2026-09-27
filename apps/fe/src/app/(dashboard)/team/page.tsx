@@ -62,13 +62,13 @@ const AVAILABLE_MODULES: ModuleOption[] = [
   },
   {
     code: 'DIGICRM',
-    name: 'DigiCust (CRM)',
+    name: 'DigiCRM',
     description: 'Program Poin Loyalitas Pelanggan & WhatsApp Automation',
     badge: 'LOYALITAS',
   },
   {
     code: 'DIGIHR',
-    name: 'DigiKaryawan (HR)',
+    name: 'DigiHR',
     description: 'Presensi Selfie/GPS, Shift Kasir & Perhitungan Komisi',
     badge: 'HR / GAJI',
   },
