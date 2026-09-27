@@ -50,6 +50,20 @@ export class DigiPosController {
     return this.digiPosService.getDashboard(tenantId, outletId);
   }
 
+  @Post('seed-sample-data')
+  @Roles('OWNER', 'ADMIN', 'SUPERADMIN')
+  @ApiOperation({
+    summary: 'Muat Data Contoh Sampel Toko (F&B / Kopi)',
+    description: 'Menyuntikkan kategori menu, produk, stok awal gudang, saldo kas awal, dan 2 transaksi simulasi agar dashboard dan kasir langsung siap digunakan.',
+  })
+  @ApiResponse({ status: 200, description: 'Data sampel berhasil dimuat.' })
+  seedSampleData(@Request() req: any, @Body('outletId') outletId?: string) {
+    const tenantId = req?.user?.tenantId || 'TNT-KOPI-01';
+    const userId = req?.user?.id;
+    const userName = req?.user?.name;
+    return this.digiPosService.seedSampleData(tenantId, outletId, userId, userName);
+  }
+
   @Get('consolidated/overview')
   @Roles('OWNER', 'ADMIN', 'KASIR', 'SUPERADMIN')
   @ApiOperation({

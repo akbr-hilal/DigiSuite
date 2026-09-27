@@ -17,6 +17,7 @@ import { PosModifierGroup } from '../../core/database/entities/tenant/pos-modifi
 import { PosModifierOption } from '../../core/database/entities/tenant/pos-modifier-option.entity';
 import { OutletStock } from '../../core/database/entities/tenant/outlet-stock.entity';
 import { Outlet } from '../../core/database/entities/tenant/outlet.entity';
+import { CashDigiTransaction } from '../../core/database/entities/tenant/cashdigi-transaction.entity';
 import { DigiPosService } from './digipos.service';
 import { DigiPosController } from './digipos.controller';
 
@@ -39,6 +40,7 @@ import { DigiPosController } from './digipos.controller';
       PosModifierOption,
       OutletStock,
       Outlet,
+      CashDigiTransaction,
     ]),
     AuthModule,
   ],

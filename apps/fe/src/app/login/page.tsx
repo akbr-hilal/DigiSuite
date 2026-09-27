@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Mail, Lock, ArrowRight, Building, AlertCircle, ShieldAlert, PhoneCall, Key, CheckCircle2 } from 'lucide-react';
+import { Mail, Lock, ArrowRight, Building, AlertCircle, ShieldAlert, PhoneCall, Key, CheckCircle2, Sparkles } from 'lucide-react';
 import { useAuthStore } from '@/store/auth-store';
 import { TurnstileWidget, TurnstileWidgetRef } from '@/components/ui/turnstile-widget';
 import { authApi } from '@/services/api/auth-api';
@@ -21,6 +21,34 @@ export default function TenantLoginPage() {
   const [turnstileToken, setTurnstileToken] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+
+  // Staging / Demo Detection
+  const [isStagingEnvironment, setIsStagingEnvironment] = useState<boolean>(() => {
+    if (process.env.NEXT_PUBLIC_APP_ENV === 'production') return false;
+    if (process.env.NEXT_PUBLIC_APP_ENV === 'staging' || process.env.NEXT_PUBLIC_APP_ENV === 'development') return true;
+    return true;
+  });
+
+  useEffect(() => {
+    if (process.env.NEXT_PUBLIC_APP_ENV === 'production') {
+      setIsStagingEnvironment(false);
+      return;
+    }
+    if (process.env.NEXT_PUBLIC_APP_ENV === 'staging') {
+      setIsStagingEnvironment(true);
+      return;
+    }
+    if (typeof window !== 'undefined') {
+      const hostname = window.location.hostname.toLowerCase();
+      const isStagingHost =
+        hostname === 'localhost' ||
+        hostname === '127.0.0.1' ||
+        hostname.includes('staging') ||
+        hostname.includes('sandbox') ||
+        hostname.includes('cloudjkt02');
+      setIsStagingEnvironment(isStagingHost);
+    }
+  }, []);
 
   // Turnstile Ref for imperative reset
   const turnstileRef = useRef<TurnstileWidgetRef>(null);
@@ -255,6 +283,35 @@ export default function TenantLoginPage() {
             {isLoading ? 'Memverifikasi Sesi Database...' : 'Masuk Portal Usaha'} <ArrowRight className="w-4 h-4" />
           </button>
         </form>
+
+        {/* Quick Demo Owner Access (Staging / Development Only) */}
+        {isStagingEnvironment && (
+          <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-slate-200 space-y-2.5 shadow-lg">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-black uppercase tracking-wider text-amber-500 flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5" />
+                Mode Uji Coba Staging
+              </span>
+              <span className="text-[10px] bg-amber-500/20 text-amber-400 font-mono px-2 py-0.5 rounded-full font-bold">
+                Quick Demo
+              </span>
+            </div>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Ingin langsung melihat antarmuka tanpa registrasi? Klik tombol di bawah untuk mengisi kredensial akun demo F&amp;B yang sudah terisi data lengkap.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setEmail('demo.owner@digisuite.id');
+                setPassword('Demo_Owner_2026!');
+                setErrorMessage('');
+              }}
+              className="w-full py-2.5 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 hover:text-amber-200 font-bold text-xs border border-amber-500/40 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm active:scale-[0.99]"
+            >
+              <span>⚡ Gunakan Akun Demo (Kopi Kenangan Nusantara)</span>
+            </button>
+          </div>
+        )}
 
         <div className="text-center text-[11px] text-slate-500">
           © 2026 PT DigitaLink Global Integration Innovation. Protected by AES-256 Vault & Cloudflare Turnstile.
