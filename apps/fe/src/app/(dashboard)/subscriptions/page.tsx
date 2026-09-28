@@ -77,17 +77,28 @@ export default function SubscriptionsPage() {
     return true;
   });
 
+  // Staging Action Disabled State:
+  // Specifically DISABLE checkout/payment buttons on staging server (digisuite-staging.digitalinkglobal.id),
+  // while remaining ENABLED on localhost and in production (app.digitalinkglobal.id).
+  const [isStagingActionDisabled, setIsStagingActionDisabled] = useState<boolean>(false);
+
   useEffect(() => {
     if (process.env.NEXT_PUBLIC_APP_ENV === 'production') {
       setIsStagingEnvironment(false);
+      setIsStagingActionDisabled(false);
       return;
     }
     if (process.env.NEXT_PUBLIC_APP_ENV === 'staging') {
       setIsStagingEnvironment(true);
-      return;
     }
     if (typeof window !== 'undefined') {
       const hostname = window.location.hostname.toLowerCase();
+      const isLocalhost = hostname === 'localhost' || hostname === '127.0.0.1';
+      const isProduction =
+        process.env.NEXT_PUBLIC_APP_ENV === 'production' ||
+        hostname === 'app.digitalinkglobal.id' ||
+        hostname === 'digisuite.digitalinkglobal.id';
+
       const isStagingHost =
         hostname === 'localhost' ||
         hostname === '127.0.0.1' ||
@@ -95,6 +106,17 @@ export default function SubscriptionsPage() {
         hostname.includes('sandbox') ||
         hostname.includes('cloudjkt02');
       setIsStagingEnvironment(isStagingHost);
+
+      // Strictly true ONLY on staging servers (digisuite-staging.digitalinkglobal.id, cloudjkt02, etc.), NOT localhost and NOT prod
+      const isStagingServer =
+        !isLocalhost &&
+        !isProduction &&
+        (hostname.includes('staging') ||
+          hostname.includes('sandbox') ||
+          hostname.includes('cloudjkt02') ||
+          process.env.NEXT_PUBLIC_APP_ENV === 'staging');
+
+      setIsStagingActionDisabled(isStagingServer);
     }
   }, []);
 
@@ -284,6 +306,10 @@ export default function SubscriptionsPage() {
   };
 
   const handleOpenPlanCheckout = (plan: SubscriptionPlanItem) => {
+    if (isStagingActionDisabled) {
+      toast.info('Transaksi langganan paket dinonaktifkan di server staging.');
+      return;
+    }
     setCheckoutType('TIER_PLAN');
     setSelectedPlan(plan);
     setSelectedModule(null);
@@ -295,6 +321,10 @@ export default function SubscriptionsPage() {
   };
 
   const handleOpenModuleCheckout = (mod: ModuleCatalogItem) => {
+    if (isStagingActionDisabled) {
+      toast.info('Transaksi perpanjang / aktivasi modul dinonaktifkan di server staging.');
+      return;
+    }
     setCheckoutType('MODULE_ADDON');
     setSelectedModule(mod);
     setSelectedPlan(null);
@@ -445,11 +475,15 @@ export default function SubscriptionsPage() {
                 </h4>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl">
                   Halaman ini berjalan di server <strong>Staging / Uji Coba</strong> yang disiapkan agar Owner dapat bebas mencoba seluruh fitur, alur aktivasi modul, dan simulasi transaksi sebelum rilis resmi ke Production. 
-                  Mohon <strong>TIDAK melakukan pembayaran menggunakan saldo / rekening bank sungguhan</strong>. Semua invoice, nomor QRIS, dan Virtual Account di server ini hanya simulasi sandbox.
+                  {isStagingActionDisabled ? (
+                    <span> Demi keamanan dan integritas evaluasi, <strong>tombol Langganan Paket dan Perpanjang Modul dinonaktifkan di server staging ini</strong>.</span>
+                  ) : (
+                    <span> Mohon <strong>TIDAK melakukan pembayaran menggunakan saldo / rekening bank sungguhan</strong>. Semua invoice, nomor QRIS, dan Virtual Account di server ini hanya simulasi sandbox.</span>
+                  )}
                 </p>
                 <div className="pt-0.5 flex items-center gap-1.5 text-[11px] text-amber-700 dark:text-amber-400 font-semibold">
                   <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                  <span>Saat sistem dijalankan di environment Production (Prod), banner peringatan ini otomatis disembunyikan.</span>
+                  <span>Saat sistem dijalankan di environment Production (Prod), banner peringatan ini otomatis disembunyikan dan tombol pembayaran aktif normal.</span>
                 </div>
               </div>
             </div>
@@ -731,9 +765,16 @@ export default function SubscriptionsPage() {
                         className="w-full"
                         leftIcon={<CreditCard className="w-4 h-4" />}
                         onClick={() => handleOpenPlanCheckout(plan)}
+                        disabled={isStagingActionDisabled}
+                        title={isStagingActionDisabled ? 'Fitur langganan dinonaktifkan di server staging' : undefined}
                       >
                         {isCurrentPlan ? 'Perpanjang Paket Ini' : 'Langganan Sekarang'}
                       </Button>
+                      {isStagingActionDisabled && (
+                        <p className="text-[10px] text-center text-amber-600 dark:text-amber-400 font-semibold mt-1.5">
+                          🔒 Dinonaktifkan di Server Staging
+                        </p>
+                      )}
                     </div>
                   </Card>
                 );
@@ -911,15 +952,24 @@ export default function SubscriptionsPage() {
                             Segera Hadir
                           </Button>
                         ) : (
-                          <Button
-                            variant={isActiveSub ? 'outline' : 'gradient-tenant'}
-                            size="xs"
-                            leftIcon={<CreditCard className="w-3.5 h-3.5" />}
-                            onClick={() => handleOpenModuleCheckout(mod)}
-                            className="text-xs"
-                          >
-                            {isActiveSub ? 'Perpanjang Modul' : 'Aktivasi Modul'}
-                          </Button>
+                          <div className="flex flex-col items-end gap-1">
+                            <Button
+                              variant={isActiveSub ? 'outline' : 'gradient-tenant'}
+                              size="xs"
+                              leftIcon={<CreditCard className="w-3.5 h-3.5" />}
+                              onClick={() => handleOpenModuleCheckout(mod)}
+                              className="text-xs"
+                              disabled={isStagingActionDisabled}
+                              title={isStagingActionDisabled ? 'Fitur perpanjang / aktivasi modul dinonaktifkan di server staging' : undefined}
+                            >
+                              {isActiveSub ? 'Perpanjang Modul' : 'Aktivasi Modul'}
+                            </Button>
+                            {isStagingActionDisabled && (
+                              <span className="text-[9px] text-amber-600 dark:text-amber-400 font-medium">
+                                Nonaktif di Staging
+                              </span>
+                            )}
+                          </div>
                         )}
                       </TableCell>
                     </TableRow>
@@ -1250,8 +1300,14 @@ export default function SubscriptionsPage() {
             <Button type="button" variant="secondary" onClick={() => setIsCheckoutModalOpen(false)}>
               Batal
             </Button>
-            <Button type="submit" variant="gradient-tenant" isLoading={isProcessingCheckout} leftIcon={<ExternalLink className="w-4 h-4" />}>
-              Bayar Sekarang (Buka Gateway)
+            <Button
+              type="submit"
+              variant="gradient-tenant"
+              isLoading={isProcessingCheckout}
+              disabled={isStagingActionDisabled}
+              leftIcon={<ExternalLink className="w-4 h-4" />}
+            >
+              {isStagingActionDisabled ? 'Pembayaran Dinonaktifkan di Staging' : 'Bayar Sekarang (Buka Gateway)'}
             </Button>
           </div>
         </form>
