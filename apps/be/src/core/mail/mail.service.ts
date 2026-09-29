@@ -37,6 +37,7 @@ export class MailService implements OnModuleInit {
         family: 4, // Force IPv4 to prevent Docker IPv6 network unreachable timeout
         tls: {
           rejectUnauthorized: false,
+          servername: smtpHost,
         },
         connectionTimeout: 10000,
         greetingTimeout: 10000,
