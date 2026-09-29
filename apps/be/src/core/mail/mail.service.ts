@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as nodemailer from 'nodemailer';
+import axios from 'axios';
 import { NotificationTemplate } from '../database/entities/tenant/notification-template.entity';
 
 @Injectable()
@@ -10,12 +11,19 @@ export class MailService implements OnModuleInit {
   private readonly logger = new Logger('MailService');
   private transporter: nodemailer.Transporter;
   private isConnected = false;
+  private isHostingerApiActive = false;
+  private hostingerApiToken = '';
+  private hostingerMailboxId = '';
+  private hostingerActiveEmail = '';
 
   constructor(
     private readonly configService: ConfigService,
     @InjectRepository(NotificationTemplate)
     private readonly notificationTplRepository: Repository<NotificationTemplate>,
   ) {
+    this.hostingerApiToken = (this.configService.get<string>('HOSTINGER_MAIL_API_TOKEN') || '').trim();
+    this.hostingerMailboxId = (this.configService.get<string>('HOSTINGER_MAILBOX_RESOURCE_ID') || '').trim();
+
     const smtpHost = this.configService.get<string>('SMTP_HOST') || 'smtp.gmail.com';
     const smtpPort = Number(this.configService.get('SMTP_PORT')) || 587;
     const smtpSecure =
@@ -51,31 +59,160 @@ export class MailService implements OnModuleInit {
   }
 
   async onModuleInit() {
+    // 1. Prioritas Utama: Hubungkan ke Hostinger Mail API via HTTPS (Port 443) jika Token dikonfigurasi
+    if (this.hostingerApiToken) {
+      try {
+        const res = await axios.get('https://api.mail.hostinger.com/api/v1/me', {
+          headers: {
+            Authorization: `Bearer ${this.hostingerApiToken}`,
+          },
+          timeout: 10000,
+        });
+
+        const orderId = res.data?.data?.orderResourceId;
+        const mailboxes = res.data?.data?.mailboxes || [];
+
+        if (mailboxes.length > 0) {
+          const fromSender =
+            this.configService.get<string>('SMTP_FROM') || '"DigitaLink Suite" <no-reply@digitalink.id>';
+          const parsed = this.parseSender(fromSender);
+
+          const matched =
+            mailboxes.find(
+              (m: any) => m.address?.toLowerCase() === parsed.email.toLowerCase(),
+            ) || mailboxes[0];
+
+          if (!this.hostingerMailboxId) {
+            this.hostingerMailboxId = matched.resourceId;
+          }
+          this.hostingerActiveEmail = matched.address;
+          this.isHostingerApiActive = true;
+          this.isConnected = true;
+
+          this.logger.log(
+            `✅ [MailService] 🚀 [Hostinger Mail API] Terhubung dengan SUKSES via HTTPS (Port 443)! Order: ${orderId}, Mailbox: ${this.hostingerActiveEmail} (Resource ID: ${this.hostingerMailboxId}). Seluruh pengiriman email aktif melalui jalur REST API resmi tanpa terpengaruh blokir firewall SMTP VPS.`,
+          );
+          return;
+        } else {
+          this.logger.warn(
+            `⚠️ [MailService] Hostinger API terhubung tetapi tidak ada mailbox yang ditemukan untuk token ini. Mencoba fallback ke Transporter SMTP.`,
+          );
+        }
+      } catch (err: any) {
+        const errorDetail = err.response?.data?.error || err.response?.data?.message || err.message;
+        this.logger.warn(
+          `⚠️ [MailService] Gagal inisialisasi Hostinger Mail API (${errorDetail}). Mencoba fallback ke Transporter SMTP.`,
+        );
+      }
+    }
+
+    // 2. Jalur Sekunder: Verifikasi Transporter SMTP Nodemailer (Port 465 / 587)
     const smtpHost = this.configService.get<string>('SMTP_HOST') || 'smtp.gmail.com';
     const smtpPort = this.configService.get<number>('SMTP_PORT') || 587;
     const smtpUser = this.configService.get<string>('SMTP_USER') || '';
     const smtpPass = this.configService.get<string>('SMTP_PASS') || '';
 
     if (smtpUser && smtpPass) {
-      // Non-blocking verification in background so application bootstrap is never stalled
       this.transporter
         .verify()
         .then(() => {
           this.isConnected = true;
           this.logger.log(
-            `✅ [MailService] 📧 [Mail Gateway] Terhubung dengan SUKSES! Transporter SMTP (${smtpHost}:${smtpPort}) siap digunakan untuk pengiriman email.`
+            `✅ [MailService] 📧 [Mail Gateway] Terhubung dengan SUKSES! Transporter SMTP (${smtpHost}:${smtpPort}) siap digunakan untuk pengiriman email.`,
           );
         })
         .catch((err: any) => {
           this.logger.warn(
-            `⚠️ [MailService] 📧 [Mail Gateway] Gagal verifikasi koneksi SMTP (${smtpHost}:${smtpPort}): ${err.message}. Menggunakan Dev Simulated Transporter.`
+            `⚠️ [MailService] 📧 [Mail Gateway] Gagal verifikasi koneksi SMTP (${smtpHost}:${smtpPort}): ${err.message}. Menggunakan Dev Simulated Transporter.`,
           );
         });
     } else {
       this.isConnected = true;
       this.logger.log(
-        `ℹ️ [MailService] 📧 [Mail Gateway] SMTP_USER / SMTP_PASS belum dikonfigurasi di .env. Transporter berjalan dalam mode Dev Simulated (Log-Only Mode).`
+        `ℹ️ [MailService] 📧 [Mail Gateway] SMTP_USER / SMTP_PASS belum dikonfigurasi di .env. Transporter berjalan dalam mode Dev Simulated (Log-Only Mode).`,
       );
+    }
+  }
+
+  /**
+   * Helper untuk mengekstrak Nama Pengirim dan Alamat Email dari format "Display Name" <user@domain.com>
+   */
+  private parseSender(fromSender: string): { displayName: string; email: string } {
+    const match = fromSender.match(/^(?:"?([^"]*)"?\s)?<?([^>]+)>?$/);
+    if (match) {
+      return {
+        displayName: (match[1] || 'DigitaLink Suite').trim(),
+        email: (match[2] || fromSender).trim(),
+      };
+    }
+    return { displayName: 'DigitaLink Suite', email: fromSender };
+  }
+
+  /**
+   * Helper terpusat untuk pengiriman email dengan failover otomatis:
+   * Prioritas 1: Hostinger Mail API via HTTPS (Port 443)
+   * Prioritas 2: Transporter Nodemailer (SMTP Port 465 / 587)
+   */
+  private async dispatchEmail(
+    toEmail: string,
+    subject: string,
+    htmlContent: string,
+    logContext: string,
+  ): Promise<boolean> {
+    const fromSender =
+      this.configService.get<string>('SMTP_FROM') || '"DigitaLink Suite" <no-reply@digitalink.id>';
+    const parsed = this.parseSender(fromSender);
+
+    // Jalur Utama: Hostinger Mail API (HTTPS Port 443)
+    if (this.isHostingerApiActive && this.hostingerMailboxId && this.hostingerApiToken) {
+      try {
+        const response = await axios.post(
+          `https://api.mail.hostinger.com/api/v1/mailboxes/${this.hostingerMailboxId}/send`,
+          {
+            to: [toEmail],
+            displayName: parsed.displayName,
+            subject,
+            html: htmlContent,
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${this.hostingerApiToken}`,
+              'Content-Type': 'application/json',
+            },
+            timeout: 15000,
+          },
+        );
+
+        this.logger.log(
+          `✅ [MailService] 🚀 ${logContext} BERHASIL dikirim via Hostinger Mail API (HTTPS 443) ke (${toEmail}) | Status: ${response.status} | Subjek: '${subject}'`,
+        );
+        return true;
+      } catch (err: any) {
+        const errMsg = err.response?.data?.error || err.response?.data?.message || err.message;
+        this.logger.error(
+          `❌ [MailService] Gagal kirim email via Hostinger Mail API ke (${toEmail}): ${errMsg}. Mencoba fallback ke SMTP Transporter...`,
+        );
+      }
+    }
+
+    // Jalur Fallback: Nodemailer Transporter (SMTP / Dev Log)
+    try {
+      const info = await this.transporter.sendMail({
+        from: fromSender,
+        to: toEmail,
+        subject,
+        html: htmlContent,
+      });
+
+      this.logger.log(
+        `✉️ [MailService] ${logContext} BERHASIL dikirim via Nodemailer ke (${toEmail}) | Subjek: '${subject}' | MessageID: ${
+          info.messageId || 'DEV-LOGGED'
+        }`,
+      );
+      return true;
+    } catch (err: any) {
+      this.logger.error(`❌ [MailService] Gagal mengirim ${logContext} ke (${toEmail}):`, err.message);
+      return false;
     }
   }
 
@@ -86,14 +223,12 @@ export class MailService implements OnModuleInit {
     toEmail: string,
     staffName: string,
     tempPassword: string,
-    role: string = 'KASIR'
+    role: string = 'KASIR',
   ): Promise<boolean> {
-    const fromSender =
-      this.configService.get<string>('SMTP_FROM') || '"DigitaLink Suite" <no-reply@digitalink.id>';
     const portalUrl = this.configService.get<string>('FRONTEND_URL') || 'http://localhost:3000/login';
 
     // 1. Fetch Dynamic Template from Database (Code: STAFF_WELCOME_EMAIL)
-    let dbTemplate = await this.notificationTplRepository.findOne({
+    const dbTemplate = await this.notificationTplRepository.findOne({
       where: { code: 'STAFF_WELCOME_EMAIL', isActive: true },
     });
 
@@ -133,24 +268,7 @@ export class MailService implements OnModuleInit {
       .replace(/{{role}}/g, role)
       .replace(/{{portalUrl}}/g, portalUrl);
 
-    try {
-      const info = await this.transporter.sendMail({
-        from: fromSender,
-        to: toEmail,
-        subject,
-        html: htmlContent,
-      });
-
-      this.logger.log(
-        `✅ [MailService] Email kata sandi sementara BERHASIL dikirim ke staf (${toEmail}). MessageID: ${
-          info.messageId || 'DEV-LOGGED'
-        }`
-      );
-      return true;
-    } catch (err: any) {
-      this.logger.error(`❌ [MailService] Gagal mengirim email ke (${toEmail}):`, err.message);
-      return false;
-    }
+    return this.dispatchEmail(toEmail, subject, htmlContent, 'Email Kata Sandi Staf');
   }
 
   /**
@@ -162,12 +280,10 @@ export class MailService implements OnModuleInit {
     tenantName: string,
     trialDays: number = 14,
   ): Promise<boolean> {
-    const fromSender =
-      this.configService.get<string>('SMTP_FROM') || '"DigitaLink Suite" <no-reply@digitalink.id>';
     const loginUrl = `${this.configService.get<string>('FRONTEND_URL') || 'http://localhost:3000'}/login`;
 
     // 1. Fetch Dynamic Template from Database
-    let dbTemplate = await this.notificationTplRepository.findOne({
+    const dbTemplate = await this.notificationTplRepository.findOne({
       where: { code: 'WELCOME_OWNER_REGISTRATION' },
     });
 
@@ -213,24 +329,7 @@ export class MailService implements OnModuleInit {
       .replace(/\{\{loginUrl\}\}/g, loginUrl)
       .replace(/\{\{trialDurationDays\}\}/g, String(trialDays));
 
-    try {
-      const info = await this.transporter.sendMail({
-        from: fromSender,
-        to: toEmail,
-        subject,
-        html: htmlContent,
-      });
-
-      this.logger.log(
-        `✉️ [MailService] Email Welcome Owner BERHASIL dikirim via Nodemailer ke (${toEmail}) | Subjek: '${subject}' | MessageID: ${
-          info.messageId || 'DEV-SIMULATED-LOG'
-        }`,
-      );
-      return true;
-    } catch (err: any) {
-      this.logger.error(`❌ [MailService] Gagal mengirim email welcome owner ke (${toEmail}):`, err.message);
-      return false;
-    }
+    return this.dispatchEmail(toEmail, subject, htmlContent, 'Email Welcome Owner');
   }
 
   /**
@@ -243,13 +342,11 @@ export class MailService implements OnModuleInit {
     code: string,
     expiredInMinutes: number = 1440,
   ): Promise<boolean> {
-    const fromSender =
-      this.configService.get<string>('SMTP_FROM') || '"DigitaLink Suite" <no-reply@digitalink.id>';
     const frontendUrl = this.configService.get<string>('FRONTEND_URL') || 'http://localhost:3000';
     const verificationUrl = `${frontendUrl}/verify-email?token=${encodeURIComponent(token)}&email=${encodeURIComponent(toEmail)}`;
 
     // 1. Fetch Dynamic Template from Database (Code: OWNER_EMAIL_VERIFICATION)
-    let dbTemplate = await this.notificationTplRepository.findOne({
+    const dbTemplate = await this.notificationTplRepository.findOne({
       where: { code: 'OWNER_EMAIL_VERIFICATION', isActive: true },
     });
 
@@ -289,23 +386,6 @@ export class MailService implements OnModuleInit {
       .replace(/\{\{verificationCode\}\}/g, code)
       .replace(/\{\{expiredInMinutes\}\}/g, String(expiredInMinutes));
 
-    try {
-      const info = await this.transporter.sendMail({
-        from: fromSender,
-        to: toEmail,
-        subject,
-        html: htmlContent,
-      });
-
-      this.logger.log(
-        `✉️ [MailService] Email Verifikasi Owner BERHASIL dikirim ke (${toEmail}) | Kode OTP: ${code} | Link: ${verificationUrl} | MessageID: ${
-          info.messageId || 'DEV-SIMULATED-LOG'
-        }`,
-      );
-      return true;
-    } catch (err: any) {
-      this.logger.error(`❌ [MailService] Gagal mengirim email verifikasi ke (${toEmail}):`, err.message);
-      return false;
-    }
+    return this.dispatchEmail(toEmail, subject, htmlContent, `Email Verifikasi Owner [OTP: ${code}]`);
   }
 }
