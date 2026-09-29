@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as nodemailer from 'nodemailer';
+import * as https from 'https';
 import axios from 'axios';
 import { NotificationTemplate } from '../database/entities/tenant/notification-template.entity';
 
@@ -15,6 +16,8 @@ export class MailService implements OnModuleInit {
   private hostingerApiToken = '';
   private hostingerMailboxId = '';
   private hostingerActiveEmail = '';
+
+  private httpsAgent = new https.Agent({ family: 4, keepAlive: false });
 
   constructor(
     private readonly configService: ConfigService,
@@ -66,6 +69,7 @@ export class MailService implements OnModuleInit {
           headers: {
             Authorization: `Bearer ${this.hostingerApiToken}`,
           },
+          httpsAgent: this.httpsAgent,
           timeout: 10000,
         });
 
@@ -179,6 +183,7 @@ export class MailService implements OnModuleInit {
               Authorization: `Bearer ${this.hostingerApiToken}`,
               'Content-Type': 'application/json',
             },
+            httpsAgent: this.httpsAgent,
             timeout: 15000,
           },
         );
