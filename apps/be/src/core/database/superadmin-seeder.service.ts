@@ -1,31 +1,31 @@
-import { Injectable, OnModuleInit, Logger } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { ConfigService } from '@nestjs/config';
-import * as bcrypt from 'bcryptjs';
-import { User } from './entities/iam/user.entity';
-import { Role } from './entities/iam/role.entity';
-import { RolePermission } from './entities/iam/role-permission.entity';
-import { BusinessCategory } from './entities/tenant/business-category.entity';
-import { SubscriptionPlan } from './entities/tenant/subscription-plan.entity';
-import { PromoCoupon } from './entities/tenant/promo-coupon.entity';
-import { ModuleRegistry } from './entities/module/module-registry.entity';
-import { SupportTicketCategory } from './entities/tenant/support-ticket-category.entity';
-import { SupportTicket } from './entities/tenant/support-ticket.entity';
-import { NotificationTemplate } from './entities/tenant/notification-template.entity';
-import { PosCategory } from './entities/tenant/pos-category.entity';
-import { PosProduct } from './entities/tenant/pos-product.entity';
-import { Tenant } from './entities/tenant/tenant.entity';
-import { Outlet } from './entities/tenant/outlet.entity';
-import { TenantSubscription } from './entities/tenant/tenant-subscription.entity';
-import { PosOrder } from './entities/tenant/pos-order.entity';
-import { PosOrderItem } from './entities/tenant/pos-order-item.entity';
-import { OutletStock } from './entities/tenant/outlet-stock.entity';
-import { CashDigiTransaction } from './entities/tenant/cashdigi-transaction.entity';
+import { Injectable, OnModuleInit, Logger } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+import { ConfigService } from "@nestjs/config";
+import * as bcrypt from "bcryptjs";
+import { User } from "./entities/iam/user.entity";
+import { Role } from "./entities/iam/role.entity";
+import { RolePermission } from "./entities/iam/role-permission.entity";
+import { BusinessCategory } from "./entities/tenant/business-category.entity";
+import { SubscriptionPlan } from "./entities/tenant/subscription-plan.entity";
+import { PromoCoupon } from "./entities/tenant/promo-coupon.entity";
+import { ModuleRegistry } from "./entities/module/module-registry.entity";
+import { SupportTicketCategory } from "./entities/tenant/support-ticket-category.entity";
+import { SupportTicket } from "./entities/tenant/support-ticket.entity";
+import { NotificationTemplate } from "./entities/tenant/notification-template.entity";
+import { PosCategory } from "./entities/tenant/pos-category.entity";
+import { PosProduct } from "./entities/tenant/pos-product.entity";
+import { Tenant } from "./entities/tenant/tenant.entity";
+import { Outlet } from "./entities/tenant/outlet.entity";
+import { TenantSubscription } from "./entities/tenant/tenant-subscription.entity";
+import { PosOrder } from "./entities/tenant/pos-order.entity";
+import { PosOrderItem } from "./entities/tenant/pos-order-item.entity";
+import { OutletStock } from "./entities/tenant/outlet-stock.entity";
+import { CashDigiTransaction } from "./entities/tenant/cashdigi-transaction.entity";
 
 @Injectable()
 export class SuperAdminSeederService implements OnModuleInit {
-  private readonly logger = new Logger('SuperAdminSeeder');
+  private readonly logger = new Logger("SuperAdminSeeder");
 
   constructor(
     @InjectRepository(User)
@@ -84,9 +84,13 @@ export class SuperAdminSeederService implements OnModuleInit {
 
   async clearSampleSupportTickets() {
     try {
-      const result = await this.ticketRepository.delete({ tenantId: 'TNT-KOPI-01' });
+      const result = await this.ticketRepository.delete({
+        tenantId: "TNT-KOPI-01",
+      });
       if (result.affected && result.affected > 0) {
-        this.logger.log(`🧹 [Support Ticket Cleanup] ${result.affected} sampel tiket support dummy berhasil dibersihkan.`);
+        this.logger.log(
+          `🧹 [Support Ticket Cleanup] ${result.affected} sampel tiket support dummy berhasil dibersihkan.`,
+        );
       }
     } catch (e: any) {}
   }
@@ -94,18 +98,20 @@ export class SuperAdminSeederService implements OnModuleInit {
   async seedSuperAdmin() {
     try {
       const existingSuperAdmin = await this.userRepository.findOne({
-        where: { role: 'SUPERADMIN' },
+        where: { role: "SUPERADMIN" },
       });
 
       if (existingSuperAdmin) {
-        this.logger.log(`✅ [SuperAdmin Seeder] Akun SuperAdmin ('${existingSuperAdmin.email}') sudah ada di database.`);
+        this.logger.log(
+          `✅ [SuperAdmin Seeder] Akun SuperAdmin ('${existingSuperAdmin.email}') sudah ada di database.`,
+        );
         return;
       }
 
-      const email = this.configService.get<string>('SUPERADMIN_EMAIL', 'ceo@digitalink.id');
-      const rawPassword = this.configService.get<string>('SUPERADMIN_PASSWORD', 'SuperAdmin_Secret_Pass_2026!');
-      const name = this.configService.get<string>('SUPERADMIN_NAME', 'CEO PT DigitaLink');
-      const phoneNumber = this.configService.get<string>('SUPERADMIN_PHONE', '081299998888');
+      const email = this.configService.get<string>("SUPERADMIN_EMAIL");
+      const rawPassword = this.configService.get<string>("SUPERADMIN_PASSWORD");
+      const name = this.configService.get<string>("SUPERADMIN_NAME");
+      const phoneNumber = this.configService.get<string>("SUPERADMIN_PHONE");
 
       const hashedPassword = await bcrypt.hash(rawPassword, 12);
 
@@ -114,17 +120,28 @@ export class SuperAdminSeederService implements OnModuleInit {
         password: hashedPassword,
         name,
         phoneNumber,
-        role: 'SUPERADMIN',
+        role: "SUPERADMIN",
         isSuperAdmin: true,
         isEmailVerified: true,
-        tenantId: 'INTERNAL_DIGITALINK',
-        assignedModules: ['DIGIPOS', 'DIGISTOCK', 'CASHDIGI', 'DIGICRM', 'DIGITAX', 'DIGIHR'],
+        tenantId: "INTERNAL_DIGITALINK",
+        assignedModules: [
+          "DIGIPOS",
+          "DIGISTOCK",
+          "CASHDIGI",
+          "DIGICRM",
+          "DIGITAX",
+          "DIGIHR",
+        ],
       });
 
       await this.userRepository.save(superAdminUser);
-      this.logger.log(`🎉 [SuperAdmin Seeder] Akun SuperAdmin CEO berhasil di-seed otomatis! (Email: ${email})`);
+      this.logger.log(
+        `🎉 [SuperAdmin Seeder] Akun SuperAdmin CEO berhasil di-seed otomatis! (Email: ${email})`,
+      );
     } catch (error: any) {
-      this.logger.error(`❌ [SuperAdmin Seeder] Gagal seeding SuperAdmin: ${error?.message}`);
+      this.logger.error(
+        `❌ [SuperAdmin Seeder] Gagal seeding SuperAdmin: ${error?.message}`,
+      );
     }
   }
 
@@ -135,55 +152,88 @@ export class SuperAdminSeederService implements OnModuleInit {
 
       const roles = [
         {
-          code: 'OWNER',
-          name: 'Owner (Pemilik Usaha)',
-          description: 'Akses penuh ke seluruh modul, manajemen tim, pengaturan tenant, dan laporan keuangan.',
+          code: "OWNER",
+          name: "Owner (Pemilik Usaha)",
+          description:
+            "Akses penuh ke seluruh modul, manajemen tim, pengaturan tenant, dan laporan keuangan.",
           isSystemDefault: true,
         },
         {
-          code: 'ADMIN',
-          name: 'Admin Tenant (Pengelola)',
-          description: 'Akses operasional tinggi untuk membantu owner mengelola cabang, staf, dan katalog.',
+          code: "ADMIN",
+          name: "Admin Tenant (Pengelola)",
+          description:
+            "Akses operasional tinggi untuk membantu owner mengelola cabang, staf, dan katalog.",
           isSystemDefault: true,
         },
         {
-          code: 'KASIR',
-          name: 'Kasir POS (Front Office)',
-          description: 'Akses khusus modul DigiPoS untuk pemrosesan transaksi kasir dan shift laci kas.',
+          code: "KASIR",
+          name: "Kasir POS (Front Office)",
+          description:
+            "Akses khusus modul DigiPoS untuk pemrosesan transaksi kasir dan shift laci kas.",
           isSystemDefault: true,
         },
         {
-          code: 'GUDANG',
-          name: 'Staf Gudang (Logistik)',
-          description: 'Akses modul DigiStock untuk pengelolaan persediaan, stock opname, dan mutasi barang.',
+          code: "GUDANG",
+          name: "Staf Gudang (Logistik)",
+          description:
+            "Akses modul DigiStock untuk pengelolaan persediaan, stock opname, dan mutasi barang.",
           isSystemDefault: true,
         },
         {
-          code: 'FINANCE',
-          name: 'Staf Keuangan (Finance)',
-          description: 'Akses modul CashDigi untuk pembukuan kas, tagihan invoice, dan laporan keuangan.',
+          code: "FINANCE",
+          name: "Staf Keuangan (Finance)",
+          description:
+            "Akses modul CashDigi untuk pembukuan kas, tagihan invoice, dan laporan keuangan.",
           isSystemDefault: true,
         },
       ];
 
       for (const r of roles) {
-        const savedRole = await this.roleRepository.save(this.roleRepository.create(r));
+        const savedRole = await this.roleRepository.save(
+          this.roleRepository.create(r),
+        );
 
         // Seed default permissions per role
-        if (r.code === 'KASIR') {
+        if (r.code === "KASIR") {
           const kasirPerms = [
-            { roleId: savedRole.id, moduleCode: 'DIGIPOS', permissionKey: 'digipos:checkout', isAllowed: true },
-            { roleId: savedRole.id, moduleCode: 'DIGIPOS', permissionKey: 'digipos:open_shift', isAllowed: true },
-            { roleId: savedRole.id, moduleCode: 'DIGIPOS', permissionKey: 'digipos:void_order', isAllowed: false },
-            { roleId: savedRole.id, moduleCode: 'DIGIPOS', permissionKey: 'digipos:apply_discount', isAllowed: true },
+            {
+              roleId: savedRole.id,
+              moduleCode: "DIGIPOS",
+              permissionKey: "digipos:checkout",
+              isAllowed: true,
+            },
+            {
+              roleId: savedRole.id,
+              moduleCode: "DIGIPOS",
+              permissionKey: "digipos:open_shift",
+              isAllowed: true,
+            },
+            {
+              roleId: savedRole.id,
+              moduleCode: "DIGIPOS",
+              permissionKey: "digipos:void_order",
+              isAllowed: false,
+            },
+            {
+              roleId: savedRole.id,
+              moduleCode: "DIGIPOS",
+              permissionKey: "digipos:apply_discount",
+              isAllowed: true,
+            },
           ];
-          await this.rolePermissionRepository.save(this.rolePermissionRepository.create(kasirPerms));
+          await this.rolePermissionRepository.save(
+            this.rolePermissionRepository.create(kasirPerms),
+          );
         }
       }
 
-      this.logger.log(`🎉 [Role Seeder] 5 Default System Roles (OWNER, ADMIN, KASIR, GUDANG, FINANCE) berhasil di-seed!`);
+      this.logger.log(
+        `🎉 [Role Seeder] 5 Default System Roles (OWNER, ADMIN, KASIR, GUDANG, FINANCE) berhasil di-seed!`,
+      );
     } catch (error: any) {
-      this.logger.error(`❌ [Role Seeder] Gagal seeding default roles: ${error?.message}`);
+      this.logger.error(
+        `❌ [Role Seeder] Gagal seeding default roles: ${error?.message}`,
+      );
     }
   }
 
@@ -193,18 +243,54 @@ export class SuperAdminSeederService implements OnModuleInit {
       if (count > 0) return;
 
       const defaultCategories = [
-        { name: 'Retail & Perdagangan', code: 'RETAIL', description: 'Toko kelontong, minimarket, distro, ATK, pakaian', isActive: true },
-        { name: 'F&B (Kafe, Resto, Kuliner)', code: 'FNB', description: 'Restoran, kafe, kedai kopi, katering, franchise makanan', isActive: true },
-        { name: 'Jasa & Servis', code: 'SERVICES', description: 'Salon, laundry, cuci mobil, bengkel, konsultasi, perbaikan', isActive: true },
-        { name: 'Kesehatan & Kecantikan', code: 'HEALTH_BEAUTY', description: 'Apotek, klinik, toko obat, spa, produk kecantikan', isActive: true },
-        { name: 'Manufaktur & Produksi', code: 'MANUFACTURING', description: 'Pabrik skala kecil, konveksi, percetakan, pengolahan', isActive: true },
-        { name: 'Lainnya', code: 'OTHER', description: 'Sektor usaha umum lainnya', isActive: true },
+        {
+          name: "Retail & Perdagangan",
+          code: "RETAIL",
+          description: "Toko kelontong, minimarket, distro, ATK, pakaian",
+          isActive: true,
+        },
+        {
+          name: "F&B (Kafe, Resto, Kuliner)",
+          code: "FNB",
+          description:
+            "Restoran, kafe, kedai kopi, katering, franchise makanan",
+          isActive: true,
+        },
+        {
+          name: "Jasa & Servis",
+          code: "SERVICES",
+          description:
+            "Salon, laundry, cuci mobil, bengkel, konsultasi, perbaikan",
+          isActive: true,
+        },
+        {
+          name: "Kesehatan & Kecantikan",
+          code: "HEALTH_BEAUTY",
+          description: "Apotek, klinik, toko obat, spa, produk kecantikan",
+          isActive: true,
+        },
+        {
+          name: "Manufaktur & Produksi",
+          code: "MANUFACTURING",
+          description: "Pabrik skala kecil, konveksi, percetakan, pengolahan",
+          isActive: true,
+        },
+        {
+          name: "Lainnya",
+          code: "OTHER",
+          description: "Sektor usaha umum lainnya",
+          isActive: true,
+        },
       ];
 
       await this.categoryRepository.save(defaultCategories);
-      this.logger.log(`🎉 [Seeder] 6 Kategori Sektor Bisnis default berhasil di-seed.`);
+      this.logger.log(
+        `🎉 [Seeder] 6 Kategori Sektor Bisnis default berhasil di-seed.`,
+      );
     } catch (error: any) {
-      this.logger.error(`❌ [Seeder] Gagal seeding kategori bisnis: ${error?.message}`);
+      this.logger.error(
+        `❌ [Seeder] Gagal seeding kategori bisnis: ${error?.message}`,
+      );
     }
   }
 
@@ -215,89 +301,103 @@ export class SuperAdminSeederService implements OnModuleInit {
 
       const modules = [
         {
-          code: 'CASHDIGI',
-          name: 'CashDigi',
-          subtitle: 'Pembukuan & Keuangan',
-          description: 'Pencatatan arus kas (cashflow), laba rugi otomatis, neraca keuangan, dan invoice.',
-          iconName: 'Wallet',
-          category: 'KEUANGAN & AKUNTANSI',
-          status: 'ACTIVE',
+          code: "CASHDIGI",
+          name: "CashDigi",
+          subtitle: "Pembukuan & Keuangan",
+          description:
+            "Pencatatan arus kas (cashflow), laba rugi otomatis, neraca keuangan, dan invoice.",
+          iconName: "Wallet",
+          category: "KEUANGAN & AKUNTANSI",
+          status: "ACTIVE",
           sortOrder: 1,
-          href: '/cashdigi',
-          allowedRoles: ['OWNER', 'ADMIN', 'FINANCE'],
+          href: "/cashdigi",
+          allowedRoles: ["OWNER", "ADMIN", "FINANCE"],
           featureFlags: { autoJournal: true, exportExcel: true },
         },
         {
-          code: 'DIGIPOS',
-          name: 'DigiPoS',
-          subtitle: 'Aplikasi Kasir & Penjualan',
-          description: 'Aplikasi kasir digital multi-cabang, cetak struk thermal, QRIS dinamis, dan manajemen shift.',
-          iconName: 'ShoppingBag',
-          category: 'KASIR & PENJUALAN',
-          status: 'ACTIVE',
+          code: "DIGIPOS",
+          name: "DigiPoS",
+          subtitle: "Aplikasi Kasir & Penjualan",
+          description:
+            "Aplikasi kasir digital multi-cabang, cetak struk thermal, QRIS dinamis, dan manajemen shift.",
+          iconName: "ShoppingBag",
+          category: "KASIR & PENJUALAN",
+          status: "ACTIVE",
           sortOrder: 2,
-          href: '/digipos',
-          allowedRoles: ['OWNER', 'ADMIN', 'KASIR'],
-          featureFlags: { offlineMode: true, thermalPrint: true, qrisDynamic: true },
+          href: "/digipos",
+          allowedRoles: ["OWNER", "ADMIN", "KASIR"],
+          featureFlags: {
+            offlineMode: true,
+            thermalPrint: true,
+            qrisDynamic: true,
+          },
         },
         {
-          code: 'DIGISTOCK',
-          name: 'DigiStock',
-          subtitle: 'Kontrol Stok & Gudang',
-          description: 'Kontrol stok opname, peringatan stok menipis, pengadaan barang, & pergerakan inventaris.',
-          iconName: 'Warehouse',
-          category: 'INVENTARIS & LOGISTIK',
-          status: 'ACTIVE',
+          code: "DIGISTOCK",
+          name: "DigiStock",
+          subtitle: "Kontrol Stok & Gudang",
+          description:
+            "Kontrol stok opname, peringatan stok menipis, pengadaan barang, & pergerakan inventaris.",
+          iconName: "Warehouse",
+          category: "INVENTARIS & LOGISTIK",
+          status: "ACTIVE",
           sortOrder: 3,
-          href: '/digistock',
-          allowedRoles: ['OWNER', 'ADMIN', 'GUDANG'],
+          href: "/digistock",
+          allowedRoles: ["OWNER", "ADMIN", "GUDANG"],
           featureFlags: { stockAlert: true, barcodeScanner: true },
         },
         {
-          code: 'DIGICRM',
-          name: 'DigiCRM',
-          subtitle: 'Loyalitas Pelanggan & WA Marketing',
-          description: 'Program loyalitas poin, segmen pelanggan, dan blast promosi WhatsApp resmi.',
-          iconName: 'Users',
-          category: 'PEMASARAN & CRM',
-          status: 'COMING_SOON',
+          code: "DIGICRM",
+          name: "DigiCRM",
+          subtitle: "Loyalitas Pelanggan & WA Marketing",
+          description:
+            "Program loyalitas poin, segmen pelanggan, dan blast promosi WhatsApp resmi.",
+          iconName: "Users",
+          category: "PEMASARAN & CRM",
+          status: "COMING_SOON",
           sortOrder: 4,
-          href: '/digicrm',
-          allowedRoles: ['OWNER', 'ADMIN'],
+          href: "/digicrm",
+          allowedRoles: ["OWNER", "ADMIN"],
           featureFlags: { waBroadcast: false },
         },
         {
-          code: 'DIGITAX',
-          name: 'DigiTax',
-          subtitle: 'Perpajakan Usaha & PPN',
-          description: 'Kalkulasi otomatis PPN 11%, laporan pajak bulanan, dan integrasi DJP.',
-          iconName: 'FileText',
-          category: 'PERPAJAKAN & LEGAL',
-          status: 'COMING_SOON',
+          code: "DIGITAX",
+          name: "DigiTax",
+          subtitle: "Perpajakan Usaha & PPN",
+          description:
+            "Kalkulasi otomatis PPN 11%, laporan pajak bulanan, dan integrasi DJP.",
+          iconName: "FileText",
+          category: "PERPAJAKAN & LEGAL",
+          status: "COMING_SOON",
           sortOrder: 5,
-          href: '/digitax',
-          allowedRoles: ['OWNER', 'FINANCE'],
+          href: "/digitax",
+          allowedRoles: ["OWNER", "FINANCE"],
           featureFlags: { efaktur: false },
         },
         {
-          code: 'DIGIHR',
-          name: 'DigiHR',
-          subtitle: 'Manajemen Karyawan & Payroll',
-          description: 'Absensi GPS/Foto, manajemen shift kerja karyawan, dan hitung gaji bersih otomatis.',
-          iconName: 'UserCheck',
-          category: 'SUMBER DAYA MANUSIA',
-          status: 'COMING_SOON',
+          code: "DIGIHR",
+          name: "DigiHR",
+          subtitle: "Manajemen Karyawan & Payroll",
+          description:
+            "Absensi GPS/Foto, manajemen shift kerja karyawan, dan hitung gaji bersih otomatis.",
+          iconName: "UserCheck",
+          category: "SUMBER DAYA MANUSIA",
+          status: "COMING_SOON",
           sortOrder: 6,
-          href: '/digihr',
-          allowedRoles: ['OWNER', 'ADMIN'],
+          href: "/digihr",
+          allowedRoles: ["OWNER", "ADMIN"],
           featureFlags: { gpsAttendance: false },
         },
       ];
 
       await this.moduleRegistryRepository.save(modules);
-      this.logger.log(`🎉 [Seeder] 6 Katalog Modul DigiSuite berhasil di-seed.`);
+      this.logger.log(
+        `🎉 [Seeder] 6 Katalog Modul DigiSuite berhasil di-seed.`,
+      );
     } catch (error: any) {
-      this.logger.error(`❌ [Seeder] Gagal seeding katalog modul: ${error?.message}`);
+      this.logger.error(
+        `❌ [Seeder] Gagal seeding katalog modul: ${error?.message}`,
+      );
     }
   }
 
@@ -308,38 +408,47 @@ export class SuperAdminSeederService implements OnModuleInit {
 
       const plans = [
         {
-          code: 'STARTER_FREE',
-          name: 'Starter Free',
-          description: 'Paket dasar gratis untuk usaha rintisan baru.',
+          code: "STARTER_FREE",
+          name: "Starter Free",
+          description: "Paket dasar gratis untuk usaha rintisan baru.",
           priceMonthly: 0,
           priceYearly: 0,
           maxOutlets: 1,
           maxStaff: 2,
-          includedModules: ['DIGIPOS'],
+          includedModules: ["DIGIPOS"],
           isPopular: false,
           isActive: true,
         },
         {
-          code: 'GROWTH_PRO',
-          name: 'Growth Pro',
-          description: 'Paket terpopuler untuk usaha berkembang dengan 3 cabang.',
+          code: "GROWTH_PRO",
+          name: "Growth Pro",
+          description:
+            "Paket terpopuler untuk usaha berkembang dengan 3 cabang.",
           priceMonthly: 149000,
           priceYearly: 1490000,
           maxOutlets: 3,
           maxStaff: 10,
-          includedModules: ['DIGIPOS', 'DIGISTOCK', 'CASHDIGI'],
+          includedModules: ["DIGIPOS", "DIGISTOCK", "CASHDIGI"],
           isPopular: true,
           isActive: true,
         },
         {
-          code: 'ENTERPRISE_ULTIMA',
-          name: 'Enterprise Ultima',
-          description: 'Akses tanpa batas ke seluruh modul DigiSuite untuk cabang tak terbatas.',
+          code: "ENTERPRISE_ULTIMA",
+          name: "Enterprise Ultima",
+          description:
+            "Akses tanpa batas ke seluruh modul DigiSuite untuk cabang tak terbatas.",
           priceMonthly: 399000,
           priceYearly: 3990000,
           maxOutlets: 99,
           maxStaff: 100,
-          includedModules: ['DIGIPOS', 'DIGISTOCK', 'CASHDIGI', 'DIGICRM', 'DIGITAX', 'DIGIHR'],
+          includedModules: [
+            "DIGIPOS",
+            "DIGISTOCK",
+            "CASHDIGI",
+            "DIGICRM",
+            "DIGITAX",
+            "DIGIHR",
+          ],
           isPopular: false,
           isActive: true,
         },
@@ -348,7 +457,9 @@ export class SuperAdminSeederService implements OnModuleInit {
       await this.planRepository.save(plans);
       this.logger.log(`🎉 [Seeder] 3 Paket Subskripsi berhasil di-seed.`);
     } catch (error: any) {
-      this.logger.error(`❌ [Seeder] Gagal seeding paket subskripsi: ${error?.message}`);
+      this.logger.error(
+        `❌ [Seeder] Gagal seeding paket subskripsi: ${error?.message}`,
+      );
     }
   }
 
@@ -359,31 +470,31 @@ export class SuperAdminSeederService implements OnModuleInit {
 
       const coupons = [
         {
-          code: 'DIGILINKMERDEKA',
-          title: 'Promo Merdeka 50%',
-          description: 'Diskon 50% untuk pengusaha baru di seluruh Indonesia.',
-          discountType: 'PERCENTAGE',
+          code: "DIGILINKMERDEKA",
+          title: "Promo Merdeka 50%",
+          description: "Diskon 50% untuk pengusaha baru di seluruh Indonesia.",
+          discountType: "PERCENTAGE",
           discountValue: 50,
           maxDiscountAmount: 200000,
           minPurchaseAmount: 100000,
           usageLimit: 500,
           usedCount: 12,
-          startDate: new Date('2026-01-01'),
-          endDate: new Date('2026-12-31'),
+          startDate: new Date("2026-01-01"),
+          endDate: new Date("2026-12-31"),
           isActive: true,
         },
         {
-          code: 'WELCOMEKOPI',
-          title: 'Diskon Spesial F&B',
-          description: 'Potongan Rp 50.000 khusus registrasi usaha sektor F&B.',
-          discountType: 'FIXED_AMOUNT',
+          code: "WELCOMEKOPI",
+          title: "Diskon Spesial F&B",
+          description: "Potongan Rp 50.000 khusus registrasi usaha sektor F&B.",
+          discountType: "FIXED_AMOUNT",
           discountValue: 50000,
           maxDiscountAmount: 50000,
           minPurchaseAmount: 149000,
           usageLimit: 1000,
           usedCount: 45,
-          startDate: new Date('2026-01-01'),
-          endDate: new Date('2026-12-31'),
+          startDate: new Date("2026-01-01"),
+          endDate: new Date("2026-12-31"),
           isActive: true,
         },
       ];
@@ -391,7 +502,9 @@ export class SuperAdminSeederService implements OnModuleInit {
       await this.promoRepository.save(coupons);
       this.logger.log(`🎉 [Seeder] 2 Kupon Promo berhasil di-seed.`);
     } catch (error: any) {
-      this.logger.error(`❌ [Seeder] Gagal seeding kupon promo: ${error?.message}`);
+      this.logger.error(
+        `❌ [Seeder] Gagal seeding kupon promo: ${error?.message}`,
+      );
     }
   }
 
@@ -401,17 +514,56 @@ export class SuperAdminSeederService implements OnModuleInit {
       if (count > 0) return;
 
       const ticketCats = [
-        { code: 'POS_TERMINAL', name: 'Masalah Mesin Kasir & Struk', description: 'Kendala seputar transaksi kasir, printer thermal, laci kas, atau QRIS.', slaResponseHours: 1, isActive: true },
-        { code: 'SUBSCRIPTION_BILLING', name: 'Pembayaran Subskripsi & Invoice', description: 'Pertanyaan seputar bukti bayar, perpanjangan paket, dan kode promo.', slaResponseHours: 4, isActive: true },
-        { code: 'INVENTORY_STOCK', name: 'Masalah Stok & Sync Produk', description: 'Penyesuaian stok opname, barcode scanner, atau barang hilang.', slaResponseHours: 2, isActive: true },
-        { code: 'ACCOUNT_SECURITY', name: 'Akun, Otentikasi & Reset Password', description: 'Gagal login, permintaan lupa password, atau kendala hak akses staf.', slaResponseHours: 1, isActive: true },
-        { code: 'BUG_FEATURE_REQ', name: 'Laporan Bug & Saran Fitur', description: 'Umpan balik perbaikan sistem dan ide pengembangan modul.', slaResponseHours: 24, isActive: true },
+        {
+          code: "POS_TERMINAL",
+          name: "Masalah Mesin Kasir & Struk",
+          description:
+            "Kendala seputar transaksi kasir, printer thermal, laci kas, atau QRIS.",
+          slaResponseHours: 1,
+          isActive: true,
+        },
+        {
+          code: "SUBSCRIPTION_BILLING",
+          name: "Pembayaran Subskripsi & Invoice",
+          description:
+            "Pertanyaan seputar bukti bayar, perpanjangan paket, dan kode promo.",
+          slaResponseHours: 4,
+          isActive: true,
+        },
+        {
+          code: "INVENTORY_STOCK",
+          name: "Masalah Stok & Sync Produk",
+          description:
+            "Penyesuaian stok opname, barcode scanner, atau barang hilang.",
+          slaResponseHours: 2,
+          isActive: true,
+        },
+        {
+          code: "ACCOUNT_SECURITY",
+          name: "Akun, Otentikasi & Reset Password",
+          description:
+            "Gagal login, permintaan lupa password, atau kendala hak akses staf.",
+          slaResponseHours: 1,
+          isActive: true,
+        },
+        {
+          code: "BUG_FEATURE_REQ",
+          name: "Laporan Bug & Saran Fitur",
+          description:
+            "Umpan balik perbaikan sistem dan ide pengembangan modul.",
+          slaResponseHours: 24,
+          isActive: true,
+        },
       ];
 
       await this.ticketCatRepository.save(ticketCats);
-      this.logger.log(`🎉 [Support Ticket Seeder] 5 Kategori Tiket SLA berhasil di-seed.`);
+      this.logger.log(
+        `🎉 [Support Ticket Seeder] 5 Kategori Tiket SLA berhasil di-seed.`,
+      );
     } catch (error: any) {
-      this.logger.error(`❌ [Support Ticket Seeder] Gagal seeding kategori tiket: ${error?.message}`);
+      this.logger.error(
+        `❌ [Support Ticket Seeder] Gagal seeding kategori tiket: ${error?.message}`,
+      );
     }
   }
 
@@ -422,35 +574,38 @@ export class SuperAdminSeederService implements OnModuleInit {
 
       const tickets = [
         {
-          ticketNumber: 'TCK/2026/08/001',
-          tenantId: 'TNT-KOPI-01',
-          tenantName: 'Kopi Kenangan',
-          createdById: 'usr-owner-01',
-          createdByName: 'Budi Santoso',
-          createdByEmail: 'budi@kopikenangan.co.id',
-          categoryCode: 'POS_TERMINAL',
-          categoryName: 'Masalah Mesin Kasir & Struk',
-          subject: 'Printer Thermal 58mm Bluetooth Tidak Merespons Saat Cetak Struk',
-          description: 'Permisi min, pas kasir mau cetak struk dari POS Terminal indikator printer kedip merah terus. Mohon bantuan panduan setupnya.',
-          status: 'OPEN',
-          priority: 'HIGH',
+          ticketNumber: "TCK/2026/08/001",
+          tenantId: "TNT-KOPI-01",
+          tenantName: "Kopi Kenangan",
+          createdById: "usr-owner-01",
+          createdByName: "Budi Santoso",
+          createdByEmail: "budi@kopikenangan.co.id",
+          categoryCode: "POS_TERMINAL",
+          categoryName: "Masalah Mesin Kasir & Struk",
+          subject:
+            "Printer Thermal 58mm Bluetooth Tidak Merespons Saat Cetak Struk",
+          description:
+            "Permisi min, pas kasir mau cetak struk dari POS Terminal indikator printer kedip merah terus. Mohon bantuan panduan setupnya.",
+          status: "OPEN",
+          priority: "HIGH",
           slaHours: 1,
           slaDeadline: new Date(Date.now() + 1 * 60 * 60 * 1000),
           isSlaBreached: false,
         },
         {
-          ticketNumber: 'TCK/2026/08/002',
-          tenantId: 'TNT-KOPI-01',
-          tenantName: 'Kopi Kenangan',
-          createdById: 'usr-owner-01',
-          createdByName: 'Budi Santoso',
-          createdByEmail: 'budi@kopikenangan.co.id',
-          categoryCode: 'SUBSCRIPTION_BILLING',
-          categoryName: 'Pembayaran Subskripsi & Invoice',
-          subject: 'Konfirmasi Pembayaran Paket Growth Pro via Bank Transfer',
-          description: 'Halo tim DigiSuite, saya sudah melakukan transfer untuk perpanjangan paket Growth Pro cabang Bandung. Mohon verifikasi invoice INV/2026/DIGI-8821.',
-          status: 'RESOLVED',
-          priority: 'MEDIUM',
+          ticketNumber: "TCK/2026/08/002",
+          tenantId: "TNT-KOPI-01",
+          tenantName: "Kopi Kenangan",
+          createdById: "usr-owner-01",
+          createdByName: "Budi Santoso",
+          createdByEmail: "budi@kopikenangan.co.id",
+          categoryCode: "SUBSCRIPTION_BILLING",
+          categoryName: "Pembayaran Subskripsi & Invoice",
+          subject: "Konfirmasi Pembayaran Paket Growth Pro via Bank Transfer",
+          description:
+            "Halo tim DigiSuite, saya sudah melakukan transfer untuk perpanjangan paket Growth Pro cabang Bandung. Mohon verifikasi invoice INV/2026/DIGI-8821.",
+          status: "RESOLVED",
+          priority: "MEDIUM",
           slaHours: 4,
           slaDeadline: new Date(Date.now() + 4 * 60 * 60 * 1000),
           isSlaBreached: false,
@@ -458,9 +613,13 @@ export class SuperAdminSeederService implements OnModuleInit {
       ];
 
       await this.ticketRepository.save(tickets);
-      this.logger.log(`🎉 [Support Ticket Seeder] 2 Sampel Tiket Support berhasil di-seed.`);
+      this.logger.log(
+        `🎉 [Support Ticket Seeder] 2 Sampel Tiket Support berhasil di-seed.`,
+      );
     } catch (error: any) {
-      this.logger.error(`❌ [Support Ticket Seeder] Gagal seeding sampel tiket: ${error?.message}`);
+      this.logger.error(
+        `❌ [Support Ticket Seeder] Gagal seeding sampel tiket: ${error?.message}`,
+      );
     }
   }
 
@@ -468,10 +627,10 @@ export class SuperAdminSeederService implements OnModuleInit {
     try {
       const templates = [
         {
-          code: 'STAFF_WELCOME_EMAIL',
-          title: 'Pesan Selamat Datang & Password Sementara Staf Baru',
-          channel: 'EMAIL',
-          subject: 'Selamat Datang! Login Portal Staf DigiSuite',
+          code: "STAFF_WELCOME_EMAIL",
+          title: "Pesan Selamat Datang & Password Sementara Staf Baru",
+          channel: "EMAIL",
+          subject: "Selamat Datang! Login Portal Staf DigiSuite",
           bodyTemplate: `
 <!DOCTYPE html>
 <html>
@@ -535,14 +694,21 @@ export class SuperAdminSeederService implements OnModuleInit {
 </body>
 </html>
           `.trim(),
-          variables: ['staffName', 'toEmail', 'tempPassword', 'role', 'portalUrl'],
+          variables: [
+            "staffName",
+            "toEmail",
+            "tempPassword",
+            "role",
+            "portalUrl",
+          ],
           isActive: true,
         },
         {
-          code: 'WELCOME_OWNER_REGISTRATION',
-          title: 'Pesan Selamat Datang & Paket Trial 30 Hari Owner Baru',
-          channel: 'EMAIL',
-          subject: 'Selamat Datang di DigiSuite - Akun Usaha {{tenantName}} & Paket Trial Anda Telah Aktif!',
+          code: "WELCOME_OWNER_REGISTRATION",
+          title: "Pesan Selamat Datang & Paket Trial 30 Hari Owner Baru",
+          channel: "EMAIL",
+          subject:
+            "Selamat Datang di DigiSuite - Akun Usaha {{tenantName}} & Paket Trial Anda Telah Aktif!",
           bodyTemplate: `
 <!DOCTYPE html>
 <html>
@@ -609,23 +775,30 @@ export class SuperAdminSeederService implements OnModuleInit {
 </body>
 </html>
           `.trim(),
-          variables: ['ownerName', 'tenantName', 'ownerEmail', 'loginUrl', 'trialDurationDays'],
+          variables: [
+            "ownerName",
+            "tenantName",
+            "ownerEmail",
+            "loginUrl",
+            "trialDurationDays",
+          ],
           isActive: true,
         },
         {
-          code: 'WELCOME_TENANT',
-          title: 'Pesan Selamat Datang Owner Baru',
-          channel: 'WHATSAPP',
-          subject: 'Selamat Datang di DigiSuite Platform!',
-          bodyTemplate: 'Halo {{ownerName}}, selamat datang di platform DigiSuite! Akun usaha {{tenantName}} Anda berhasil diaktifkan. Silakan login di {{portalUrl}}.',
-          variables: ['ownerName', 'tenantName', 'portalUrl'],
+          code: "WELCOME_TENANT",
+          title: "Pesan Selamat Datang Owner Baru",
+          channel: "WHATSAPP",
+          subject: "Selamat Datang di DigiSuite Platform!",
+          bodyTemplate:
+            "Halo {{ownerName}}, selamat datang di platform DigiSuite! Akun usaha {{tenantName}} Anda berhasil diaktifkan. Silakan login di {{portalUrl}}.",
+          variables: ["ownerName", "tenantName", "portalUrl"],
           isActive: true,
         },
         {
-          code: 'OWNER_EMAIL_VERIFICATION',
-          title: 'Verifikasi Alamat Email Pendaftaran Pemilik Usaha (Owner)',
-          channel: 'EMAIL',
-          subject: '[DigiSuite] Verifikasi Alamat Email Akun Usaha Anda',
+          code: "OWNER_EMAIL_VERIFICATION",
+          title: "Verifikasi Alamat Email Pendaftaran Pemilik Usaha (Owner)",
+          channel: "EMAIL",
+          subject: "[DigiSuite] Verifikasi Alamat Email Akun Usaha Anda",
           bodyTemplate: `
 <!DOCTYPE html>
 <html>
@@ -684,16 +857,26 @@ export class SuperAdminSeederService implements OnModuleInit {
 </body>
 </html>
           `.trim(),
-          variables: ['ownerName', 'toEmail', 'verificationUrl', 'verificationCode', 'expiredInMinutes'],
+          variables: [
+            "ownerName",
+            "toEmail",
+            "verificationUrl",
+            "verificationCode",
+            "expiredInMinutes",
+          ],
           isActive: true,
         },
       ];
 
       for (const tpl of templates) {
-        let existing = await this.notificationTplRepository.findOne({ where: { code: tpl.code } });
+        let existing = await this.notificationTplRepository.findOne({
+          where: { code: tpl.code },
+        });
         if (!existing) {
           await this.notificationTplRepository.save(tpl);
-          this.logger.log(`🎉 [Notification Template Seeder] Templat notifikasi '${tpl.code}' berhasil di-seed.`);
+          this.logger.log(
+            `🎉 [Notification Template Seeder] Templat notifikasi '${tpl.code}' berhasil di-seed.`,
+          );
         } else {
           // Auto-synchronize to updated Light Mode version and title/subject/variables
           existing.title = tpl.title;
@@ -703,11 +886,15 @@ export class SuperAdminSeederService implements OnModuleInit {
           existing.channel = tpl.channel as any;
           existing.isActive = true;
           await this.notificationTplRepository.save(existing);
-          this.logger.log(`🔄 [Notification Template Seeder] Templat '${tpl.code}' berhasil disinkronkan ke versi Light Mode terbaru.`);
+          this.logger.log(
+            `🔄 [Notification Template Seeder] Templat '${tpl.code}' berhasil disinkronkan ke versi Light Mode terbaru.`,
+          );
         }
       }
     } catch (error: any) {
-      this.logger.error(`❌ [Notification Template Seeder] Gagal seeding templat notifikasi: ${error?.message}`);
+      this.logger.error(
+        `❌ [Notification Template Seeder] Gagal seeding templat notifikasi: ${error?.message}`,
+      );
     }
   }
 
@@ -715,68 +902,83 @@ export class SuperAdminSeederService implements OnModuleInit {
     try {
       // 1. Ensure Tenant 'Kopi Kenangan Nusantara' exists
       let tenant = await this.tenantRepository.findOne({
-        where: [{ slug: 'kopi-kenangan-nusantara' }, { ownerEmail: 'demo.owner@digisuite.id' }],
+        where: [
+          { slug: "kopi-kenangan-nusantara" },
+          { ownerEmail: "demo.owner@digisuite.id" },
+        ],
       });
 
       if (!tenant) {
         tenant = await this.tenantRepository.save(
           this.tenantRepository.create({
-            name: 'Kopi Kenangan Nusantara',
-            slug: 'kopi-kenangan-nusantara',
-            businessCategory: 'FNB',
-            whatsappNumber: '081299998888',
-            ownerName: 'Budi Santoso',
-            ownerEmail: 'demo.owner@digisuite.id',
-            status: 'ACTIVE',
+            name: "Kopi Kenangan Nusantara",
+            slug: "kopi-kenangan-nusantara",
+            businessCategory: "FNB",
+            whatsappNumber: "081299998888",
+            ownerName: "Budi Santoso",
+            ownerEmail: "demo.owner@digisuite.id",
+            status: "ACTIVE",
           }),
         );
-        this.logger.log(`🎉 [Demo Seeder] Tenant 'Kopi Kenangan Nusantara' (${tenant.id}) berhasil dibuat.`);
+        this.logger.log(
+          `🎉 [Demo Seeder] Tenant 'Kopi Kenangan Nusantara' (${tenant.id}) berhasil dibuat.`,
+        );
       }
 
       // 2. Ensure Main Outlet exists
-      let outlet = await this.outletRepository.findOne({ where: { tenantId: tenant.id } });
+      let outlet = await this.outletRepository.findOne({
+        where: { tenantId: tenant.id },
+      });
       if (!outlet) {
         outlet = await this.outletRepository.save(
           this.outletRepository.create({
             tenantId: tenant.id,
-            code: 'OTL-001',
-            name: 'Kopi Kenangan - Outlet Senopati',
-            address: 'Jl. Senopati Raya No. 45, Kebayoran Baru',
-            city: 'Jakarta Selatan',
-            phoneNumber: '081299998888',
+            code: "OTL-001",
+            name: "Kopi Kenangan - Outlet Senopati",
+            address: "Jl. Senopati Raya No. 45, Kebayoran Baru",
+            city: "Jakarta Selatan",
+            phoneNumber: "081299998888",
             isMain: true,
-            timezone: 'WIB',
+            timezone: "WIB",
             isActive: true,
           }),
         );
-        this.logger.log(`🎉 [Demo Seeder] Outlet Utama '${outlet.name}' berhasil dibuat.`);
+        this.logger.log(
+          `🎉 [Demo Seeder] Outlet Utama '${outlet.name}' berhasil dibuat.`,
+        );
       }
 
       // 3. Ensure Demo Owner User exists
       const existingOwner = await this.userRepository.findOne({
-        where: { email: 'demo.owner@digisuite.id' },
+        where: { email: "demo.owner@digisuite.id" },
       });
 
       let demoOwner = existingOwner;
       if (!existingOwner) {
-        const hashedPassword = await bcrypt.hash('Demo_Owner_2026!', 12);
+        const hashedPassword = await bcrypt.hash("Demo_Owner_2026!", 12);
         demoOwner = await this.userRepository.save(
           this.userRepository.create({
-            email: 'demo.owner@digisuite.id',
+            email: "demo.owner@digisuite.id",
             password: hashedPassword,
-            name: 'Budi Santoso (Demo Owner)',
-            phoneNumber: '081299998888',
-            role: 'OWNER',
+            name: "Budi Santoso (Demo Owner)",
+            phoneNumber: "081299998888",
+            role: "OWNER",
             tenantId: tenant.id,
             primaryOutletId: outlet.id,
             assignedOutletIds: [outlet.id],
-            assignedModules: ['DIGIPOS', 'DIGISTOCK', 'CASHDIGI'],
+            assignedModules: ["DIGIPOS", "DIGISTOCK", "CASHDIGI"],
             isEmailVerified: true,
             mustChangePassword: false,
           }),
         );
-        this.logger.log(`🎉 [Demo Seeder] Akun Demo Owner ('demo.owner@digisuite.id' / 'Demo_Owner_2026!') berhasil di-seed!`);
-      } else if (!existingOwner.tenantId || existingOwner.tenantId !== tenant.id || !existingOwner.isEmailVerified) {
+        this.logger.log(
+          `🎉 [Demo Seeder] Akun Demo Owner ('demo.owner@digisuite.id' / 'Demo_Owner_2026!') berhasil di-seed!`,
+        );
+      } else if (
+        !existingOwner.tenantId ||
+        existingOwner.tenantId !== tenant.id ||
+        !existingOwner.isEmailVerified
+      ) {
         existingOwner.tenantId = tenant.id;
         existingOwner.primaryOutletId = outlet.id;
         existingOwner.assignedOutletIds = [outlet.id];
@@ -785,31 +987,38 @@ export class SuperAdminSeederService implements OnModuleInit {
       }
 
       // 4. Ensure Active Subscriptions for Demo Tenant
-      const activeSubs = await this.tenantSubRepository.find({ where: { tenantId: tenant.id } });
+      const activeSubs = await this.tenantSubRepository.find({
+        where: { tenantId: tenant.id },
+      });
       if (activeSubs.length === 0) {
         const oneYearLater = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
-        for (const modCode of ['DIGIPOS', 'DIGISTOCK', 'CASHDIGI']) {
+        for (const modCode of ["DIGIPOS", "DIGISTOCK", "CASHDIGI"]) {
           await this.tenantSubRepository.save({
             tenantId: tenant.id,
             moduleCode: modCode as any,
-            status: 'ACTIVE',
+            status: "ACTIVE",
             amountPaidIdr: 0,
             expiresAt: oneYearLater,
           });
         }
-        this.logger.log(`🎉 [Demo Seeder] Subskripsi aktif (DIGIPOS, DIGISTOCK, CASHDIGI) berhasil diaktifkan untuk demo tenant.`);
+        this.logger.log(
+          `🎉 [Demo Seeder] Subskripsi aktif (DIGIPOS, DIGISTOCK, CASHDIGI) berhasil diaktifkan untuk demo tenant.`,
+        );
       }
 
       // 5. Seed POS Categories & Products for this Demo Tenant
-      const prodCount = await this.posProdRepository.count({ where: { tenantId: tenant.id } });
+      const prodCount = await this.posProdRepository.count({
+        where: { tenantId: tenant.id },
+      });
       if (prodCount === 0) {
         const catKopi = await this.posCatRepository.save(
           this.posCatRepository.create({
             tenantId: tenant.id,
-            code: 'CAT-KOPI',
-            name: 'Minuman Kopi',
-            description: 'Aneka olahan espresso, americano, dan kopi susu gula aren',
-            icon: 'Coffee',
+            code: "CAT-KOPI",
+            name: "Minuman Kopi",
+            description:
+              "Aneka olahan espresso, americano, dan kopi susu gula aren",
+            icon: "Coffee",
             isActive: true,
           }),
         );
@@ -817,10 +1026,10 @@ export class SuperAdminSeederService implements OnModuleInit {
         const catNonKopi = await this.posCatRepository.save(
           this.posCatRepository.create({
             tenantId: tenant.id,
-            code: 'CAT-NONKOPI',
-            name: 'Non-Kopi & Milk Tea',
-            description: 'Matcha latte, earl grey tea, dan cokelat susu segar',
-            icon: 'CupSoda',
+            code: "CAT-NONKOPI",
+            name: "Non-Kopi & Milk Tea",
+            description: "Matcha latte, earl grey tea, dan cokelat susu segar",
+            icon: "CupSoda",
             isActive: true,
           }),
         );
@@ -828,10 +1037,10 @@ export class SuperAdminSeederService implements OnModuleInit {
         const catSnack = await this.posCatRepository.save(
           this.posCatRepository.create({
             tenantId: tenant.id,
-            code: 'CAT-SNACK',
-            name: 'Cemilan & Roti',
-            description: 'Croissant, toast bantal, brownies, dan camilan',
-            icon: 'Sandwich',
+            code: "CAT-SNACK",
+            name: "Cemilan & Roti",
+            description: "Croissant, toast bantal, brownies, dan camilan",
+            icon: "Sandwich",
             isActive: true,
           }),
         );
@@ -840,80 +1049,85 @@ export class SuperAdminSeederService implements OnModuleInit {
           {
             tenantId: tenant.id,
             categoryId: catKopi.id,
-            sku: 'SKU-KPG-001',
-            name: 'Kopi Kenangan Mantan (Gula Aren)',
-            description: 'Espresso blend khas dengan susu segar dan gula aren murni',
+            sku: "SKU-KPG-001",
+            name: "Kopi Kenangan Mantan (Gula Aren)",
+            description:
+              "Espresso blend khas dengan susu segar dan gula aren murni",
             price: 18000,
             costPrice: 7000,
             stock: 120,
-            unit: 'Cup',
+            unit: "Cup",
             isActive: true,
           },
           {
             tenantId: tenant.id,
             categoryId: catKopi.id,
-            sku: 'SKU-KPG-002',
-            name: 'Americano Cold Brew',
-            description: 'Single origin espresso dengan es batu segar',
+            sku: "SKU-KPG-002",
+            name: "Americano Cold Brew",
+            description: "Single origin espresso dengan es batu segar",
             price: 15000,
             costPrice: 5000,
             stock: 90,
-            unit: 'Cup',
+            unit: "Cup",
             isActive: true,
           },
           {
             tenantId: tenant.id,
             categoryId: catKopi.id,
-            sku: 'SKU-KPG-003',
-            name: 'Caramel Macchiato Creamy',
-            description: 'Espresso dengan sirup karamel gurih dan susu lembut',
+            sku: "SKU-KPG-003",
+            name: "Caramel Macchiato Creamy",
+            description: "Espresso dengan sirup karamel gurih dan susu lembut",
             price: 22000,
             costPrice: 9000,
             stock: 65,
-            unit: 'Cup',
+            unit: "Cup",
             isActive: true,
           },
           {
             tenantId: tenant.id,
             categoryId: catNonKopi.id,
-            sku: 'SKU-TEA-001',
-            name: 'Matcha Green Tea Latte',
-            description: 'Matcha Jepang premium berpadu susu segar pilihan',
+            sku: "SKU-TEA-001",
+            name: "Matcha Green Tea Latte",
+            description: "Matcha Jepang premium berpadu susu segar pilihan",
             price: 20000,
             costPrice: 8500,
             stock: 80,
-            unit: 'Cup',
+            unit: "Cup",
             isActive: true,
           },
           {
             tenantId: tenant.id,
             categoryId: catNonKopi.id,
-            sku: 'SKU-TEA-002',
-            name: 'Earl Grey Milk Tea',
-            description: 'Seduhan teh earl grey wangi dengan creamer susu manis',
+            sku: "SKU-TEA-002",
+            name: "Earl Grey Milk Tea",
+            description:
+              "Seduhan teh earl grey wangi dengan creamer susu manis",
             price: 18000,
             costPrice: 7500,
             stock: 70,
-            unit: 'Cup',
+            unit: "Cup",
             isActive: true,
           },
           {
             tenantId: tenant.id,
             categoryId: catSnack.id,
-            sku: 'SKU-SNK-001',
-            name: 'Roti Cokelat Keju Melt',
-            description: 'Roti bantal panggang lembut dengan isian lumer cokelat keju',
+            sku: "SKU-SNK-001",
+            name: "Roti Cokelat Keju Melt",
+            description:
+              "Roti bantal panggang lembut dengan isian lumer cokelat keju",
             price: 12000,
             costPrice: 5500,
             stock: 45,
-            unit: 'Porsi',
+            unit: "Porsi",
             isActive: true,
           },
         ];
 
         const savedProducts: PosProduct[] = [];
         for (const prod of sampleProducts) {
-          const saved = await this.posProdRepository.save(this.posProdRepository.create(prod));
+          const saved = await this.posProdRepository.save(
+            this.posProdRepository.create(prod),
+          );
           savedProducts.push(saved);
 
           // Seed OutletStock
@@ -934,20 +1148,20 @@ export class SuperAdminSeederService implements OnModuleInit {
           tenantId: tenant.id,
           outletId: outlet.id,
           orderNumber: `ORD-DEMO-001`,
-          customerName: 'Ahmad Faisal',
-          orderType: 'DINE_IN',
-          tableName: 'Meja 02',
+          customerName: "Ahmad Faisal",
+          orderType: "DINE_IN",
+          tableName: "Meja 02",
           subtotal: 48000,
           taxAmount: 0,
           discountAmount: 0,
           totalAmount: 48000,
           cashAmount: 50000,
           changeAmount: 2000,
-          paymentMethod: 'CASH',
-          paymentStatus: 'PAID',
-          orderStatus: 'COMPLETED',
+          paymentMethod: "CASH",
+          paymentStatus: "PAID",
+          orderStatus: "COMPLETED",
           createdById: demoOwner?.id,
-          createdByName: demoOwner?.name || 'Budi Santoso',
+          createdByName: demoOwner?.name || "Budi Santoso",
           items: [
             this.posOrderItemRepository.create({
               productId: savedProducts[0].id,
@@ -975,19 +1189,19 @@ export class SuperAdminSeederService implements OnModuleInit {
           tenantId: tenant.id,
           outletId: outlet.id,
           orderNumber: `ORD-DEMO-002`,
-          customerName: 'Siti Nurhaliza',
-          orderType: 'TAKEAWAY',
+          customerName: "Siti Nurhaliza",
+          orderType: "TAKEAWAY",
           subtotal: 15000,
           taxAmount: 0,
           discountAmount: 0,
           totalAmount: 15000,
           cashAmount: 15000,
           changeAmount: 0,
-          paymentMethod: 'QRIS',
-          paymentStatus: 'PAID',
-          orderStatus: 'COMPLETED',
+          paymentMethod: "QRIS",
+          paymentStatus: "PAID",
+          orderStatus: "COMPLETED",
           createdById: demoOwner?.id,
-          createdByName: demoOwner?.name || 'Budi Santoso',
+          createdByName: demoOwner?.name || "Budi Santoso",
           items: [
             this.posOrderItemRepository.create({
               productId: savedProducts[1].id,
@@ -1007,20 +1221,24 @@ export class SuperAdminSeederService implements OnModuleInit {
           this.cashDigiRepository.create({
             tenantId: tenant.id,
             outletId: outlet.id,
-            type: 'IN',
-            category: 'MODAL_AWAL',
+            type: "IN",
+            category: "MODAL_AWAL",
             amount: 500000,
-            paymentMethod: 'CASH',
-            description: 'Modal Awal Kasir Harian',
-            source: 'MANUAL',
-            createdByName: demoOwner?.name || 'Budi Santoso',
+            paymentMethod: "CASH",
+            description: "Modal Awal Kasir Harian",
+            source: "MANUAL",
+            createdByName: demoOwner?.name || "Budi Santoso",
           }),
         );
 
-        this.logger.log(`🎉 [Demo Seeder] 3 Kategori, 6 Produk, Stok, Kas Awal & 2 Transaksi POS berhasil di-seed untuk tenant Demo!`);
+        this.logger.log(
+          `🎉 [Demo Seeder] 3 Kategori, 6 Produk, Stok, Kas Awal & 2 Transaksi POS berhasil di-seed untuk tenant Demo!`,
+        );
       }
     } catch (error: any) {
-      this.logger.error(`❌ [Demo Seeder] Gagal seeding Demo Tenant: ${error?.message}`);
+      this.logger.error(
+        `❌ [Demo Seeder] Gagal seeding Demo Tenant: ${error?.message}`,
+      );
     }
   }
 }

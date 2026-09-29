@@ -11,8 +11,8 @@ import { authApi } from '@/services/api/auth-api';
 export default function InternalSuperAdminLoginPage() {
   const router = useRouter();
   const { internalUser, internalAccessToken, setInternalAuthSession } = useInternalAuthStore();
-  const [email, setEmail] = useState('ceo@digitalink.id');
-  const [password, setPassword] = useState('SuperAdmin_Secret_Pass_2026!');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [turnstileToken, setTurnstileToken] = useState('');
