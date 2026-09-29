@@ -41,7 +41,7 @@ export class MailService implements OnModuleInit {
         connectionTimeout: 10000,
         greetingTimeout: 10000,
         socketTimeout: 15000,
-      });
+      } as any);
     } else {
       this.transporter = nodemailer.createTransport({
         jsonTransport: true,
