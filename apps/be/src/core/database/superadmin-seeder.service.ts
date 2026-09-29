@@ -116,6 +116,7 @@ export class SuperAdminSeederService implements OnModuleInit {
         phoneNumber,
         role: 'SUPERADMIN',
         isSuperAdmin: true,
+        isEmailVerified: true,
         tenantId: 'INTERNAL_DIGITALINK',
         assignedModules: ['DIGIPOS', 'DIGISTOCK', 'CASHDIGI', 'DIGICRM', 'DIGITAX', 'DIGIHR'],
       });
@@ -614,6 +615,70 @@ export class SuperAdminSeederService implements OnModuleInit {
           variables: ['ownerName', 'tenantName', 'portalUrl'],
           isActive: true,
         },
+        {
+          code: 'OWNER_EMAIL_VERIFICATION',
+          title: 'Verifikasi Alamat Email Pendaftaran Pemilik Usaha (Owner)',
+          channel: 'EMAIL',
+          subject: '[DigiSuite] Verifikasi Alamat Email Akun Usaha Anda',
+          bodyTemplate: `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #090d16; color: #e2e8f0; margin: 0; padding: 20px; }
+    .container { max-width: 550px; margin: 0 auto; background: #0f172a; border-radius: 16px; border: 1px solid #1e293b; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+    .header { background: linear-gradient(135deg, #00507C 0%, #0093E5 100%); padding: 26px; text-align: center; }
+    .header h1 { color: #ffffff; margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
+    .header p { color: rgba(255,255,255,0.85); margin: 6px 0 0 0; font-size: 12px; }
+    .body { padding: 30px 28px; font-size: 14px; line-height: 1.6; }
+    .greeting { font-size: 16px; font-weight: 700; color: #ffffff; margin-bottom: 12px; }
+    .code-box { background: rgba(0, 147, 229, 0.08); border: 2px dashed rgba(0, 147, 229, 0.4); border-radius: 12px; padding: 18px; margin: 24px 0; text-align: center; }
+    .code-label { font-size: 11px; text-transform: uppercase; color: #94a3b8; font-weight: 700; letter-spacing: 1px; }
+    .code-value { font-size: 32px; font-weight: 900; color: #38bdf8; letter-spacing: 6px; margin: 8px 0; font-family: monospace; }
+    .button-container { text-align: center; margin: 24px 0 16px 0; }
+    .btn { display: inline-block; background: linear-gradient(135deg, #00507C 0%, #0093E5 100%); color: #ffffff; text-decoration: none; padding: 13px 32px; border-radius: 10px; font-weight: 800; font-size: 13px; box-shadow: 0 4px 14px rgba(0,147,229,0.35); }
+    .info-box { background: #1e293b; border-radius: 8px; padding: 12px 16px; font-size: 12px; color: #94a3b8; margin-top: 20px; }
+    .footer { background: #090d16; padding: 16px; text-align: center; font-size: 11px; color: #64748b; border-top: 1px solid #1e293b; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>PT DigitaLink Global Integration Innovation</h1>
+      <p>Verifikasi Alamat Email Akun Usaha DigiSuite</p>
+    </div>
+    <div class="body">
+      <div class="greeting">Halo, {{ownerName}}!</div>
+      <p>Terima kasih telah mendaftarkan bisnis Anda di <strong>DigiSuite</strong>. Untuk memastikan keamanan akun dan keaktifan alamat email Anda (<strong>{{toEmail}}</strong>), silakan lakukan verifikasi.</p>
+      
+      <div class="code-box">
+        <div class="code-label">Kode Verifikasi 6-Digit (OTP)</div>
+        <div class="code-value">{{verificationCode}}</div>
+        <div style="font-size: 11px; color: #64748b;">Kode berlaku selama {{expiredInMinutes}} menit</div>
+      </div>
+      
+      <p style="text-align: center; color: #94a3b8; font-size: 12px; margin: 16px 0 8px 0;">Atau klik tombol di bawah untuk verifikasi otomatis 1-klik:</p>
+      
+      <div class="button-container">
+        <a href="{{verificationUrl}}" class="btn">Verifikasi Email Saya Sekarang</a>
+      </div>
+      
+      <div class="info-box">
+        🔒 <strong>Catatan Keamanan:</strong> Jangan berikan kode ini kepada siapa pun. Jika Anda tidak pernah mendaftar di DigiSuite, silakan abaikan email ini.
+      </div>
+    </div>
+    <div class="footer">
+      Email ini dikirim secara otomatis oleh Sistem Otentikasi DigiSuite.<br>
+      © 2026 PT DigitaLink Global Integration Innovation. All rights reserved.
+    </div>
+  </div>
+</body>
+</html>
+          `.trim(),
+          variables: ['ownerName', 'toEmail', 'verificationUrl', 'verificationCode', 'expiredInMinutes'],
+          isActive: true,
+        },
       ];
 
       for (const tpl of templates) {
@@ -688,14 +753,16 @@ export class SuperAdminSeederService implements OnModuleInit {
             primaryOutletId: outlet.id,
             assignedOutletIds: [outlet.id],
             assignedModules: ['DIGIPOS', 'DIGISTOCK', 'CASHDIGI'],
+            isEmailVerified: true,
             mustChangePassword: false,
           }),
         );
         this.logger.log(`🎉 [Demo Seeder] Akun Demo Owner ('demo.owner@digisuite.id' / 'Demo_Owner_2026!') berhasil di-seed!`);
-      } else if (!existingOwner.tenantId || existingOwner.tenantId !== tenant.id) {
+      } else if (!existingOwner.tenantId || existingOwner.tenantId !== tenant.id || !existingOwner.isEmailVerified) {
         existingOwner.tenantId = tenant.id;
         existingOwner.primaryOutletId = outlet.id;
         existingOwner.assignedOutletIds = [outlet.id];
+        existingOwner.isEmailVerified = true;
         demoOwner = await this.userRepository.save(existingOwner);
       }
 

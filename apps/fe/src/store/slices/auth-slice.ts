@@ -10,6 +10,7 @@ export interface UserSession {
   primaryOutletId?: string;
   assignedOutletIds?: string[];
   activeModules: string[];
+  isEmailVerified?: boolean;
   mustChangePassword?: boolean;
 }
 

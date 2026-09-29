@@ -24,7 +24,11 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 
     const isInternalRoute = pathname.startsWith('/internal');
     const isInternalLogin = pathname === '/internal/login';
-    const isPublicTenantAuth = pathname === '/login' || pathname === '/register' || pathname === '/register/tenant';
+    const isPublicTenantAuth =
+      pathname === '/login' ||
+      pathname === '/register' ||
+      pathname === '/register/tenant' ||
+      pathname === '/verify-email';
 
     // 1. Guard for Internal SuperAdmin routes
     if (isInternalRoute) {
@@ -50,18 +54,32 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      // Verify if user/tenant still exists in database and sync real-time activeModules
+      // Check email verification for OWNER before entering dashboard
+      if (tenantAuth.user.role === 'OWNER' && tenantAuth.user.isEmailVerified === false) {
+        router.replace(`/verify-email?email=${encodeURIComponent(tenantAuth.user.email || '')}`);
+        return;
+      }
+
+      // Verify if user/tenant still exists in database and sync real-time activeModules & verification
       profileApi
         .getProfile()
         .then((profile) => {
-          if (profile && profile.activeModules && tenantAuth.user) {
+          if (profile && tenantAuth.user) {
             const current = tenantAuth.user.activeModules || [];
-            if (JSON.stringify(current) !== JSON.stringify(profile.activeModules)) {
+            const modulesChanged = JSON.stringify(current) !== JSON.stringify(profile.activeModules);
+            const verifiedChanged = tenantAuth.user.isEmailVerified !== profile.isEmailVerified;
+
+            if (modulesChanged || verifiedChanged) {
               tenantAuth.setUser({
                 ...tenantAuth.user,
                 ...profile,
-                activeModules: profile.activeModules,
+                activeModules: profile.activeModules || current,
+                isEmailVerified: profile.isEmailVerified,
               });
+            }
+
+            if (tenantAuth.user.role === 'OWNER' && profile.isEmailVerified === false) {
+              router.replace(`/verify-email?email=${encodeURIComponent(tenantAuth.user.email || '')}`);
             }
           }
         })
@@ -72,9 +90,11 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     }
 
     // 3. Auto-redirect from /login or /register if already logged in as Tenant
-    if (isPublicTenantAuth && tenantAuth.user && tenantAuth.accessToken) {
+    if (isPublicTenantAuth && pathname !== '/verify-email' && tenantAuth.user && tenantAuth.accessToken) {
       if (tenantAuth.user.role === 'SUPERADMIN') {
         router.replace('/internal/dashboard');
+      } else if (tenantAuth.user.role === 'OWNER' && tenantAuth.user.isEmailVerified === false) {
+        router.replace(`/verify-email?email=${encodeURIComponent(tenantAuth.user.email || '')}`);
       } else {
         router.replace('/dashboard');
       }

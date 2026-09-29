@@ -63,4 +63,19 @@ export class AuthController {
     const userId = req.user?.id || req.user?.sub || dto.ownerId;
     return this.authService.setupTenant(userId, dto);
   }
+
+  @Post('verify-email')
+  @ApiOperation({ summary: 'Verifikasi Email Akun Owner via Token / Kode 6-Digit' })
+  @ApiResponse({ status: 200, description: 'Email berhasil diverifikasi.' })
+  verifyEmail(@Body() body: { token?: string; code?: string; email?: string }) {
+    const tokenOrCode = body.token || body.code || '';
+    return this.authService.verifyEmail(tokenOrCode, body.email);
+  }
+
+  @Post('resend-verification')
+  @ApiOperation({ summary: 'Kirim Ulang Kode / Tautan Verifikasi Email' })
+  @ApiResponse({ status: 200, description: 'Email verifikasi baru berhasil dikirim.' })
+  resendVerification(@Body() body: { email: string }) {
+    return this.authService.resendVerificationEmail(body.email);
+  }
 }

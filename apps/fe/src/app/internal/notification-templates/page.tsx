@@ -109,7 +109,10 @@ export default function SuperAdminNotificationTemplatesPage() {
       .replace(/{{ownerName}}/g, 'Budi Santoso')
       .replace(/{{tenantName}}/g, 'Kopi Kenangan Nusantara')
       .replace(/{{invoiceNumber}}/g, 'INV/2026/DIGI-8821')
-      .replace(/{{amount}}/g, '299.000');
+      .replace(/{{amount}}/g, '299.000')
+      .replace(/{{verificationCode}}/g, '849201')
+      .replace(/{{verificationUrl}}/g, 'http://localhost:3000/verify-email?token=sample-uuid-token')
+      .replace(/{{expiredInMinutes}}/g, '1440');
 
     setPreviewChannel(targetChannel);
     setPreviewSubject(subj || 'Pemberitahuan Sistem DigiSuite');

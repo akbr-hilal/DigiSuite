@@ -233,4 +233,77 @@ export class MailService implements OnModuleInit {
       return false;
     }
   }
+
+  /**
+   * Send Email Verification to New Owner using Dynamic Notification Template from Database
+   */
+  async sendOwnerEmailVerification(
+    toEmail: string,
+    ownerName: string,
+    token: string,
+    code: string,
+    expiredInMinutes: number = 1440,
+  ): Promise<boolean> {
+    const fromSender =
+      this.configService.get<string>('SMTP_FROM') || '"DigitaLink Suite" <no-reply@digitalink.id>';
+    const frontendUrl = this.configService.get<string>('FRONTEND_URL') || 'http://localhost:3000';
+    const verificationUrl = `${frontendUrl}/verify-email?token=${encodeURIComponent(token)}&email=${encodeURIComponent(toEmail)}`;
+
+    // 1. Fetch Dynamic Template from Database (Code: OWNER_EMAIL_VERIFICATION)
+    let dbTemplate = await this.notificationTplRepository.findOne({
+      where: { code: 'OWNER_EMAIL_VERIFICATION', isActive: true },
+    });
+
+    let subject = '[DigiSuite] Verifikasi Alamat Email Akun Usaha Anda';
+    let htmlContent = '';
+
+    if (dbTemplate) {
+      this.logger.log(`📌 [MailService] Menggunakan Templat '${dbTemplate.title}' dari database (/internal/notification-templates).`);
+      subject = dbTemplate.subject || subject;
+      htmlContent = dbTemplate.bodyTemplate;
+    } else {
+      this.logger.warn(`⚠️ [MailService] Templat 'OWNER_EMAIL_VERIFICATION' tidak ditemukan di database. Menggunakan fallback template.`);
+      htmlContent = `
+        <!DOCTYPE html>
+        <html>
+        <head><meta charset="utf-8"></head>
+        <body style="font-family: Arial, sans-serif; background-color: #f8fafc; padding: 20px;">
+          <h2>Halo, ${ownerName}!</h2>
+          <p>Terima kasih telah mendaftar di <strong>DigiSuite</strong>. Untuk memverifikasi akun Anda, gunakan kode OTP berikut:</p>
+          <h1 style="color: #0093E5; letter-spacing: 4px;">${code}</h1>
+          <p>Atau klik tautan berikut untuk verifikasi instan:</p>
+          <p><a href="${verificationUrl}" style="background: #0093E5; color: #fff; padding: 10px 20px; text-decoration: none; border-radius: 8px; display: inline-block;">Verifikasi Email Sekarang</a></p>
+          <p style="color: #64748b; font-size: 12px;">Kode berlaku selama ${expiredInMinutes} menit.</p>
+        </body>
+        </html>
+      `;
+    }
+
+    // 2. Replace Dynamic Template Variables
+    htmlContent = htmlContent
+      .replace(/\{\{ownerName\}\}/g, ownerName)
+      .replace(/\{\{toEmail\}\}/g, toEmail)
+      .replace(/\{\{verificationUrl\}\}/g, verificationUrl)
+      .replace(/\{\{verificationCode\}\}/g, code)
+      .replace(/\{\{expiredInMinutes\}\}/g, String(expiredInMinutes));
+
+    try {
+      const info = await this.transporter.sendMail({
+        from: fromSender,
+        to: toEmail,
+        subject,
+        html: htmlContent,
+      });
+
+      this.logger.log(
+        `✉️ [MailService] Email Verifikasi Owner BERHASIL dikirim ke (${toEmail}) | Kode OTP: ${code} | Link: ${verificationUrl} | MessageID: ${
+          info.messageId || 'DEV-SIMULATED-LOG'
+        }`,
+      );
+      return true;
+    } catch (err: any) {
+      this.logger.error(`❌ [MailService] Gagal mengirim email verifikasi ke (${toEmail}):`, err.message);
+      return false;
+    }
+  }
 }
