@@ -53,42 +53,49 @@ async function bootstrap() {
     }),
   );
 
-  // OpenAPI Swagger Setup
-  const config = new DocumentBuilder()
-    .setTitle('DigiSuite Enterprise API Documentation')
-    .setDescription(
-      'Dokumentasi OpenAPI Swagger resmi untuk Platform Single-Entry DigiSuite PT DigitaLink Global Integration Innovation (DigiPoS, DigiStock, CashDigi & Dynamic Modules).'
-    )
-    .setVersion('1.0')
-    .addBearerAuth(
-      {
-        type: 'http',
-        scheme: 'bearer',
-        bearerFormat: 'JWT',
-        name: 'Authorization',
-        description: 'Masukkan JWT Token untuk otentikasi API',
-        in: 'header',
-      },
-      'JWT-auth'
-    )
-    .addTag('Subscriptions', 'Manajemen Subskripsi Modul Tenant (Owner & Admin Only)')
-    .build();
+  // OpenAPI Swagger Setup (Hanya aktif jika ENABLE_SWAGGER='true' secara eksplisit di .env lokal)
+  const isSwaggerEnabled = process.env.ENABLE_SWAGGER === 'true';
 
-  const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('docs', app, document, {
-    swaggerOptions: {
-      persistAuthorization: true,
-      tagsSorter: 'alpha',
-      operationsSorter: 'alpha',
-      filter: true,
-      showRequestDuration: true,
-    },
-    customSiteTitle: 'DigiSuite API Docs - Swagger',
-  });
+  if (isSwaggerEnabled) {
+    const config = new DocumentBuilder()
+      .setTitle('DigiSuite Enterprise API Documentation')
+      .setDescription(
+        'Dokumentasi OpenAPI Swagger resmi untuk Platform Single-Entry DigiSuite PT DigitaLink Global Integration Innovation (DigiPoS, DigiStock, CashDigi & Dynamic Modules).'
+      )
+      .setVersion('1.0')
+      .addBearerAuth(
+        {
+          type: 'http',
+          scheme: 'bearer',
+          bearerFormat: 'JWT',
+          name: 'Authorization',
+          description: 'Masukkan JWT Token untuk otentikasi API',
+          in: 'header',
+        },
+        'JWT-auth'
+      )
+      .addTag('Subscriptions', 'Manajemen Subskripsi Modul Tenant (Owner & Admin Only)')
+      .build();
+
+    const document = SwaggerModule.createDocument(app, config);
+    SwaggerModule.setup('docs', app, document, {
+      swaggerOptions: {
+        persistAuthorization: true,
+        tagsSorter: 'alpha',
+        operationsSorter: 'alpha',
+        filter: true,
+        showRequestDuration: true,
+      },
+      customSiteTitle: 'DigiSuite API Docs - Swagger',
+    });
+
+    logger.log(`📚 Swagger API Documentation available on: http://localhost:${port}/docs`);
+  } else {
+    logger.log(`🔒 Swagger API Documentation dinonaktifkan demi keamanan (/docs mengembalikan 404).`);
+  }
 
   const port = process.env.PORT || 5000;
   await app.listen(port, '0.0.0.0');
   logger.log(`🚀 DigiSuite Core Backend Engine running on: http://localhost:${port}/api/v1`);
-  logger.log(`📚 Swagger API Documentation available on: http://localhost:${port}/docs`);
 }
 bootstrap();
