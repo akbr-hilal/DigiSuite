@@ -59,4 +59,14 @@ export const authApi = {
     const { data } = await apiClient.post('/auth/refresh', { refreshToken });
     return data;
   },
+
+  verifyEmail: async (payload: { token?: string; code?: string; email?: string }) => {
+    const { data } = await apiClient.post('/auth/verify-email', payload);
+    return data;
+  },
+
+  resendVerification: async (email: string) => {
+    const { data } = await apiClient.post('/auth/resend-verification', { email });
+    return data;
+  },
 };

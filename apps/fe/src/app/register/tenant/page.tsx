@@ -100,7 +100,11 @@ function TenantSetupContent() {
       // Save real user session & tokens to Redux Toolkit store & localStorage
       setAuthSession(data.user, data.accessToken, data.refreshToken);
 
-      router.push('/dashboard');
+      if (data.user?.isEmailVerified === false) {
+        router.push(`/verify-email?email=${encodeURIComponent(data.user.email || '')}`);
+      } else {
+        router.push('/dashboard');
+      }
     } catch (err: any) {
       setErrorMessage(err.message || 'Gagal terhubung ke server DigiSuite.');
     } finally {

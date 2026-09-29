@@ -19,6 +19,7 @@ import { PosModifierGroup } from '../../core/database/entities/tenant/pos-modifi
 import { PosModifierOption } from '../../core/database/entities/tenant/pos-modifier-option.entity';
 import { OutletStock } from '../../core/database/entities/tenant/outlet-stock.entity';
 import { Outlet } from '../../core/database/entities/tenant/outlet.entity';
+import { CashDigiTransaction } from '../../core/database/entities/tenant/cashdigi-transaction.entity';
 import { OrderCompletedEvent } from '../../core/event-bus/events/order-completed.event';
 import { OrderVoidedEvent } from '../../core/event-bus/events/order-voided.event';
 import { DebtPaymentEvent } from '../../core/event-bus/events/debt-payment.event';
@@ -79,6 +80,9 @@ export class DigiPosService {
 
     @InjectRepository(Outlet)
     private readonly outletRepo: Repository<Outlet>,
+
+    @InjectRepository(CashDigiTransaction)
+    private readonly cashDigiRepo: Repository<CashDigiTransaction>,
 
     private readonly eventEmitter: EventEmitter2,
   ) { }
@@ -1678,6 +1682,290 @@ export class DigiPosService {
       totalSuccess: successCount,
       totalErrors: errorLogs.length,
       errors: errorLogs,
+    };
+  }
+
+  /**
+   * 1-Click Seed Sample Store Data (F&B / Coffee Cafe)
+   * Seeds 3 Categories, 6 Products, Outlet Stocks, Initial Cash, and 2 completed Orders
+   */
+  async seedSampleData(tenantId: string, outletId?: string, createdById?: string, createdByName?: string) {
+    if (!tenantId) {
+      throw new BadRequestException('ID tenant tidak valid.');
+    }
+
+    // 1. Resolve target outlet
+    let targetOutlet: Outlet | null = null;
+    if (outletId) {
+      targetOutlet = await this.outletRepo.findOne({ where: { id: outletId, tenantId } });
+    }
+    if (!targetOutlet) {
+      targetOutlet = await this.outletRepo.findOne({
+        where: { tenantId, isMain: true },
+      });
+    }
+    if (!targetOutlet) {
+      targetOutlet = await this.outletRepo.findOne({
+        where: { tenantId },
+        order: { createdAt: 'ASC' },
+      });
+    }
+    if (!targetOutlet) {
+      targetOutlet = await this.outletRepo.save(
+        this.outletRepo.create({
+          tenantId,
+          code: 'OTL-001',
+          name: 'Outlet Utama',
+          isMain: true,
+          timezone: 'WIB',
+          isActive: true,
+        }),
+      );
+    }
+
+    // 2. Check existing products
+    const existingProdCount = await this.productRepo.count({ where: { tenantId } });
+    if (existingProdCount > 0) {
+      return {
+        success: true,
+        alreadySeeded: true,
+        message: `Toko Anda sudah memiliki ${existingProdCount} produk terdaftar. Data contoh tidak ditimpa.`,
+        totalProducts: existingProdCount,
+      };
+    }
+
+    // 3. Create 3 Categories
+    let catKopi = await this.categoryRepo.findOne({ where: { tenantId, code: 'CAT-KOPI' } });
+    if (!catKopi) {
+      catKopi = await this.categoryRepo.save(
+        this.categoryRepo.create({
+          tenantId,
+          code: 'CAT-KOPI',
+          name: 'Minuman Kopi',
+          description: 'Aneka olahan espresso, americano, dan kopi susu gula aren',
+          icon: 'Coffee',
+          isActive: true,
+        }),
+      );
+    }
+
+    let catNonKopi = await this.categoryRepo.findOne({ where: { tenantId, code: 'CAT-NONKOPI' } });
+    if (!catNonKopi) {
+      catNonKopi = await this.categoryRepo.save(
+        this.categoryRepo.create({
+          tenantId,
+          code: 'CAT-NONKOPI',
+          name: 'Non-Kopi & Milk Tea',
+          description: 'Matcha latte, earl grey tea, dan cokelat susu segar',
+          icon: 'CupSoda',
+          isActive: true,
+        }),
+      );
+    }
+
+    let catSnack = await this.categoryRepo.findOne({ where: { tenantId, code: 'CAT-SNACK' } });
+    if (!catSnack) {
+      catSnack = await this.categoryRepo.save(
+        this.categoryRepo.create({
+          tenantId,
+          code: 'CAT-SNACK',
+          name: 'Cemilan & Roti',
+          description: 'Croissant, toast bantal, brownies, dan camilan',
+          icon: 'Sandwich',
+          isActive: true,
+        }),
+      );
+    }
+
+    // 4. Create 6 Sample Products
+    const sampleProducts = [
+      {
+        tenantId,
+        categoryId: catKopi.id,
+        sku: 'SKU-KPG-001',
+        name: 'Kopi Kenangan Mantan (Gula Aren)',
+        description: 'Espresso blend khas dengan susu segar dan gula aren murni',
+        price: 18000,
+        costPrice: 7000,
+        stock: 120,
+        unit: 'Cup',
+        isActive: true,
+      },
+      {
+        tenantId,
+        categoryId: catKopi.id,
+        sku: 'SKU-KPG-002',
+        name: 'Americano Cold Brew',
+        description: 'Single origin espresso dengan es batu segar',
+        price: 15000,
+        costPrice: 5000,
+        stock: 90,
+        unit: 'Cup',
+        isActive: true,
+      },
+      {
+        tenantId,
+        categoryId: catKopi.id,
+        sku: 'SKU-KPG-003',
+        name: 'Caramel Macchiato Creamy',
+        description: 'Espresso dengan sirup karamel gurih dan susu lembut',
+        price: 22000,
+        costPrice: 9000,
+        stock: 65,
+        unit: 'Cup',
+        isActive: true,
+      },
+      {
+        tenantId,
+        categoryId: catNonKopi.id,
+        sku: 'SKU-TEA-001',
+        name: 'Matcha Green Tea Latte',
+        description: 'Matcha Jepang premium berpadu susu segar pilihan',
+        price: 20000,
+        costPrice: 8500,
+        stock: 80,
+        unit: 'Cup',
+        isActive: true,
+      },
+      {
+        tenantId,
+        categoryId: catNonKopi.id,
+        sku: 'SKU-TEA-002',
+        name: 'Earl Grey Milk Tea',
+        description: 'Seduhan teh earl grey wangi dengan creamer susu manis',
+        price: 18000,
+        costPrice: 7500,
+        stock: 70,
+        unit: 'Cup',
+        isActive: true,
+      },
+      {
+        tenantId,
+        categoryId: catSnack.id,
+        sku: 'SKU-SNK-001',
+        name: 'Roti Cokelat Keju Melt',
+        description: 'Roti bantal panggang lembut dengan isian lumer cokelat keju',
+        price: 12000,
+        costPrice: 5500,
+        stock: 45,
+        unit: 'Porsi',
+        isActive: true,
+      },
+    ];
+
+    const savedProducts: PosProduct[] = [];
+    for (const prod of sampleProducts) {
+      const saved = await this.productRepo.save(this.productRepo.create(prod));
+      savedProducts.push(saved);
+
+      // Seed OutletStock
+      const os = await this.getOrCreateOutletStock(tenantId, targetOutlet.id, saved.id, prod.stock, prod.costPrice);
+      os.stock = prod.stock;
+      os.costPrice = prod.costPrice;
+      os.minStock = 10;
+      await this.outletStockRepo.save(os);
+    }
+
+    // 5. Seed 2 Sample Completed Orders (omset & graphs)
+    const existingOrderCount = await this.orderRepo.count({ where: { tenantId } });
+    if (existingOrderCount === 0) {
+      const order1 = this.orderRepo.create({
+        tenantId,
+        outletId: targetOutlet.id,
+        orderNumber: `ORD-${Date.now().toString().slice(-6)}-001`,
+        customerName: 'Ahmad Faisal',
+        orderType: 'DINE_IN',
+        tableName: 'Meja 02',
+        subtotal: 48000,
+        taxAmount: 0,
+        discountAmount: 0,
+        totalAmount: 48000,
+        cashAmount: 50000,
+        changeAmount: 2000,
+        paymentMethod: 'CASH',
+        paymentStatus: 'PAID',
+        orderStatus: 'COMPLETED',
+        createdById,
+        createdByName: createdByName || 'Owner Usaha',
+        items: [
+          this.orderItemRepo.create({
+            productId: savedProducts[0].id,
+            productName: savedProducts[0].name,
+            sku: savedProducts[0].sku,
+            price: savedProducts[0].price,
+            costPrice: savedProducts[0].costPrice,
+            quantity: 2,
+            subtotal: 36000,
+          }),
+          this.orderItemRepo.create({
+            productId: savedProducts[5].id,
+            productName: savedProducts[5].name,
+            sku: savedProducts[5].sku,
+            price: savedProducts[5].price,
+            costPrice: savedProducts[5].costPrice,
+            quantity: 1,
+            subtotal: 12000,
+          }),
+        ],
+      });
+      await this.orderRepo.save(order1);
+
+      const order2 = this.orderRepo.create({
+        tenantId,
+        outletId: targetOutlet.id,
+        orderNumber: `ORD-${Date.now().toString().slice(-6)}-002`,
+        customerName: 'Siti Nurhaliza',
+        orderType: 'TAKEAWAY',
+        subtotal: 15000,
+        taxAmount: 0,
+        discountAmount: 0,
+        totalAmount: 15000,
+        cashAmount: 15000,
+        changeAmount: 0,
+        paymentMethod: 'QRIS',
+        paymentStatus: 'PAID',
+        orderStatus: 'COMPLETED',
+        createdById,
+        createdByName: createdByName || 'Owner Usaha',
+        items: [
+          this.orderItemRepo.create({
+            productId: savedProducts[1].id,
+            productName: savedProducts[1].name,
+            sku: savedProducts[1].sku,
+            price: savedProducts[1].price,
+            costPrice: savedProducts[1].costPrice,
+            quantity: 1,
+            subtotal: 15000,
+          }),
+        ],
+      });
+      await this.orderRepo.save(order2);
+    }
+
+    // 6. Seed Initial Cash Entry
+    const cashCount = await this.cashDigiRepo.count({ where: { tenantId } });
+    if (cashCount === 0) {
+      await this.cashDigiRepo.save(
+        this.cashDigiRepo.create({
+          tenantId,
+          outletId: targetOutlet.id,
+          type: 'IN',
+          category: 'MODAL_AWAL',
+          amount: 500000,
+          paymentMethod: 'CASH',
+          description: 'Modal Awal Kasir Harian',
+          source: 'MANUAL',
+          createdById,
+          createdByName: createdByName || 'Owner Usaha',
+        }),
+      );
+    }
+
+    return {
+      success: true,
+      message: `Data contoh berhasil dimuat! 3 kategori, ${savedProducts.length} produk menu, stok gudang, modal kas awal, dan 2 transaksi simulasi siap digunakan.`,
+      outletName: targetOutlet.name,
+      totalProducts: savedProducts.length,
     };
   }
 }

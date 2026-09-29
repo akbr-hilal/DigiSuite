@@ -103,13 +103,19 @@ export default function SuperAdminNotificationTemplatesPage() {
     const sampleBody = rawBody
       .replace(/{{staffName}}/g, 'Ahmad Kasir')
       .replace(/{{toEmail}}/g, 'ahmad@kopikenangan.id')
+      .replace(/{{ownerEmail}}/g, 'budi.santoso@kopikenangan.id')
       .replace(/{{tempPassword}}/g, 'DigiPass_xK9m2P')
       .replace(/{{role}}/g, 'KASIR')
       .replace(/{{portalUrl}}/g, 'http://localhost:3000/login')
+      .replace(/{{loginUrl}}/g, 'http://localhost:3000/login')
       .replace(/{{ownerName}}/g, 'Budi Santoso')
       .replace(/{{tenantName}}/g, 'Kopi Kenangan Nusantara')
+      .replace(/{{trialDurationDays}}/g, '14')
       .replace(/{{invoiceNumber}}/g, 'INV/2026/DIGI-8821')
-      .replace(/{{amount}}/g, '299.000');
+      .replace(/{{amount}}/g, '299.000')
+      .replace(/{{verificationCode}}/g, '849201')
+      .replace(/{{verificationUrl}}/g, 'http://localhost:3000/verify-email?token=sample-uuid-token')
+      .replace(/{{expiredInMinutes}}/g, '1440');
 
     setPreviewChannel(targetChannel);
     setPreviewSubject(subj || 'Pemberitahuan Sistem DigiSuite');

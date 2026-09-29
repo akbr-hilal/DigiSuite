@@ -50,6 +50,18 @@ export class User {
   @Column({ default: false })
   mustChangePassword: boolean;
 
+  @Column({ name: 'is_email_verified', default: false })
+  isEmailVerified: boolean;
+
+  @Column({ name: 'email_verification_token', nullable: true })
+  emailVerificationToken: string;
+
+  @Column({ name: 'email_verification_code', length: 10, nullable: true })
+  emailVerificationCode: string;
+
+  @Column({ name: 'email_verification_expires_at', type: 'timestamp', nullable: true })
+  emailVerificationExpiresAt: Date;
+
   @CreateDateColumn()
   createdAt: Date;
 

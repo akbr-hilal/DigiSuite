@@ -34,6 +34,12 @@ import {
   RefreshCw,
   Loader2,
   UserCheck,
+  FileText,
+  Scale,
+  MessageSquare,
+  Factory,
+  Stethoscope,
+  Code,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import {
@@ -117,15 +123,16 @@ const DEFAULT_PLANS: SubscriptionPlanItem[] = [
 ];
 
 const MODULE_NAMES: Record<string, string> = {
-  DIGIPOS: "DigiPoS (Kasir Cloud & WA)",
+  DIGIPOS: "DigiPoS (Kasir Kilat & WA)",
   DIGISTOCK: "DigiStock (Inventori & Opname)",
-  CASHDIGI: "CashDigi (Buku Kas & AI OCR)",
-  DIGICRM: "DigiCRM & Loyalitas",
-  DIGITAX: "DigiTax (Pajak & Faktur)",
-  DIGIHR: "DigiHR (Presensi & Gaji)",
-  DIGIPABRIK: "DigiPabrik (Manufaktur & BOM)",
+  CASHDIGI: "CashDigi (Buku Kas & Rekonsiliasi)",
+  DIGICRM: "DigiCRM (WhatsApp & Member Tier)",
+  DIGITAX: "DigiTax (DPP/PPN 12% & e-Faktur)",
+  DIGIHR: "DigiHR (Presensi & Payroll TER)",
+  DIGILEGAL: "DigiLegal (License Expiry Guard)",
+  DIGIPABRIK: "DigiPabrik (Central Kitchen & BOM)",
   DIGISERVICE: "DigiService (Servis & SPK)",
-  DIGISALON: "DigiSalon (Reservasi & Beautician)",
+  DIGICLINIC: "DigiClinic (Rekam Medis SatuSehat)",
 };
 
 export default function LandingPage() {
@@ -495,7 +502,7 @@ export default function LandingPage() {
                     : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800"
                 }`}
               >
-                Fase 1: Modul Inti (Ready)
+                Fase 1: Operational Core (Ready)
               </button>
               <button
                 type="button"
@@ -506,12 +513,12 @@ export default function LandingPage() {
                     : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800"
                 }`}
               >
-                Fase 2-4: Modul Vertikal & Enterprise
+                Fase 2 & 3: Governance & Vertikal Industri
               </button>
             </div>
           </div>
 
-          {/* Active Modules (Fase 1) */}
+          {/* Active Modules (Fase 1: Operational Core) */}
           {activeTab === "active" && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 animate-in fade-in duration-300">
               {/* DigiPoS */}
@@ -529,23 +536,20 @@ export default function LandingPage() {
                     </span>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Point of Sale cloud modern dengan kecepatan tinggi.
-                    Mendukung multi-kasir, printer thermal Bluetooth/LAN, split
-                    payment, varian produk dinamis, kirim struk WhatsApp, dan
-                    hold cart.
+                    Point of Sale cloud modern dengan kecepatan kilat (&lt;3 detik per transaksi) dan keandalan operasional tinggi.
                   </p>
                   <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-slate-800">
                     <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-500" /> Struk
-                      Thermal 58/80mm & Struk PDF WA
+                      <Check className="w-4 h-4 text-emerald-500 shrink-0" /> Kasir Kilat (&lt;3 detik per transaksi)
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-500" /> Engine
-                      Topping & Varian Multi-Dimensi
+                      <Check className="w-4 h-4 text-emerald-500 shrink-0" /> Multi-payment: QRIS Dinamis &amp; EDC
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-500" /> Split
-                      Payment (Tunai, QRIS, Kartu, Kasbon)
+                      <Check className="w-4 h-4 text-emerald-500 shrink-0" /> Manajemen shift kasir &amp; meja F&amp;B
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-emerald-500 shrink-0" /> Stock Availability Guard (Anti Minus)
                     </li>
                   </ul>
                 </div>
@@ -554,49 +558,6 @@ export default function LandingPage() {
                   className="w-full text-center py-2.5 rounded-xl bg-[#0093E5]/10 hover:bg-[#0093E5] text-[#0093E5] hover:text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5"
                 >
                   Buka Modul DigiPoS <ChevronRight className="w-4 h-4" />
-                </Link>
-              </div>
-
-              {/* CashDigi */}
-              <div className="bg-white dark:bg-slate-900 rounded-3xl border-2 border-emerald-500/20 p-8 space-y-6 hover:shadow-xl hover:border-emerald-500/50 transition-all group flex flex-col justify-between">
-                <div className="space-y-4">
-                  <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center group-hover:scale-110 transition-transform">
-                    <Wallet className="w-6 h-6" />
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <h4 className="text-xl font-black text-slate-900 dark:text-white">
-                      CashDigi
-                    </h4>
-                    <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                      AUTO-SYNC AKTIF
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Buku kas & manajemen arus kas (cash flow) otomatis.
-                    Terkoneksi langsung dengan hasil penjualan kasir, pembayaran
-                    hutang piutang, serta fitur canggih Smart AI OCR Scan Nota
-                    Fisik.
-                  </p>
-                  <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-slate-800">
-                    <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-500" /> Otomasi
-                      Arus Kas Penjualan Kasir POS
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-500" /> Smart AI
-                      OCR Scanner Nota Belanja
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-500" /> Laporan
-                      Arus Kas, Pemasukan & Pengeluaran
-                    </li>
-                  </ul>
-                </div>
-                <Link
-                  href="/cashdigi"
-                  className="w-full text-center py-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500 text-emerald-600 hover:text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5"
-                >
-                  Buka Modul CashDigi <ChevronRight className="w-4 h-4" />
                 </Link>
               </div>
 
@@ -615,23 +576,20 @@ export default function LandingPage() {
                     </span>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Kontrol persediaan barang dan pergudangan real-time. Stok
-                    berkurang otomatis tiap kasir transaksi, kartu mutasi stok
-                    detail, peringatan stok menipis, dan fitur Stock Opname
-                    digital.
+                    Kontrol persediaan barang dan pergudangan terintegrasi otomatis dengan mutasi antar-cabang.
                   </p>
                   <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-slate-800">
                     <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-500" /> Pengurangan
-                      Stok Otomatis Saat Penjualan
+                      <Check className="w-4 h-4 text-emerald-500 shrink-0" /> Katalog multi-outlet &amp; Gudang
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-500" /> Digital
-                      Stock Opname & Penyesuaian
+                      <Check className="w-4 h-4 text-emerald-500 shrink-0" /> Alert stok menipis (Low Stock Guard)
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-500" /> Riwayat
-                      Kartu Stok & Mutasi Antar-Outlet
+                      <Check className="w-4 h-4 text-emerald-500 shrink-0" /> Purchase Order (PO) &amp; Supplier
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-emerald-500 shrink-0" /> Mutasi Transfer Antar-Cabang Safe Flow
                     </li>
                   </ul>
                 </div>
@@ -642,74 +600,336 @@ export default function LandingPage() {
                   Buka Modul DigiStock <ChevronRight className="w-4 h-4" />
                 </Link>
               </div>
+
+              {/* CashDigi */}
+              <div className="bg-white dark:bg-slate-900 rounded-3xl border-2 border-emerald-500/20 p-8 space-y-6 hover:shadow-xl hover:border-emerald-500/50 transition-all group flex flex-col justify-between">
+                <div className="space-y-4">
+                  <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <Wallet className="w-6 h-6" />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-xl font-black text-slate-900 dark:text-white">
+                      CashDigi
+                    </h4>
+                    <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                      AUTO-SYNC AKTIF
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                    Buku kas &amp; manajemen arus kas otomatis dengan rekonsiliasi kasir dan perbankan secara instan.
+                  </p>
+                  <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-slate-800">
+                    <li className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-emerald-500 shrink-0" /> Rekonsiliasi Kasir &amp; Bank Otomatis
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-emerald-500 shrink-0" /> POS Triggers Inflow / PO Triggers Outflow
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-emerald-500 shrink-0" /> Buku Kas Harian &amp; Laporan Laba Rugi
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <Check className="w-4 h-4 text-emerald-500 shrink-0" /> Void/Cancel Order auto-restock &amp; balance
+                    </li>
+                  </ul>
+                </div>
+                <Link
+                  href="/cashdigi"
+                  className="w-full text-center py-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500 text-emerald-600 hover:text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5"
+                >
+                  Buka Modul CashDigi <ChevronRight className="w-4 h-4" />
+                </Link>
+              </div>
             </div>
           )}
 
-          {/* Upcoming Modules (Fase 2-4) */}
+          {/* Upcoming Modules (Fase 2 – Department Governance & Fase 3 – Vertical Industry & Scale) */}
           {activeTab === "upcoming" && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 animate-in fade-in duration-300">
-              <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-                <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-500 flex items-center justify-center font-bold">
-                  <Users className="w-5 h-5" />
+            <div className="space-y-12 animate-in fade-in duration-300">
+              {/* FASE 2: DEPARTMENT GOVERNANCE */}
+              <div className="space-y-5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+                  <div className="flex items-center gap-3">
+                    <span className="text-[11px] font-black px-3 py-1 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 uppercase tracking-wider">
+                      FASE 2
+                    </span>
+                    <h4 className="text-xl font-black text-slate-900 dark:text-white">
+                      Department Governance
+                    </h4>
+                  </div>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                    Tata Kelola SDM, Perpajakan, Kepatuhan Izin &amp; Retensi Pelanggan
+                  </span>
                 </div>
-                <h4 className="text-lg font-black text-slate-900 dark:text-white">
-                  DigiCust (CRM)
-                </h4>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Program poin loyalitas, kupon promo bertarget, histori belanja
-                  pelanggan & broadcast WhatsApp otomatis.
-                </p>
-                <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-purple-500/10 text-purple-600 dark:text-purple-400">
-                  FASE 2
-                </span>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {/* DigiHR */}
+                  <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 hover:border-blue-500/40 hover:shadow-lg transition-all flex flex-col justify-between">
+                    <div className="space-y-3">
+                      <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center font-bold">
+                        <UserCheck className="w-5 h-5" />
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <h5 className="text-base font-black text-slate-900 dark:text-white">
+                          DigiHR
+                        </h5>
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                          HR &amp; Payroll
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                        Absensi GPS/Selfie, Payroll TER &amp; BPJS, manajemen shift kerja dan slip gaji otomatis.
+                      </p>
+                      <ul className="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <li className="flex items-center gap-1.5">
+                          <Check className="w-3.5 h-3.5 text-blue-500 shrink-0" /> Absensi GPS &amp; Selfie Real-Time
+                        </li>
+                        <li className="flex items-center gap-1.5">
+                          <Check className="w-3.5 h-3.5 text-blue-500 shrink-0" /> Payroll Pajak TER &amp; BPJS
+                        </li>
+                        <li className="flex items-center gap-1.5">
+                          <Check className="w-3.5 h-3.5 text-blue-500 shrink-0" /> Manajemen Shift &amp; Slip Gaji
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  {/* DigiTax */}
+                  <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 hover:border-emerald-500/40 hover:shadow-lg transition-all flex flex-col justify-between">
+                    <div className="space-y-3">
+                      <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold">
+                        <FileText className="w-5 h-5" />
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <h5 className="text-base font-black text-slate-900 dark:text-white">
+                          DigiTax
+                        </h5>
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                          Pajak Usaha
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                        DPP/PPN 12%, e-Faktur DJP &amp; PPh Final untuk kepatuhan administrasi perpajakan usaha.
+                      </p>
+                      <ul className="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <li className="flex items-center gap-1.5">
+                          <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" /> Kalkulasi Otomatis DPP &amp; PPN 12%
+                        </li>
+                        <li className="flex items-center gap-1.5">
+                          <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" /> Integrasi e-Faktur DJP
+                        </li>
+                        <li className="flex items-center gap-1.5">
+                          <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" /> Rekapitulasi Pajak PPh Final
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  {/* DigiLegal */}
+                  <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 hover:border-amber-500/40 hover:shadow-lg transition-all flex flex-col justify-between">
+                    <div className="space-y-3">
+                      <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center font-bold">
+                        <Scale className="w-5 h-5" />
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <h5 className="text-base font-black text-slate-900 dark:text-white">
+                          DigiLegal
+                        </h5>
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                          Legalitas &amp; Izin
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                        License Expiry Guard (NIB OSS/BPOM), monitoring izin legalitas usaha &amp; sertifikasi resmi.
+                      </p>
+                      <ul className="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <li className="flex items-center gap-1.5">
+                          <Check className="w-3.5 h-3.5 text-amber-500 shrink-0" /> License Expiry Guard
+                        </li>
+                        <li className="flex items-center gap-1.5">
+                          <Check className="w-3.5 h-3.5 text-amber-500 shrink-0" /> Monitoring Izin NIB OSS
+                        </li>
+                        <li className="flex items-center gap-1.5">
+                          <Check className="w-3.5 h-3.5 text-amber-500 shrink-0" /> Kepatuhan Sertifikasi BPOM &amp; HAKI
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  {/* DigiCRM */}
+                  <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 hover:border-purple-500/40 hover:shadow-lg transition-all flex flex-col justify-between">
+                    <div className="space-y-3">
+                      <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-500 flex items-center justify-center font-bold">
+                        <MessageSquare className="w-5 h-5" />
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <h5 className="text-base font-black text-slate-900 dark:text-white">
+                          DigiCRM
+                        </h5>
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-500/10 text-purple-600 dark:text-purple-400">
+                          Loyalitas &amp; WA
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                        Official WhatsApp Broadcast &amp; Member Tier, program loyalitas poin &amp; retensi pelanggan.
+                      </p>
+                      <ul className="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <li className="flex items-center gap-1.5">
+                          <Check className="w-3.5 h-3.5 text-purple-500 shrink-0" /> Official WhatsApp Broadcast
+                        </li>
+                        <li className="flex items-center gap-1.5">
+                          <Check className="w-3.5 h-3.5 text-purple-500 shrink-0" /> Member Tiering &amp; Poin Belanja
+                        </li>
+                        <li className="flex items-center gap-1.5">
+                          <Check className="w-3.5 h-3.5 text-purple-500 shrink-0" /> Riwayat Belanja &amp; Segmentasi
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-                <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center font-bold">
-                  <UserCheck className="w-5 h-5" />
+              {/* FASE 3: VERTICAL INDUSTRY & SCALE */}
+              <div className="space-y-5 pt-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+                  <div className="flex items-center gap-3">
+                    <span className="text-[11px] font-black px-3 py-1 rounded-full bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20 uppercase tracking-wider">
+                      FASE 3
+                    </span>
+                    <h4 className="text-xl font-black text-slate-900 dark:text-white">
+                      Vertical Industry &amp; Scale
+                    </h4>
+                  </div>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                    Modul Spesialisasi Industri Vertikal, Manufaktur, Layanan &amp; Integrasi Ekosistem
+                  </span>
                 </div>
-                <h4 className="text-lg font-black text-slate-900 dark:text-white">
-                  DigiKaryawan (HR)
-                </h4>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Presensi GPS/Selfie kasir, manajemen shift kerja outlet,
-                  hitung komisi penjualan, dan slip gaji otomatis.
-                </p>
-                <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400">
-                  FASE 2
-                </span>
-              </div>
 
-              <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-                <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center font-bold">
-                  <Building className="w-5 h-5" />
-                </div>
-                <h4 className="text-lg font-black text-slate-900 dark:text-white">
-                  DigiPabrik (BOM)
-                </h4>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Manufaktur ringan, formula Bill of Materials (BOM), konversi
-                  bahan baku ke barang jadi, dan batch tracking.
-                </p>
-                <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400">
-                  FASE 3
-                </span>
-              </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {/* DigiPabrik */}
+                  <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 hover:border-amber-500/40 hover:shadow-lg transition-all flex flex-col justify-between">
+                    <div className="space-y-3">
+                      <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center font-bold">
+                        <Factory className="w-5 h-5" />
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <h5 className="text-base font-black text-slate-900 dark:text-white">
+                          DigiPabrik
+                        </h5>
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                          Manufaktur &amp; BOM
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                        Central Kitchen, formula Bill of Materials (BOM) &amp; kalkulasi MRP HPP presisi.
+                      </p>
+                      <ul className="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <li className="flex items-center gap-1.5">
+                          <Check className="w-3.5 h-3.5 text-amber-500 shrink-0" /> Central Kitchen &amp; Display
+                        </li>
+                        <li className="flex items-center gap-1.5">
+                          <Check className="w-3.5 h-3.5 text-amber-500 shrink-0" /> Formula Bill of Materials (BOM)
+                        </li>
+                        <li className="flex items-center gap-1.5">
+                          <Check className="w-3.5 h-3.5 text-amber-500 shrink-0" /> Kalkulasi Otomatis MRP &amp; HPP
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
 
-              <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4">
-                <div className="w-10 h-10 rounded-xl bg-pink-500/10 text-pink-500 flex items-center justify-center font-bold">
-                  <Sparkles className="w-5 h-5" />
+                  {/* DigiService */}
+                  <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 hover:border-cyan-500/40 hover:shadow-lg transition-all flex flex-col justify-between">
+                    <div className="space-y-3">
+                      <div className="w-10 h-10 rounded-xl bg-cyan-500/10 text-cyan-500 flex items-center justify-center font-bold">
+                        <Wrench className="w-5 h-5" />
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <h5 className="text-base font-black text-slate-900 dark:text-white">
+                          DigiService
+                        </h5>
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">
+                          Servis &amp; Bengkel
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                        Ticketing pengerjaan reparasi, manajemen stok spareparts &amp; komisi teknisi per SPK.
+                      </p>
+                      <ul className="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <li className="flex items-center gap-1.5">
+                          <Check className="w-3.5 h-3.5 text-cyan-500 shrink-0" /> Ticketing Surat Perintah Kerja (SPK)
+                        </li>
+                        <li className="flex items-center gap-1.5">
+                          <Check className="w-3.5 h-3.5 text-cyan-500 shrink-0" /> Spareparts &amp; Part Replacement
+                        </li>
+                        <li className="flex items-center gap-1.5">
+                          <Check className="w-3.5 h-3.5 text-cyan-500 shrink-0" /> Perhitungan Komisi Teknisi
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  {/* DigiClinic */}
+                  <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 hover:border-rose-500/40 hover:shadow-lg transition-all flex flex-col justify-between">
+                    <div className="space-y-3">
+                      <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-500 flex items-center justify-center font-bold">
+                        <Stethoscope className="w-5 h-5" />
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <h5 className="text-base font-black text-slate-900 dark:text-white">
+                          DigiClinic
+                        </h5>
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/10 text-rose-600 dark:text-rose-400">
+                          Klinik &amp; Apotek
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                        Rekam Medis SatuSehat Kemenkes, peresepan obat terintegrasi &amp; manajemen apotek.
+                      </p>
+                      <ul className="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <li className="flex items-center gap-1.5">
+                          <Check className="w-3.5 h-3.5 text-rose-500 shrink-0" /> Rekam Medis Elektronik SatuSehat
+                        </li>
+                        <li className="flex items-center gap-1.5">
+                          <Check className="w-3.5 h-3.5 text-rose-500 shrink-0" /> Resep Obat &amp; Apotek Digital
+                        </li>
+                        <li className="flex items-center gap-1.5">
+                          <Check className="w-3.5 h-3.5 text-rose-500 shrink-0" /> Antrean Pasien &amp; Jadwal Praktik
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  {/* Open API */}
+                  <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 space-y-4 hover:border-indigo-500/40 hover:shadow-lg transition-all flex flex-col justify-between">
+                    <div className="space-y-3">
+                      <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center font-bold">
+                        <Code className="w-5 h-5" />
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <h5 className="text-base font-black text-slate-900 dark:text-white">
+                          Open API
+                        </h5>
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                          Developer &amp; Scale
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                        Developer Marketplace Integration, webhook real-time &amp; ekosistem integrasi pihak ketiga.
+                      </p>
+                      <ul className="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <li className="flex items-center gap-1.5">
+                          <Check className="w-3.5 h-3.5 text-indigo-500 shrink-0" /> REST API &amp; Webhook Real-Time
+                        </li>
+                        <li className="flex items-center gap-1.5">
+                          <Check className="w-3.5 h-3.5 text-indigo-500 shrink-0" /> Developer App Marketplace
+                        </li>
+                        <li className="flex items-center gap-1.5">
+                          <Check className="w-3.5 h-3.5 text-indigo-500 shrink-0" /> Interkoneksi Ekosistem Custom
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
                 </div>
-                <h4 className="text-lg font-black text-slate-900 dark:text-white">
-                  DigiSalon & Service
-                </h4>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Reservasi slot online, penugasan teknisi / stylist, status
-                  pengerjaan SPK, dan komisi jasa per layanan.
-                </p>
-                <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-pink-500/10 text-pink-600 dark:text-pink-400">
-                  FASE 3
-                </span>
               </div>
             </div>
           )}
@@ -1020,57 +1240,51 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-emerald-500/30 space-y-4 shadow-sm">
               <span className="text-[10px] font-extrabold px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                FASE 1 - 100% SELESAI
+                FASE 1 - PRODUCTION READY
               </span>
               <h4 className="text-xl font-black text-slate-900 dark:text-white">
-                Core Retail & F&B Foundation
+                Operational Core
               </h4>
               <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-400">
                 <li>
-                  &bull; DigiPoS (Multi-outlet, Thermal printer, QRIS, Struk WA)
+                  &bull; <strong>DigiPoS:</strong> Kasir Kilat (&lt;3 detik), Multi-payment QRIS &amp; EDC, Shift Kasir, Anti Minus
                 </li>
-                <li>&bull; CashDigi (Buku Kas & Smart AI OCR Nota Scanner)</li>
                 <li>
-                  &bull; DigiStock (Inventori Gudang & Stock Opname Digital)
+                  &bull; <strong>DigiStock:</strong> Multi-outlet &amp; Gudang, Low Stock Guard, PO &amp; Supplier, Safe Mutasi
                 </li>
-                <li>&bull; Cross-Module Event Auto-Sync Real-Time</li>
+                <li>
+                  &bull; <strong>CashDigi:</strong> Rekonsiliasi Otomatis, POS Inflow / PO Outflow, Buku Kas, Auto Restock &amp; Balance
+                </li>
               </ul>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-[#0093E5]/30 space-y-4 shadow-sm">
-              <span className="text-[10px] font-extrabold px-3 py-1 rounded-full bg-[#0093E5]/10 text-[#0093E5] border border-[#0093E5]/20">
-                FASE 2 - TAHAP BERJALAN
+            <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-purple-500/30 space-y-4 shadow-sm">
+              <span className="text-[10px] font-extrabold px-3 py-1 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
+                FASE 2 - GOVERNANCE
               </span>
               <h4 className="text-xl font-black text-slate-900 dark:text-white">
-                Customer Loyalty & HR Attendance
+                Department Governance
               </h4>
               <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-400">
-                <li>
-                  &bull; DigiCust (CRM, Membership Poin & WhatsApp Broadcast)
-                </li>
-                <li>
-                  &bull; DigiKaryawan (Absensi Selfie/GPS, Shift Kasir & Komisi)
-                </li>
-                <li>&bull; Analytics Forecasting & AI Sales Recommendation</li>
+                <li>&bull; <strong>DigiHR:</strong> Absensi GPS/Selfie, Payroll TER &amp; BPJS</li>
+                <li>&bull; <strong>DigiTax:</strong> DPP/PPN 12%, e-Faktur DJP &amp; PPh Final</li>
+                <li>&bull; <strong>DigiLegal:</strong> License Expiry Guard (NIB OSS/BPOM)</li>
+                <li>&bull; <strong>DigiCRM:</strong> Official WhatsApp Broadcast &amp; Member Tier</li>
               </ul>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4 shadow-sm">
-              <span className="text-[10px] font-extrabold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
-                FASE 3 - MASA DEPAN
+            <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-[#FF6B00]/30 space-y-4 shadow-sm">
+              <span className="text-[10px] font-extrabold px-3 py-1 rounded-full bg-[#FF6B00]/10 text-[#FF6B00] border border-[#FF6B00]/20">
+                FASE 3 - VERTICAL &amp; SCALE
               </span>
               <h4 className="text-xl font-black text-slate-900 dark:text-white">
-                Vertical ERP & Manufacturing
+                Vertical Industry &amp; Scale
               </h4>
               <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-400">
-                <li>&bull; DigiPabrik (Formula BOM & Konversi Bahan Baku)</li>
-                <li>
-                  &bull; DigiSalon & DigiService (Booking, SPK & Jadwal Teknisi)
-                </li>
-                <li>
-                  &bull; DigiTax (Integrasi e-Faktur Pajak & Laporan Pajak
-                  Tahunan)
-                </li>
+                <li>&bull; <strong>DigiPabrik:</strong> Central Kitchen, BOM &amp; MRP HPP</li>
+                <li>&bull; <strong>DigiService:</strong> Ticketing, Spareparts &amp; Komisi Teknisi</li>
+                <li>&bull; <strong>DigiClinic:</strong> Rekam Medis SatuSehat &amp; Apotek</li>
+                <li>&bull; <strong>Open API:</strong> Developer Marketplace Integration</li>
               </ul>
             </div>
           </div>

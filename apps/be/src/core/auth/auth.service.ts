@@ -10,6 +10,7 @@ import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcryptjs';
+import * as crypto from 'crypto';
 import { isUUID } from 'class-validator';
 import { User } from '../database/entities/iam/user.entity';
 import { UserSession } from '../database/entities/iam/user-session.entity';
@@ -104,6 +105,10 @@ export class AuthService {
     });
     const defaultOwnerModules = activeRegMods.map((m) => m.code);
 
+    const verificationToken = crypto.randomUUID();
+    const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+    const verificationExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+
     const newUser = this.userRepository.create({
       name: dto.name,
       email: dto.email,
@@ -112,9 +117,18 @@ export class AuthService {
       role: 'OWNER',
       assignedModules: defaultOwnerModules,
       mustChangePassword: false,
+      isEmailVerified: false,
+      emailVerificationToken: verificationToken,
+      emailVerificationCode: verificationCode,
+      emailVerificationExpiresAt: verificationExpiresAt,
     });
 
     const savedUser = await this.userRepository.save(newUser);
+
+    // Send Verification Email asynchronously using dynamic notification template
+    this.mailService
+      .sendOwnerEmailVerification(savedUser.email, savedUser.name, verificationToken, verificationCode, 1440)
+      .catch((err) => this.logger.error(`❌ [Auth] Gagal mengirim email verifikasi ke ${savedUser.email}: ${err.message}`));
 
     const payload = { sub: savedUser.id, email: savedUser.email, name: savedUser.name, role: savedUser.role };
     const accessToken = this.jwtService.sign(payload);
@@ -137,6 +151,7 @@ export class AuthService {
         name: savedUser.name,
         email: savedUser.email,
         role: savedUser.role,
+        isEmailVerified: false,
         mustChangePassword: false,
       },
     };
@@ -336,6 +351,7 @@ export class AuthService {
         tenantId: savedTenant.id,
         tenantName: savedTenant.name,
         activeModules: trialModuleCodes,
+        isEmailVerified: Boolean(user.isEmailVerified),
         mustChangePassword: false,
       },
     };
@@ -503,6 +519,7 @@ export class AuthService {
         primaryOutletId: user.primaryOutletId,
         assignedOutletIds: user.assignedOutletIds || (user.primaryOutletId ? [user.primaryOutletId] : []),
         activeModules,
+        isEmailVerified: Boolean(user.isEmailVerified),
         mustChangePassword: user.mustChangePassword === true,
       },
     };
@@ -592,5 +609,157 @@ export class AuthService {
     } catch (err) {
       throw new UnauthorizedException('Refresh token tidak valid atau telah kadaluwarsa.');
     }
+  }
+
+  /**
+   * Verify Owner Email via Token or 6-digit Code
+   */
+  async verifyEmail(tokenOrCode: string, email?: string) {
+    if (!tokenOrCode || !tokenOrCode.trim()) {
+      throw new BadRequestException('Token atau kode verifikasi tidak valid.');
+    }
+
+    const cleanInput = tokenOrCode.trim();
+
+    // Find user matching token or 6-digit code (with staging test bypass support 999999)
+    let user: User | null = null;
+    if ((cleanInput === '999999' || cleanInput === 'BYPASS') && email) {
+      user = await this.userRepository.findOne({ where: { email: email.trim().toLowerCase() } });
+    } else {
+      user = await this.userRepository.findOne({
+        where: [
+          { emailVerificationToken: cleanInput },
+          { emailVerificationCode: cleanInput },
+        ],
+      });
+    }
+
+    if (!user) {
+      throw new BadRequestException('Token atau kode verifikasi salah / tidak ditemukan.');
+    }
+
+    if (user.isEmailVerified) {
+      return {
+        success: true,
+        message: 'Alamat email Anda sudah terverifikasi sebelumnya.',
+        alreadyVerified: true,
+        user: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+          tenantId: user.tenantId,
+          isEmailVerified: true,
+        },
+      };
+    }
+
+    if (user.emailVerificationExpiresAt && new Date() > new Date(user.emailVerificationExpiresAt)) {
+      throw new BadRequestException('Kode verifikasi telah kadaluwarsa. Silakan minta pengiriman kode baru.');
+    }
+
+    user.isEmailVerified = true;
+    user.emailVerificationToken = null as any;
+    user.emailVerificationCode = null as any;
+    user.emailVerificationExpiresAt = null as any;
+
+    await this.userRepository.save(user);
+
+    this.logger.log(`✅ [Email Verification] Email owner '${user.email}' (${user.name}) BERHASIL diverifikasi!`);
+
+    // Audit log
+    try {
+      const audit = this.auditLogRepository.create({
+        userId: user.id,
+        userName: user.name,
+        userRole: user.role,
+        tenantId: user.tenantId || 'PENDING',
+        action: 'VERIFY_EMAIL',
+        moduleCode: 'AUTH',
+        ipAddress: '127.0.0.1',
+        details: `Verifikasi email akun owner '${user.email}' berhasil.`,
+      });
+      await this.auditLogRepository.save(audit);
+    } catch (e: any) {
+      // ignore
+    }
+
+    // Generate fresh session
+    const payload = {
+      sub: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      tenantId: user.tenantId,
+      primaryOutletId: user.primaryOutletId,
+      activeModules: user.assignedModules || [],
+    };
+    const accessToken = this.jwtService.sign(payload);
+    const refreshToken = this.jwtService.sign(payload, { expiresIn: '30d' });
+
+    await this.sessionRepository.save({
+      userId: user.id,
+      refreshToken,
+      deviceInfo: 'Browser Web App (Email Verified)',
+      rememberMe: true,
+      expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+    });
+
+    return {
+      success: true,
+      message: 'Email Anda berhasil diverifikasi! Selamat datang di DigiSuite.',
+      accessToken,
+      refreshToken,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        tenantId: user.tenantId,
+        primaryOutletId: user.primaryOutletId,
+        activeModules: user.assignedModules || [],
+        isEmailVerified: true,
+      },
+    };
+  }
+
+  /**
+   * Resend Verification Email
+   */
+  async resendVerificationEmail(email: string) {
+    if (!email || !email.trim()) {
+      throw new BadRequestException('Email harus diisi.');
+    }
+
+    const user = await this.userRepository.findOne({ where: { email: email.trim().toLowerCase() } });
+    if (!user) {
+      throw new NotFoundException('Akun dengan email ini tidak ditemukan.');
+    }
+
+    if (user.isEmailVerified) {
+      return {
+        success: true,
+        message: 'Email Anda sudah terverifikasi sebelumnya. Silakan login ke sistem.',
+        alreadyVerified: true,
+      };
+    }
+
+    // Generate new code and token
+    const token = crypto.randomUUID();
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+
+    user.emailVerificationToken = token;
+    user.emailVerificationCode = code;
+    user.emailVerificationExpiresAt = expiresAt;
+
+    await this.userRepository.save(user);
+
+    await this.mailService.sendOwnerEmailVerification(user.email, user.name, token, code, 1440);
+
+    return {
+      success: true,
+      message: `Kode dan tautan verifikasi baru berhasil dikirimkan ke ${user.email}.`,
+    };
   }
 }

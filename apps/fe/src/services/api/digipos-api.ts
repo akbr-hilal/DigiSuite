@@ -432,6 +432,11 @@ export const digiPosApi = {
     const response = await apiClient.get('/digipos/consolidated/overview');
     return response.data;
   },
+
+  seedSampleData: async (outletId?: string): Promise<{ success: boolean; message: string; alreadySeeded?: boolean; totalProducts?: number }> => {
+    const response = await apiClient.post('/digipos/seed-sample-data', { outletId });
+    return response.data;
+  },
 };
 
 export interface PosActiveShiftOverview {

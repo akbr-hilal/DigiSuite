@@ -133,6 +133,7 @@ export class ProfileService {
       role: dbUser.role,
       tenantId: dbUser.tenantId,
       activeModules,
+      isEmailVerified: Boolean(dbUser.isEmailVerified),
     };
   }
 
