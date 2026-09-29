@@ -53,6 +53,8 @@ async function bootstrap() {
     }),
   );
 
+  const port = process.env.PORT || 5000;
+
   // OpenAPI Swagger Setup (Hanya aktif jika ENABLE_SWAGGER='true' secara eksplisit di .env lokal)
   const isSwaggerEnabled = process.env.ENABLE_SWAGGER === 'true';
 
@@ -94,7 +96,6 @@ async function bootstrap() {
     logger.log(`🔒 Swagger API Documentation dinonaktifkan demi keamanan (/docs mengembalikan 404).`);
   }
 
-  const port = process.env.PORT || 5000;
   await app.listen(port, '0.0.0.0');
   logger.log(`🚀 DigiSuite Core Backend Engine running on: http://localhost:${port}/api/v1`);
 }
