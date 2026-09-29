@@ -206,12 +206,17 @@ export class SubscriptionService implements OnModuleInit {
         const validated = await this.promoCouponService.validateCoupon(
           code,
           basePrice,
+          tenantId,
         );
         discountAmount = validated.calculatedDiscount;
         this.logger.log(
           `🎟️ [Checkout Voucher] Kode '${code}' valid: diskon Rp ${discountAmount.toLocaleString("id-ID")}`,
         );
       } catch (err: any) {
+        if (err instanceof BadRequestException) {
+          throw err;
+        }
+
         // Fallback backward-compatibility check
         if (code === "DIGIPOS50" || code === "DISKON50") {
           discountAmount = Math.round(basePrice * 0.5);
@@ -285,6 +290,13 @@ export class SubscriptionService implements OnModuleInit {
     }
 
     // 2. Create Pending Subscription Invoice Record
+    let storedVoucherCode = dto.voucherCode ? dto.voucherCode.trim().toUpperCase() : undefined;
+    if (dto.moduleCode) {
+      storedVoucherCode = storedVoucherCode
+        ? `MODULE:${dto.moduleCode}|VOUCHER:${storedVoucherCode}`
+        : `MODULE:${dto.moduleCode}`;
+    }
+
     const invoice = this.invoiceRepo.create({
       tenantId,
       subscriptionId: sub.id,
@@ -297,9 +309,7 @@ export class SubscriptionService implements OnModuleInit {
       dueDate,
       billingPeriodStart: baseStartDate,
       billingPeriodEnd: periodEnd,
-      voucherCode: dto.moduleCode
-        ? `MODULE:${dto.moduleCode}`
-        : dto.voucherCode || undefined,
+      voucherCode: storedVoucherCode,
     });
     const savedInvoice = await this.invoiceRepo.save(invoice);
 
@@ -318,6 +328,11 @@ export class SubscriptionService implements OnModuleInit {
       savedInvoice.xenditInvoiceId = "FREE_PLAN";
       savedInvoice.xenditInvoiceUrl = paymentLinkUrl;
       await this.invoiceRepo.save(savedInvoice);
+
+      // Catat penggunaan voucher jika ada
+      if (dto.voucherCode) {
+        await this.promoCouponService.recordCouponUsage(dto.voucherCode.trim().toUpperCase(), tenantId);
+      }
 
       if (checkoutType === "MODULE_ADDON") {
         await this.recalculateTenantSubscriptions(tenantId);
@@ -642,7 +657,7 @@ export class SubscriptionService implements OnModuleInit {
     const catalogCodes = catalogModules.map((m) => m.code);
     const invoiceModCodes = paidModuleInvoices
       .filter((inv) => inv.voucherCode?.startsWith("MODULE:"))
-      .map((inv) => inv.voucherCode!.replace("MODULE:", "").trim());
+      .map((inv) => inv.voucherCode!.split("|")[0].replace("MODULE:", "").trim());
     const allModuleCodes: string[] = Array.from(
       new Set([...catalogCodes, ...includedMods, ...invoiceModCodes]),
     );
@@ -654,7 +669,7 @@ export class SubscriptionService implements OnModuleInit {
 
       const isIncluded = includedMods.includes(modCode);
       const modInvoices = paidModuleInvoices.filter(
-        (inv) => inv.voucherCode === `MODULE:${modCode}`,
+        (inv) => inv.voucherCode && inv.voucherCode.split("|")[0].trim() === `MODULE:${modCode}`,
       );
 
       // Skip or expire modules that are not included and have no paid invoices
@@ -741,6 +756,19 @@ export class SubscriptionService implements OnModuleInit {
     invoice.status = "PAID";
     invoice.paidAt = new Date();
     await this.invoiceRepo.save(invoice);
+
+    // Catat penggunaan kupon promo setelah invoice terkonfirmasi LUNAS
+    if (invoice.voucherCode) {
+      let promoCode = invoice.voucherCode;
+      if (promoCode.includes('|VOUCHER:')) {
+        promoCode = promoCode.split('|VOUCHER:')[1].trim();
+      } else if (promoCode.startsWith('MODULE:')) {
+        promoCode = '';
+      }
+      if (promoCode) {
+        await this.promoCouponService.recordCouponUsage(promoCode, invoice.tenantId);
+      }
+    }
 
     await this.recalculateTenantSubscriptions(invoice.tenantId);
 

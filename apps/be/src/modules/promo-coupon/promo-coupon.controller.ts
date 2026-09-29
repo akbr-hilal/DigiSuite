@@ -12,8 +12,12 @@ export class PromoCouponController {
 
   @Get('validate')
   @ApiOperation({ summary: 'Memverifikasi & menghitung diskon kode promo (Tenant Checkout)' })
-  validateCoupon(@Query('code') code: string, @Query('amount') amount: number) {
-    return this.promoService.validateCoupon(code, Number(amount) || 0);
+  validateCoupon(
+    @Query('code') code: string,
+    @Query('amount') amount: number,
+    @Query('tenantId') tenantId?: string,
+  ) {
+    return this.promoService.validateCoupon(code, Number(amount) || 0, tenantId);
   }
 
   @Get()

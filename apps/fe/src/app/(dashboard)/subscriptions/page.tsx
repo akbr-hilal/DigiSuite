@@ -363,7 +363,7 @@ export default function SubscriptionsPage() {
     setVoucherMessage('');
 
     try {
-      const result = await promoCouponApi.validateCoupon(code, basePrice);
+      const result = await promoCouponApi.validateCoupon(code, basePrice, user?.tenantId);
       if (result && result.valid) {
         const disc = Number(result.calculatedDiscount || 0);
         setVoucherDiscount(disc);

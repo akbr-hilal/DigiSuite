@@ -2,6 +2,7 @@ import { Injectable, BadRequestException, NotFoundException, Logger } from '@nes
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PromoCoupon } from '../../core/database/entities/tenant/promo-coupon.entity';
+import { SubscriptionInvoice } from '../../core/database/entities/tenant/subscription-invoice.entity';
 
 @Injectable()
 export class PromoCouponService {
@@ -10,20 +11,22 @@ export class PromoCouponService {
   constructor(
     @InjectRepository(PromoCoupon)
     private readonly promoRepository: Repository<PromoCoupon>,
+    @InjectRepository(SubscriptionInvoice)
+    private readonly invoiceRepository: Repository<SubscriptionInvoice>,
   ) {}
 
   /**
    * Validate & Calculate discount for a Promo Coupon Code (Tenant Checkout)
    */
-  async validateCoupon(code: string, amount: number) {
+  async validateCoupon(code: string, amount: number, tenantId?: string) {
     if (!code || !code.trim()) {
       throw new BadRequestException('Kode promo wajib diisi.');
     }
 
     const uppercaseCode = code.trim().toUpperCase();
-    const coupon = await this.promoRepository.findOne({ where: { code: uppercaseCode, isActive: true } });
+    const coupon = await this.promoRepository.findOne({ where: { code: uppercaseCode } });
 
-    if (!coupon) {
+    if (!coupon || !coupon.isActive) {
       throw new NotFoundException(`Kode promo '${uppercaseCode}' tidak ditemukan atau sudah tidak aktif.`);
     }
 
@@ -31,8 +34,32 @@ export class PromoCouponService {
       throw new BadRequestException(`Kode promo '${uppercaseCode}' sudah kedaluwarsa.`);
     }
 
+    // Cek batas total penggunaan voucher (Jika sudah mencapai limit, otomatis nonaktifkan)
     if (coupon.maxUsageLimit > 0 && coupon.currentUsageCount >= coupon.maxUsageLimit) {
+      if (coupon.isActive) {
+        coupon.isActive = false;
+        await this.promoRepository.save(coupon);
+      }
       throw new BadRequestException(`Kuota penggunaan kode promo '${uppercaseCode}' sudah habis.`);
+    }
+
+    // Cek apakah tenant yang bersangkutan sudah pernah menggunakan voucher ini pada invoice yang sudah LUNAS (PAID)
+    if (tenantId) {
+      const alreadyUsedInvoice = await this.invoiceRepository
+        .createQueryBuilder('inv')
+        .where('inv.tenantId = :tenantId', { tenantId })
+        .andWhere('inv.status = :status', { status: 'PAID' })
+        .andWhere('(inv.voucherCode = :code OR inv.voucherCode LIKE :likeCode)', {
+          code: uppercaseCode,
+          likeCode: `%|VOUCHER:${uppercaseCode}%`,
+        })
+        .getOne();
+
+      if (alreadyUsedInvoice) {
+        throw new BadRequestException(
+          `Tenant Anda sudah pernah menggunakan kode promo '${uppercaseCode}'. Kode ini hanya berlaku 1 kali per akun bisnis.`
+        );
+      }
     }
 
     if (amount < coupon.minTransaction) {
@@ -60,6 +87,34 @@ export class PromoCouponService {
       calculatedDiscount: Math.min(discountAmount, amount),
       finalAmount: Math.max(0, amount - discountAmount),
     };
+  }
+
+  /**
+   * Record coupon usage upon successful payment fulfillment.
+   * Increments currentUsageCount and automatically deactivates coupon if maxUsageLimit is reached.
+   */
+  async recordCouponUsage(code: string, tenantId?: string): Promise<PromoCoupon | null> {
+    if (!code || !code.trim()) return null;
+    const uppercaseCode = code.trim().toUpperCase();
+
+    const coupon = await this.promoRepository.findOne({ where: { code: uppercaseCode } });
+    if (!coupon) return null;
+
+    coupon.currentUsageCount = Number(coupon.currentUsageCount || 0) + 1;
+
+    // Jika kuota penggunaan mencapai atau melebihi limit, otomatis ubah status menjadi INACTIVE
+    if (coupon.maxUsageLimit > 0 && coupon.currentUsageCount >= coupon.maxUsageLimit) {
+      coupon.isActive = false;
+      this.logger.log(
+        `🔒 [PromoCoupon] Kuota kode promo '${coupon.code}' telah tercapai (${coupon.currentUsageCount}/${coupon.maxUsageLimit}). Status otomatis diubah menjadi NONAKTIF.`
+      );
+    }
+
+    const saved = await this.promoRepository.save(coupon);
+    this.logger.log(
+      `🎟️ [PromoCoupon] Penggunaan kode '${coupon.code}' bertambah: ${saved.currentUsageCount}/${saved.maxUsageLimit} dipakai (Aktif: ${saved.isActive})`
+    );
+    return saved;
   }
 
   /**

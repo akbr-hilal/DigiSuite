@@ -18,9 +18,9 @@ export interface PromoCouponItem {
 }
 
 export const promoCouponApi = {
-  validateCoupon: async (code: string, amount: number) => {
+  validateCoupon: async (code: string, amount: number, tenantId?: string) => {
     const { data } = await apiClient.get('/promo-coupons/validate', {
-      params: { code, amount },
+      params: { code, amount, tenantId },
     });
     return data;
   },
