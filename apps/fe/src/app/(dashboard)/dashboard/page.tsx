@@ -1,10 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useAuthStore } from '@/store/auth-store';
 import { useOutletStore } from '@/store/outlet-store';
 import { digiPosApi } from '@/services/api/digipos-api';
+import { cashDigiApi, CashDigiOverviewResponse } from '@/services/api/cashdigi-api';
+import { digiStockApi, DigiStockSummaryResponse } from '@/services/api/digistock-api';
 import { DIGI_SUITE_MODULES } from '@/lib/module-registry';
 import { moduleCatalogApi } from '@/services/api/module-catalog-api';
 import { Card } from '@/components/ui/card';
@@ -26,8 +28,17 @@ import {
   MessageCircle,
   PlusCircle,
   TrendingUp,
+  TrendingDown,
   Coffee,
   RefreshCw,
+  ArrowDownLeft,
+  ArrowUpRight,
+  Package,
+  AlertTriangle,
+  Send,
+  ShoppingCart,
+  DollarSign,
+  Activity,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 
@@ -47,6 +58,10 @@ export default function DashboardOverview() {
     totalCustomers: 0,
   });
 
+  const [cashMetrics, setCashMetrics] = useState<CashDigiOverviewResponse | null>(null);
+  const [stockMetrics, setStockMetrics] = useState<DigiStockSummaryResponse | null>(null);
+  const [isLoadingMetrics, setIsLoadingMetrics] = useState(false);
+
   const [greeting, setGreeting] = useState('Selamat Datang');
   const [catalogModules, setCatalogModules] = useState(DIGI_SUITE_MODULES);
   const [isSeedingSample, setIsSeedingSample] = useState(false);
@@ -54,7 +69,8 @@ export default function DashboardOverview() {
 
   useEffect(() => {
     let isMounted = true;
-    moduleCatalogApi.getActiveModules()
+    moduleCatalogApi
+      .getActiveModules()
       .then((items) => {
         if (!isMounted || !Array.isArray(items) || items.length === 0) return;
         const mapped = items.map((m) => {
@@ -87,27 +103,69 @@ export default function DashboardOverview() {
     else if (hour >= 15 && hour < 18) setGreeting('Selamat Sore');
     else setGreeting('Selamat Malam');
 
-    // Fetch POS summary if outlet is selected
     fetchMetrics();
   }, [activeOutlet]);
 
-  const fetchMetrics = () => {
-    if (activeOutlet?.id) {
-      digiPosApi
-        .getDashboard(activeOutlet.id)
-        .then((res) => {
-          if (res) {
-            setPosMetrics({
-              totalOmset: Number(res.totalOmset) || 0,
-              totalOrders: Number(res.totalOrders) || 0,
-              totalProducts: Number(res.totalProducts) || 0,
-              totalCustomers: Number(res.totalCustomers) || 0,
-            });
-          }
-        })
-        .catch(() => {});
+  const activeModules = user?.activeModules || [];
+  const hasPos = activeModules.includes('DIGIPOS');
+  const hasCash = activeModules.includes('CASHDIGI');
+  const hasStock = activeModules.includes('DIGISTOCK');
+
+  const fetchMetrics = useCallback(async () => {
+    const outletId = activeOutlet?.id || 'ALL';
+    setIsLoadingMetrics(true);
+
+    try {
+      const promises: Promise<any>[] = [];
+
+      // 1. DigiPoS Metrics
+      if (hasPos) {
+        promises.push(
+          digiPosApi
+            .getDashboard(outletId)
+            .then((res) => {
+              if (res) {
+                setPosMetrics({
+                  totalOmset: Number(res.totalOmset) || 0,
+                  totalOrders: Number(res.totalOrders) || 0,
+                  totalProducts: Number(res.totalProducts) || 0,
+                  totalCustomers: Number(res.totalCustomers) || 0,
+                });
+              }
+            })
+            .catch(() => {})
+        );
+      }
+
+      // 2. CashDigi Metrics
+      if (hasCash) {
+        promises.push(
+          cashDigiApi
+            .getOverview(outletId)
+            .then((res) => {
+              if (res) setCashMetrics(res);
+            })
+            .catch(() => {})
+        );
+      }
+
+      // 3. DigiStock Metrics
+      if (hasStock) {
+        promises.push(
+          digiStockApi
+            .getSummary(outletId)
+            .then((res) => {
+              if (res) setStockMetrics(res);
+            })
+            .catch(() => {})
+        );
+      }
+
+      await Promise.all(promises);
+    } finally {
+      setIsLoadingMetrics(false);
     }
-  };
+  }, [activeOutlet, hasPos, hasCash, hasStock]);
 
   const handleSeedSampleData = async () => {
     setIsSeedingSample(true);
@@ -133,6 +191,14 @@ export default function DashboardOverview() {
       ? 'Kasir / Staf Toko'
       : user.role;
 
+  const formatRupiah = (val: number) => {
+    return new Intl.NumberFormat('id-ID', {
+      style: 'currency',
+      currency: 'IDR',
+      maximumFractionDigits: 0,
+    }).format(val || 0);
+  };
+
   return (
     <div className="space-y-8 max-w-7xl mx-auto pb-12">
       {/* 1. Header Sambutan Ramah (Hero Banner) */}
@@ -148,19 +214,23 @@ export default function DashboardOverview() {
               <Shield className="w-3 h-3 text-emerald-400" />
               {roleLabel}
             </span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/20 text-white text-xs font-medium">
+              <Building className="w-3 h-3 text-amber-300" />
+              {activeOutlet?.name || 'Semua Cabang'}
+            </span>
           </div>
 
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight leading-tight">
             {greeting}, <span className="text-[#FF9446]">{user.name}</span>! 👋
           </h1>
           <p className="text-slate-100 text-sm max-w-2xl leading-relaxed">
-            Semua urusan kasir, pencatatan kas, dan stok barang toko Anda siap dikelola dengan mudah dalam satu aplikasi.
+            Semua analitik operasional kasir, pencatatan kas, dan persediaan stok toko Anda tersinkronisasi dalam satu dashboard terpadu.
           </p>
         </div>
       </div>
 
       {/* 1.5. Onboarding Sample Data Banner (When Store Has 0 Products) */}
-      {(user.role === 'OWNER' || user.role === 'ADMIN') && posMetrics.totalProducts === 0 && !isDismissSeedBanner && (
+      {(user.role === 'OWNER' || user.role === 'ADMIN') && posMetrics.totalProducts === 0 && !isDismissSeedBanner && hasPos && (
         <div className="p-6 rounded-3xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-amber-500/15 border-2 border-amber-500/30 text-slate-800 dark:text-slate-100 shadow-md relative overflow-hidden animate-in fade-in duration-300">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
             <div className="flex items-start gap-4">
@@ -216,7 +286,255 @@ export default function DashboardOverview() {
         </div>
       )}
 
-      {/* 2. Tombol Pintasan Aksi Utama (Quick Action Buttons) */}
+      {/* 2. Ringkasan Eksekutif Terpadu (Cross-Module KPI Summary) */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+            <Activity className="w-5 h-5 text-[#0093E5]" />
+            Ringkasan Analitik Seluruh Modul Terdaftar
+          </h2>
+          <Button
+            variant="outline"
+            size="xs"
+            onClick={fetchMetrics}
+            isLoading={isLoadingMetrics}
+            leftIcon={<RefreshCw className="w-3 h-3 text-[#0093E5]" />}
+          >
+            Refresh Analitik
+          </Button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* Card 1: Omset Penjualan (DigiPoS) */}
+          <StatCard
+            title="Penjualan Kasir (POS)"
+            value={formatRupiah(posMetrics.totalOmset)}
+            subtext={hasPos ? `${posMetrics.totalOrders} Transaksi Berhasil` : 'Modul Belum Aktif'}
+            icon={TrendingUp}
+            iconBgColor="bg-emerald-500/10 border-emerald-500/20"
+            iconTextColor="text-emerald-500"
+          />
+
+          {/* Card 2: Saldo Kas Operasional (CashDigi) */}
+          <StatCard
+            title="Saldo Kas Operasional"
+            value={formatRupiah(cashMetrics?.currentBalance ?? 0)}
+            subtext={
+              hasCash
+                ? `Net: ${formatRupiah(cashMetrics?.netCashFlow ?? 0)}`
+                : 'Modul CashDigi'
+            }
+            icon={Wallet}
+            iconBgColor="bg-[#0093E5]/10 border-[#0093E5]/20"
+            iconTextColor="text-[#0093E5]"
+          />
+
+          {/* Card 3: Valuasi Aset Stok (DigiStock) */}
+          <StatCard
+            title="Valuasi Stok Barang"
+            value={formatRupiah(stockMetrics?.stats?.totalAssetValue ?? 0)}
+            subtext={
+              hasStock
+                ? `${stockMetrics?.stats?.totalItems ?? 0} SKU Total Persediaan`
+                : 'Modul DigiStock'
+            }
+            icon={Warehouse}
+            iconBgColor="bg-purple-500/10 border-purple-500/20"
+            iconTextColor="text-purple-500"
+          />
+
+          {/* Card 4: Pelanggan / Outlet Status */}
+          <StatCard
+            title="Cabang & Pelanggan"
+            value={`${posMetrics.totalCustomers} Member`}
+            subtext={`Cabang: ${activeOutlet?.name || 'Semua Cabang'}`}
+            icon={Users}
+            iconBgColor="bg-amber-500/10 border-amber-500/20"
+            iconTextColor="text-amber-500"
+          />
+        </div>
+      </div>
+
+      {/* 3. Panel Analitik Rinci Per Modul (Detailed Module Breakdowns) */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Breakdown 1: DigiPoS Terminal & Transaksi */}
+        <Card className="p-5 border-slate-200 dark:border-slate-800 space-y-4 flex flex-col justify-between">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center font-bold">
+                  <ShoppingBag className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-sm text-slate-900 dark:text-white">DigiPoS Kasir</h3>
+                  <p className="text-[11px] text-slate-400">Analitik Penjualan Toko</p>
+                </div>
+              </div>
+              <Badge variant={hasPos ? 'success' : 'neutral'} size="sm">
+                {hasPos ? 'Aktif' : 'Nonaktif'}
+              </Badge>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex justify-between items-center text-xs p-2 rounded-lg bg-slate-50 dark:bg-slate-900">
+                <span className="text-slate-500">Total Omset Kasir:</span>
+                <span className="font-bold text-slate-900 dark:text-white">{formatRupiah(posMetrics.totalOmset)}</span>
+              </div>
+              <div className="flex justify-between items-center text-xs p-2 rounded-lg bg-slate-50 dark:bg-slate-900">
+                <span className="text-slate-500">Jumlah Transaksi:</span>
+                <span className="font-bold text-slate-900 dark:text-white">{posMetrics.totalOrders} Struk</span>
+              </div>
+              <div className="flex justify-between items-center text-xs p-2 rounded-lg bg-slate-50 dark:bg-slate-900">
+                <span className="text-slate-500">Rata-rata Transaksi (AOV):</span>
+                <span className="font-bold text-slate-900 dark:text-white">
+                  {formatRupiah(posMetrics.totalOrders > 0 ? Math.round(posMetrics.totalOmset / posMetrics.totalOrders) : 0)}
+                </span>
+              </div>
+              <div className="flex justify-between items-center text-xs p-2 rounded-lg bg-slate-50 dark:bg-slate-900">
+                <span className="text-slate-500">Katalog Menu Kasir:</span>
+                <span className="font-bold text-slate-900 dark:text-white">{posMetrics.totalProducts} Produk</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-2 flex items-center gap-2">
+            <Link href="/digipos/terminal" className="flex-1">
+              <Button variant="primary" size="xs" className="w-full text-xs">
+                Buka Layar Kasir
+              </Button>
+            </Link>
+            <Link href="/digipos">
+              <Button variant="outline" size="xs" className="text-xs">
+                Dashboard POS
+              </Button>
+            </Link>
+          </div>
+        </Card>
+
+        {/* Breakdown 2: CashDigi Buku Kas & Uang Masuk/Keluar */}
+        <Card className="p-5 border-slate-200 dark:border-slate-800 space-y-4 flex flex-col justify-between">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg bg-[#0093E5]/10 text-[#0093E5] flex items-center justify-center font-bold">
+                  <Wallet className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-sm text-slate-900 dark:text-white">CashDigi Keuangan</h3>
+                  <p className="text-[11px] text-slate-400">Arus Kas Masuk & Keluar</p>
+                </div>
+              </div>
+              <Badge variant={hasCash ? 'info' : 'neutral'} size="sm">
+                {hasCash ? 'Aktif' : 'Nonaktif'}
+              </Badge>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex justify-between items-center text-xs p-2 rounded-lg bg-slate-50 dark:bg-slate-900">
+                <span className="text-slate-500 flex items-center gap-1">
+                  <ArrowDownLeft className="w-3.5 h-3.5 text-emerald-500" /> Uang Masuk (Hari Ini):
+                </span>
+                <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                  {formatRupiah(cashMetrics?.todayIn ?? 0)}
+                </span>
+              </div>
+              <div className="flex justify-between items-center text-xs p-2 rounded-lg bg-slate-50 dark:bg-slate-900">
+                <span className="text-slate-500 flex items-center gap-1">
+                  <ArrowUpRight className="w-3.5 h-3.5 text-rose-500" /> Uang Keluar (Hari Ini):
+                </span>
+                <span className="font-bold text-rose-600 dark:text-rose-400">
+                  {formatRupiah(cashMetrics?.todayOut ?? 0)}
+                </span>
+              </div>
+              <div className="flex justify-between items-center text-xs p-2 rounded-lg bg-slate-50 dark:bg-slate-900">
+                <span className="text-slate-500">Uang Masuk (Bulan Ini):</span>
+                <span className="font-bold text-slate-900 dark:text-white">{formatRupiah(cashMetrics?.monthIn ?? 0)}</span>
+              </div>
+              <div className="flex justify-between items-center text-xs p-2 rounded-lg bg-slate-50 dark:bg-slate-900">
+                <span className="text-slate-500">Saldo Kas Bersih:</span>
+                <span className="font-bold text-[#0093E5]">{formatRupiah(cashMetrics?.currentBalance ?? 0)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-2 flex items-center gap-2">
+            <Link href="/cashdigi?type=IN" className="flex-1">
+              <Button variant="outline" size="xs" className="w-full text-xs text-emerald-600 border-emerald-500/30 hover:bg-emerald-50">
+                + Uang Masuk
+              </Button>
+            </Link>
+            <Link href="/cashdigi?type=OUT" className="flex-1">
+              <Button variant="outline" size="xs" className="w-full text-xs text-rose-600 border-rose-500/30 hover:bg-rose-50">
+                - Uang Keluar
+              </Button>
+            </Link>
+          </div>
+        </Card>
+
+        {/* Breakdown 3: DigiStock Persediaan & Mutasi */}
+        <Card className="p-5 border-slate-200 dark:border-slate-800 space-y-4 flex flex-col justify-between">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-600 flex items-center justify-center font-bold">
+                  <Warehouse className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-sm text-slate-900 dark:text-white">DigiStock Gudang</h3>
+                  <p className="text-[11px] text-slate-400">Status Persediaan & Logistik</p>
+                </div>
+              </div>
+              <Badge variant={hasStock ? 'warning' : 'neutral'} size="sm">
+                {hasStock ? 'Aktif' : 'Nonaktif'}
+              </Badge>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex justify-between items-center text-xs p-2 rounded-lg bg-slate-50 dark:bg-slate-900">
+                <span className="text-slate-500">Total Valuasi Aset Stok:</span>
+                <span className="font-bold text-purple-600 dark:text-purple-400">
+                  {formatRupiah(stockMetrics?.stats?.totalAssetValue ?? 0)}
+                </span>
+              </div>
+              <div className="flex justify-between items-center text-xs p-2 rounded-lg bg-slate-50 dark:bg-slate-900">
+                <span className="text-slate-500">Stok Berstatus Aman:</span>
+                <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                  {stockMetrics?.stats?.safeStockItems ?? 0} Item
+                </span>
+              </div>
+              <div className="flex justify-between items-center text-xs p-2 rounded-lg bg-slate-50 dark:bg-slate-900">
+                <span className="text-slate-500 flex items-center gap-1">
+                  <AlertTriangle className="w-3 h-3 text-amber-500" /> Stok Menipis:
+                </span>
+                <span className="font-bold text-amber-600 dark:text-amber-400">
+                  {stockMetrics?.stats?.lowStockItems ?? 0} Item
+                </span>
+              </div>
+              <div className="flex justify-between items-center text-xs p-2 rounded-lg bg-slate-50 dark:bg-slate-900">
+                <span className="text-slate-500">Stok Habis / Kosong:</span>
+                <span className="font-bold text-rose-600 dark:text-rose-400">
+                  {stockMetrics?.stats?.outOfStockItems ?? 0} Item
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-2 flex items-center gap-2">
+            <Link href="/digistock?tab=TRANSFERS" className="flex-1">
+              <Button variant="outline" size="xs" className="w-full text-xs">
+                Transfer Cabang
+              </Button>
+            </Link>
+            <Link href="/digistock?tab=PURCHASE_ORDERS" className="flex-1">
+              <Button variant="outline" size="xs" className="w-full text-xs">
+                Pengadaan PO
+              </Button>
+            </Link>
+          </div>
+        </Card>
+      </div>
+
+      {/* 4. Aksi Cepat Paling Sering Digunakan */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
@@ -224,13 +542,13 @@ export default function DashboardOverview() {
             Aksi Cepat Paling Sering Digunakan
           </h2>
           <span className="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">
-            Klik salah satu tombol untuk langsung bekerja
+            Klik tombol untuk langsung menuju fitur operasional
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Action 1: Mesin Kasir POS */}
-          {user.activeModules?.includes('DIGIPOS') && (
+          {hasPos && (
             <Link
               href="/digipos/terminal"
               className="group relative overflow-hidden p-5 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-lg hover:shadow-xl transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between"
@@ -252,7 +570,7 @@ export default function DashboardOverview() {
           )}
 
           {/* Action 2: Buku Kas CashDigi */}
-          {user.activeModules?.includes('CASHDIGI') && (
+          {hasCash && (
             <Link
               href="/cashdigi"
               className="group relative overflow-hidden p-5 rounded-2xl bg-gradient-to-br from-[#00507C] to-[#0093E5] text-white shadow-lg hover:shadow-xl transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between"
@@ -274,7 +592,7 @@ export default function DashboardOverview() {
           )}
 
           {/* Action 3: Stok Barang */}
-          {user.activeModules?.includes('DIGISTOCK') && (
+          {hasStock && (
             <Link
               href="/digistock"
               className="group relative overflow-hidden p-5 rounded-2xl bg-gradient-to-br from-purple-600 to-indigo-800 text-white shadow-lg hover:shadow-xl transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between"
@@ -285,7 +603,7 @@ export default function DashboardOverview() {
                 </div>
                 <h3 className="font-black text-lg tracking-tight">Cek Stok Barang</h3>
                 <p className="text-xs text-purple-100 leading-snug">
-                  Pantau sisa barang toko & peringatan stok menipis.
+                  Pantau sisa barang toko & mutasi stok antar cabang.
                 </p>
               </div>
               <div className="pt-4 flex items-center gap-1 text-xs font-bold text-white group-hover:underline">
@@ -295,7 +613,7 @@ export default function DashboardOverview() {
             </Link>
           )}
 
-          {/* Action 4: Kelola Tim */}
+          {/* Action 4: Manajemen Tim (formerly Karyawan & Kasir) */}
           {(user.role === 'OWNER' || user.role === 'ADMIN') && (
             <Link
               href="/team"
@@ -305,13 +623,13 @@ export default function DashboardOverview() {
                 <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
                   <Users className="w-6 h-6 text-white" />
                 </div>
-                <h3 className="font-black text-lg tracking-tight">Karyawan & Kasir</h3>
+                <h3 className="font-black text-lg tracking-tight">Manajemen Tim</h3>
                 <p className="text-xs text-amber-100 leading-snug">
-                  Tambah staf toko baru & atur izin akses kasir.
+                  Kelola hak akses staf, kasir operasional, & izin cabang.
                 </p>
               </div>
               <div className="pt-4 flex items-center gap-1 text-xs font-bold text-white group-hover:underline">
-                <span>Kelola Staf</span>
+                <span>Kelola Tim Staf</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </div>
             </Link>
@@ -319,142 +637,14 @@ export default function DashboardOverview() {
         </div>
       </div>
 
-      {/* 3. Ringkasan Bisnis Hari Ini (Live KPI Cards) */}
-      <div className="space-y-3">
-        <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
-          Ringkasan Toko Anda
-        </h2>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard
-            title="Penjualan di Kasir (POS)"
-            value={`Rp ${posMetrics.totalOmset.toLocaleString('id-ID')}`}
-            subtext={`${posMetrics.totalOrders} Transaksi Sukses`}
-            icon={TrendingUp}
-            iconBgColor="bg-emerald-500/10 border-emerald-500/20"
-            iconTextColor="text-emerald-500"
-          />
-
-          <StatCard
-            title="Total Produk Dagangan"
-            value={`${posMetrics.totalProducts} Produk`}
-            subtext="Tersedia di Menu Kasir"
-            icon={ShoppingBag}
-            iconBgColor="bg-[#0093E5]/10 border-[#0093E5]/20"
-            iconTextColor="text-[#0093E5]"
-          />
-
-          <StatCard
-            title="Pelanggan Terdaftar"
-            value={`${posMetrics.totalCustomers} Orang`}
-            subtext="Database Kontak Member"
-            icon={Users}
-            iconBgColor="bg-purple-500/10 border-purple-500/20"
-            iconTextColor="text-purple-500"
-          />
-
-          <StatCard
-            title="Cabang Toko Aktif"
-            value={activeOutlet?.name || 'Cabang Utama'}
-            subtext="Status: Operasional Buka"
-            icon={Building}
-            iconBgColor="bg-amber-500/10 border-amber-500/20"
-            iconTextColor="text-amber-500"
-          />
-        </div>
-      </div>
-
-      {/* 4. Panduan Memulai 3 Langkah Mudah untuk Pemula (Onboarding Steps) */}
-      <Card className="p-6 bg-gradient-to-br from-slate-50 to-white dark:from-slate-900 dark:to-slate-950 border border-slate-200 dark:border-slate-800 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
-          <div>
-            <h3 className="font-extrabold text-slate-900 dark:text-white text-base flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-              Panduan 3 Langkah Memulai Usaha di DigiSuite
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Ikuti langkah sederhana ini untuk mempersiapkan toko Anda hingga siap berjualan.
-            </p>
-          </div>
-          <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800 self-start sm:self-auto">
-            Mudah & Praktis
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* Step 1 */}
-          <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between space-y-3">
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-black text-[#0093E5] bg-[#0093E5]/10 px-2 py-0.5 rounded">
-                  LANGKAH 1
-                </span>
-                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-              </div>
-              <h4 className="font-bold text-sm text-slate-900 dark:text-white">Lengkapi Data Usaha</h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                Pastikan nama usaha, alamat cabang, dan nomor kontak toko sudah terisi dengan benar.
-              </p>
-            </div>
-            <Link href="/tenant-settings">
-              <Button variant="outline" size="sm" className="w-full text-xs">
-                Atur Profil Toko
-              </Button>
-            </Link>
-          </div>
-
-          {/* Step 2 */}
-          <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between space-y-3">
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-black text-[#FF6B00] bg-[#FF6B00]/10 px-2 py-0.5 rounded">
-                  LANGKAH 2
-                </span>
-                <PlusCircle className="w-4 h-4 text-[#FF6B00]" />
-              </div>
-              <h4 className="font-bold text-sm text-slate-900 dark:text-white">Masukkan Produk / Menu</h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                Tambahkan barang yang Anda jual lengkap dengan harga jual dan jumlah stok awal.
-              </p>
-            </div>
-            <Link href="/digipos/products">
-              <Button variant="outline" size="sm" className="w-full text-xs">
-                Tambah Produk Baru
-              </Button>
-            </Link>
-          </div>
-
-          {/* Step 3 */}
-          <div className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between space-y-3">
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-black text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded">
-                  LANGKAH 3
-                </span>
-                <ShoppingBag className="w-4 h-4 text-emerald-500" />
-              </div>
-              <h4 className="font-bold text-sm text-slate-900 dark:text-white">Mulai Transaksi di Kasir</h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                Buka mesin kasir POS, pilih produk yang dibeli pelanggan, dan selesaikan pembayaran.
-              </p>
-            </div>
-            <Link href="/digipos/terminal">
-              <Button variant="primary" size="sm" className="w-full text-xs">
-                Buka Mesin Kasir
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </Card>
-
-      {/* 5. Daftar Modul DigiSuite (Penjelasan Sederhana & Ramah) */}
+      {/* 5. Daftar Katalog Seluruh Modul DigiSuite */}
       <div className="space-y-4">
         <div>
           <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
             Daftar Modul Aplikasi DigiSuite Anda
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Semua modul saling terhubung otomatis: penjualan kasir langsung mencatat keuangan dan memotong stok barang.
+            Semua modul saling terhubung otomatis: transaksi kasir langsung mencatat buku kas dan memotong stok barang secara real-time.
           </p>
         </div>
 

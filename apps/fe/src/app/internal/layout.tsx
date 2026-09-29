@@ -1,5 +1,6 @@
 "use client";
 
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
@@ -24,7 +25,8 @@ import {
   LifeBuoy,
   MessageSquare,
   Activity,
-  Shield,
+  PanelLeftClose,
+  PanelLeft,
 } from "lucide-react";
 
 export default function InternalSuperAdminLayout({
@@ -36,6 +38,31 @@ export default function InternalSuperAdminLayout({
   const pathname = usePathname();
   const { internalUser, internalRefreshToken, logoutInternal } =
     useInternalAuthStore();
+
+  const [isCollapsed, setIsCollapsed] = useState(false);
+
+  // Restore Sidebar Collapsed state from localStorage
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("digisuite_sidebar_collapsed_internal");
+      if (saved !== null) {
+        setIsCollapsed(saved === "true");
+      }
+    } catch (_) {}
+  }, []);
+
+  const toggleCollapse = () => {
+    setIsCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(
+          "digisuite_sidebar_collapsed_internal",
+          String(next)
+        );
+      } catch (_) {}
+      return next;
+    });
+  };
 
   // Exclude navbar/sidebar layout if on dedicated SuperAdmin login page
   if (pathname === "/internal/login") {
@@ -151,34 +178,63 @@ export default function InternalSuperAdminLayout({
   return (
     <AuthGuard>
       <div className="flex h-screen overflow-hidden bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200">
-        {/* SuperAdmin Sidebar (Theme Responsive & Fixed Bottom Footer for 1366x768 Screens) */}
-        <aside className="w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col h-screen sticky top-0 transition-colors duration-200 shadow-sm z-30">
-          {/* 1. Header Brand (Fixed at top) */}
-          <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
-            <Link
-              href="/internal/dashboard"
-              className="flex items-center space-x-2"
-            >
-              <Image
-                src="/logo/logo-digisuite.png"
-                alt="DigiSuite Logo"
-                width={120}
-                height={36}
-                className="h-7 w-auto object-contain dark:brightness-0 dark:invert"
-                priority
-              />
-              <span className="font-extrabold text-[10px] bg-rose-500 text-white px-2 py-0.5 rounded tracking-wider uppercase">
-                INTERNAL
-              </span>
-            </Link>
+        {/* SuperAdmin Sidebar with Collapse Feature */}
+        <aside
+          className={`${
+            isCollapsed ? "w-20" : "w-64"
+          } bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col h-screen sticky top-0 transition-all duration-300 ease-in-out shadow-sm z-30 shrink-0 select-none`}
+        >
+          {/* 1. Header Brand with Collapse Toggle */}
+          <div className="p-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0 h-16">
+            {!isCollapsed ? (
+              <>
+                <Link
+                  href="/internal/dashboard"
+                  className="flex items-center space-x-2 overflow-hidden"
+                >
+                  <Image
+                    src="/logo/logo-digisuite.png"
+                    alt="DigiSuite Logo"
+                    width={110}
+                    height={32}
+                    className="h-6 w-auto object-contain dark:brightness-0 dark:invert shrink-0"
+                    priority
+                  />
+                  <span className="font-extrabold text-[9px] bg-rose-500 text-white px-1.5 py-0.5 rounded tracking-wider uppercase shrink-0">
+                    INTERNAL
+                  </span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={toggleCollapse}
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                  title="Ciutkan Sidebar (Collapse)"
+                  aria-label="Ciutkan Sidebar"
+                >
+                  <PanelLeftClose className="w-4 h-4 text-slate-500" />
+                </button>
+              </>
+            ) : (
+              <div className="w-full flex items-center justify-center">
+                <button
+                  type="button"
+                  onClick={toggleCollapse}
+                  className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-rose-500 hover:bg-rose-500/10 transition-all shadow-sm"
+                  title="Bentangkan Sidebar (Expand)"
+                  aria-label="Bentangkan Sidebar"
+                >
+                  <PanelLeft className="w-5 h-5 text-rose-500" />
+                </button>
+              </div>
+            )}
           </div>
 
           {/* 2. Navigation Section (Scrollable Area) */}
-          <nav className="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
+          <nav className="flex-1 overflow-y-auto p-3 space-y-4 text-xs">
             {navGroups.map((group, groupIdx) => (
               <div key={groupIdx} className="space-y-1">
-                {group.groupLabel && (
-                  <p className="px-3 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1.5 font-mono">
+                {group.groupLabel && !isCollapsed && (
+                  <p className="px-2 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-1.5 font-mono">
                     {group.groupLabel}
                   </p>
                 )}
@@ -191,16 +247,21 @@ export default function InternalSuperAdminLayout({
                     <Link
                       key={item.href}
                       href={item.href}
-                      className={`flex items-center space-x-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                      className={`flex items-center ${
+                        isCollapsed ? "justify-center px-2" : "space-x-3 px-3"
+                      } py-2.5 rounded-xl text-xs font-semibold transition-all ${
                         isActive
                           ? "bg-gradient-to-r from-rose-600 to-amber-600 text-white shadow-md font-bold"
                           : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white"
                       }`}
+                      title={isCollapsed ? item.label : undefined}
                     >
                       <Icon
-                        className={`w-4 h-4 ${isActive ? "text-white" : "text-rose-500"}`}
+                        className={`w-4 h-4 shrink-0 ${
+                          isActive ? "text-white" : "text-rose-500"
+                        }`}
                       />
-                      <span>{item.label}</span>
+                      {!isCollapsed && <span>{item.label}</span>}
                     </Link>
                   );
                 })}
@@ -208,46 +269,60 @@ export default function InternalSuperAdminLayout({
             ))}
           </nav>
 
-          {/* 3. Bottom Footer Section: Fixed at bottom for guaranteed visibility */}
+          {/* 3. Bottom Footer Section */}
           <div className="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/90 space-y-2 shrink-0">
             {/* SuperAdmin User Profile */}
             <Link
               href="/internal/profile"
-              className="flex items-center space-x-2.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-all"
+              className={`flex items-center ${
+                isCollapsed ? "justify-center p-1.5" : "space-x-2.5 px-2.5 py-1.5"
+              } rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-all`}
+              title={
+                isCollapsed
+                  ? `${internalUser?.name || "SuperAdmin"} (Internal Console)`
+                  : undefined
+              }
             >
               <div className="w-7 h-7 rounded-full bg-rose-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
                 <User className="w-4 h-4" />
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="font-bold text-xs truncate text-slate-900 dark:text-white">
-                  {internalUser?.name || "SuperAdmin CEO"}
-                </p>
-                <p className="text-[10px] text-slate-400 truncate">
-                  {internalUser?.email}
-                </p>
-              </div>
+              {!isCollapsed && (
+                <div className="flex-1 min-w-0">
+                  <p className="font-bold text-xs truncate text-slate-900 dark:text-white">
+                    {internalUser?.name || "SuperAdmin CEO"}
+                  </p>
+                  <p className="text-[10px] text-slate-400 truncate">
+                    {internalUser?.email}
+                  </p>
+                </div>
+              )}
             </Link>
 
             {/* Action Button Logout Internal */}
             <button
               onClick={handleInternalLogout}
-              className="w-full flex items-center justify-center space-x-2 px-2.5 py-1.5 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition-all cursor-pointer"
+              className={`w-full flex items-center ${
+                isCollapsed ? "justify-center p-2" : "justify-center space-x-2 px-2.5 py-1.5"
+              } rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition-all cursor-pointer`}
+              title={isCollapsed ? "Keluar Console (Logout)" : undefined}
             >
-              <LogOut className="w-4 h-4 text-rose-500" />
-              <span>Keluar Console (Logout)</span>
+              <LogOut className="w-4 h-4 text-rose-500 shrink-0" />
+              {!isCollapsed && <span>Keluar Console (Logout)</span>}
             </button>
 
-            <div className="flex items-center justify-between px-1 pt-1 text-[10px] text-slate-500 dark:text-slate-400">
-              <div className="flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-                <span className="font-mono font-bold text-slate-700 dark:text-slate-300">
-                  PT DigitaLink
+            {!isCollapsed && (
+              <div className="flex items-center justify-between px-1 pt-1 text-[10px] text-slate-500 dark:text-slate-400">
+                <div className="flex items-center gap-1">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+                  <span className="font-mono font-bold text-slate-700 dark:text-slate-300">
+                    PT DigitaLink
+                  </span>
+                </div>
+                <span className="bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 px-1.5 py-0.5 rounded font-bold font-mono">
+                  SUPERADMIN
                 </span>
               </div>
-              <span className="bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 px-1.5 py-0.5 rounded font-bold font-mono">
-                SUPERADMIN
-              </span>
-            </div>
+            )}
           </div>
         </aside>
 

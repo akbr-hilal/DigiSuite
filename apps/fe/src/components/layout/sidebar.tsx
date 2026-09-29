@@ -1,13 +1,15 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter, usePathname } from 'next/navigation';
 import { toast } from 'react-toastify';
 import { useAuthStore } from '@/store/auth-store';
+import { useOutletStore } from '@/store/outlet-store';
 import { DIGI_SUITE_MODULES } from '@/lib/module-registry';
 import { authApi } from '@/services/api/auth-api';
+import { profileApi } from '@/services/api/profile-api';
 import {
   LayoutDashboard,
   ShoppingBag,
@@ -24,6 +26,18 @@ import {
   FileText,
   UserCheck,
   Scale,
+  ChevronDown,
+  ChevronRight,
+  PanelLeftClose,
+  PanelLeft,
+  Terminal,
+  Clock,
+  UtensilsCrossed,
+  Ticket,
+  ArrowDownLeft,
+  ArrowUpRight,
+  Send,
+  ShoppingCart,
 } from 'lucide-react';
 
 const ICON_MAP: Record<string, any> = {
@@ -41,9 +55,65 @@ export function Sidebar() {
   const router = useRouter();
   const pathname = usePathname();
   const { user, refreshToken, logout } = useAuthStore();
-  const [catalogModules, setCatalogModules] = React.useState(DIGI_SUITE_MODULES);
+  const { activeOutlet } = useOutletStore();
 
-  React.useEffect(() => {
+  const [catalogModules, setCatalogModules] = useState(DIGI_SUITE_MODULES);
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isFnB, setIsFnB] = useState(false);
+  const [expandedMenus, setExpandedMenus] = useState<Record<string, boolean>>({
+    DIGIPOS: true,
+    CASHDIGI: true,
+    DIGISTOCK: true,
+  });
+
+  // Restore Sidebar Collapsed state from localStorage
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('digisuite_sidebar_collapsed_tenant');
+      if (saved !== null) {
+        setIsCollapsed(saved === 'true');
+      }
+    } catch (_) {}
+  }, []);
+
+  const toggleCollapse = () => {
+    setIsCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('digisuite_sidebar_collapsed_tenant', String(next));
+      } catch (_) {}
+      return next;
+    });
+  };
+
+  // Fetch Tenant Profile to detect business category (FnB vs Retail)
+  useEffect(() => {
+    profileApi
+      .getTenantProfile()
+      .then((profile) => {
+        if (profile?.businessCategory) {
+          const cat = profile.businessCategory.toLowerCase();
+          const fnbKeywords = [
+            'f&b',
+            'fnb',
+            'makanan',
+            'minuman',
+            'restoran',
+            'resto',
+            'kafe',
+            'cafe',
+            'kuliner',
+            'warung',
+            'kopi',
+          ];
+          setIsFnB(fnbKeywords.some((k) => cat.includes(k)));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  // Fetch active modules catalog
+  useEffect(() => {
     let isMounted = true;
     import('@/services/api/module-catalog-api')
       .then(({ moduleCatalogApi }) => moduleCatalogApi.getActiveModules())
@@ -74,6 +144,17 @@ export function Sidebar() {
     };
   }, []);
 
+  // Auto-expand module accordion if current route is within that module
+  useEffect(() => {
+    if (pathname.startsWith('/digipos')) {
+      setExpandedMenus((prev) => ({ ...prev, DIGIPOS: true }));
+    } else if (pathname.startsWith('/cashdigi')) {
+      setExpandedMenus((prev) => ({ ...prev, CASHDIGI: true }));
+    } else if (pathname.startsWith('/digistock')) {
+      setExpandedMenus((prev) => ({ ...prev, DIGISTOCK: true }));
+    }
+  }, [pathname]);
+
   if (!user) return null;
 
   const handleLogout = async () => {
@@ -89,110 +170,316 @@ export function Sidebar() {
     }
   };
 
-  // Filter modules based on User Assigned / Active Modules (enforced by RBAC)
+  const toggleSubmenu = (code: string) => {
+    setExpandedMenus((prev) => ({ ...prev, [code]: !prev[code] }));
+  };
+
+  const isConsolidated = !activeOutlet || activeOutlet.id === 'ALL';
+
+  // Filter modules based on User Assigned / Active Modules (RBAC)
   const accessibleModules = catalogModules.filter((mod) => {
     return user.activeModules?.includes(mod.code);
   });
 
+  // Transactional Sub-menus configuration
+  const getSubMenuItems = (modCode: string) => {
+    switch (modCode) {
+      case 'DIGIPOS':
+        return [
+          ...(!isConsolidated
+            ? [
+                {
+                  href: '/digipos/terminal',
+                  label: 'Layar Kasir Terminal',
+                  icon: Terminal,
+                  active: pathname === '/digipos/terminal',
+                  badge: 'Kasir',
+                },
+                {
+                  href: '/digipos/shifts',
+                  label: 'Control Shift',
+                  icon: Clock,
+                  active: pathname.startsWith('/digipos/shifts'),
+                },
+              ]
+            : []),
+          {
+            href: '/digipos/promos',
+            label: 'Promo & Voucher',
+            icon: Ticket,
+            active: pathname.startsWith('/digipos/promos'),
+          },
+          ...(isFnB && !isConsolidated
+            ? [
+                {
+                  href: '/digipos/tables',
+                  label: 'Pengaturan Meja',
+                  icon: UtensilsCrossed,
+                  active: pathname.startsWith('/digipos/tables'),
+                  badge: 'FnB',
+                },
+              ]
+            : []),
+        ];
+
+      case 'CASHDIGI':
+        return [
+          {
+            href: '/cashdigi?type=IN',
+            label: 'Catatan Uang Masuk',
+            icon: ArrowDownLeft,
+            active: pathname === '/cashdigi',
+            badge: 'Masuk',
+            badgeColor: 'text-emerald-600 bg-emerald-500/10 border-emerald-500/20',
+          },
+          {
+            href: '/cashdigi?type=OUT',
+            label: 'Catatan Uang Keluar',
+            icon: ArrowUpRight,
+            active: pathname === '/cashdigi',
+            badge: 'Keluar',
+            badgeColor: 'text-rose-600 bg-rose-500/10 border-rose-500/20',
+          },
+        ];
+
+      case 'DIGISTOCK':
+        return [
+          {
+            href: '/digistock?tab=TRANSFERS',
+            label: 'Transfer Antar Cabang',
+            icon: Send,
+            active: pathname === '/digistock',
+            badge: 'Mutasi',
+          },
+          {
+            href: '/digistock?tab=PURCHASE_ORDERS',
+            label: 'Pengadaan PO',
+            icon: ShoppingCart,
+            active: pathname === '/digistock',
+            badge: 'PO',
+          },
+        ];
+
+      default:
+        return [];
+    }
+  };
+
   return (
-    <aside className="w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col h-screen sticky top-0 transition-colors duration-200 shadow-sm z-30">
-      {/* 1. Brand Header (Fixed at top) */}
-      <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
-        <Link href="/dashboard" className="flex items-center space-x-2">
-          <Image
-            src="/logo/logo-digisuite.png"
-            alt="DigiSuite Logo"
-            width={120}
-            height={36}
-            className="h-7 w-auto object-contain dark:brightness-0 dark:invert"
-            priority
-          />
-          <span className="font-extrabold text-sm text-slate-900 dark:text-white tracking-tight">
-            Portal
-          </span>
-        </Link>
-        <span className="text-[10px] bg-[#0093E5]/10 text-[#0093E5] border border-[#0093E5]/20 px-1.5 py-0.5 rounded font-mono font-bold">
-          v1.0
-        </span>
+    <aside
+      className={`${
+        isCollapsed ? 'w-20' : 'w-64'
+      } bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col h-screen sticky top-0 transition-all duration-300 ease-in-out shadow-sm z-30 shrink-0 select-none`}
+    >
+      {/* 1. Brand Header with Collapse Toggle */}
+      <div className="p-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0 h-16">
+        {!isCollapsed ? (
+          <>
+            <Link href="/dashboard" className="flex items-center space-x-2 overflow-hidden">
+              <Image
+                src="/logo/logo-digisuite.png"
+                alt="DigiSuite Logo"
+                width={110}
+                height={32}
+                className="h-6 w-auto object-contain dark:brightness-0 dark:invert shrink-0"
+                priority
+              />
+              <span className="font-extrabold text-xs text-slate-900 dark:text-white tracking-tight">
+                Portal
+              </span>
+            </Link>
+            <div className="flex items-center gap-1">
+              <span className="text-[10px] bg-[#0093E5]/10 text-[#0093E5] border border-[#0093E5]/20 px-1.5 py-0.5 rounded font-mono font-bold">
+                v1.0
+              </span>
+              <button
+                type="button"
+                onClick={toggleCollapse}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                title="Ciutkan Sidebar (Collapse)"
+                aria-label="Ciutkan Sidebar"
+              >
+                <PanelLeftClose className="w-4 h-4 text-slate-500" />
+              </button>
+            </div>
+          </>
+        ) : (
+          <div className="w-full flex items-center justify-center">
+            <button
+              type="button"
+              onClick={toggleCollapse}
+              className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-[#0093E5] hover:bg-[#0093E5]/10 transition-all shadow-sm"
+              title="Bentangkan Sidebar (Expand)"
+              aria-label="Bentangkan Sidebar"
+            >
+              <PanelLeft className="w-5 h-5 text-[#0093E5]" />
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* 2. Navigation Section (Scrollable for 1366x768 & small screens) */}
-      <nav className="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
+      {/* 2. Navigation Section (Scrollable Area) */}
+      <nav className="flex-1 overflow-y-auto p-3 space-y-4 text-xs">
         {/* Section 1: Utama */}
         <div className="space-y-1">
-          <p className="px-3 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-            Menu Utama
-          </p>
+          {!isCollapsed && (
+            <p className="px-2 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+              Menu Utama
+            </p>
+          )}
 
           <Link
             href="/dashboard"
-            className={`flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
+            className={`flex items-center ${
+              isCollapsed ? 'justify-center px-2' : 'space-x-3 px-3'
+            } py-2.5 rounded-xl text-sm font-medium transition-all ${
               pathname === '/dashboard'
                 ? 'bg-[#0093E5]/10 text-[#00507C] dark:text-[#0093E5] border border-[#0093E5]/30 font-bold'
                 : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60'
             }`}
+            title={isCollapsed ? 'Beranda Dashboard' : undefined}
           >
-            <LayoutDashboard className="w-5 h-5 text-[#0093E5]" />
-            <span>Beranda Dashboard</span>
+            <LayoutDashboard className="w-5 h-5 text-[#0093E5] shrink-0" />
+            {!isCollapsed && <span>Beranda Dashboard</span>}
           </Link>
         </div>
 
-        {/* Section 2: Operasional Toko (Modul Aktif) */}
+        {/* Section 2: Operasional Usaha (Modul Aktif & Submenu Transaksional) */}
         <div className="space-y-1">
-          <p className="px-3 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-            Operasional Usaha ({accessibleModules.length})
-          </p>
+          {!isCollapsed && (
+            <p className="px-2 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+              Operasional Usaha ({accessibleModules.length})
+            </p>
+          )}
 
           {accessibleModules.length === 0 ? (
-            <p className="px-3 py-1.5 text-xs text-slate-400 italic">
-              Belum ada modul aktif untuk peran Anda.
-            </p>
+            !isCollapsed && (
+              <p className="px-3 py-1.5 text-xs text-slate-400 italic">
+                Belum ada modul aktif untuk peran Anda.
+              </p>
+            )
           ) : (
             accessibleModules.map((mod) => {
               const IconComponent = ICON_MAP[mod.iconName] || Store;
-              const isActive = pathname.startsWith(mod.href);
+              const isBaseActive = pathname.startsWith(mod.href);
               const isComingSoon = !mod.isAvailable || mod.badge === 'SEGERA HADIR';
+              const subItems = getSubMenuItems(mod.code);
+              const hasSubmenu = subItems.length > 0;
+              const isExpanded = expandedMenus[mod.code] ?? true;
 
               if (isComingSoon) {
                 return (
                   <div
                     key={mod.code}
                     onClick={() => {
-                      toast.info(`Modul ${mod.name} sedang dalam tahap pengembangan dan akan segera hadir.`);
+                      toast.info(`Modul ${mod.name} sedang dalam tahap pengembangan.`);
                     }}
                     role="button"
                     tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        toast.info(`Modul ${mod.name} sedang dalam tahap pengembangan dan akan segera hadir.`);
-                      }
-                    }}
-                    className="flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium cursor-not-allowed opacity-75 hover:opacity-100 transition-all select-none text-slate-400 dark:text-slate-500 hover:bg-slate-100/60 dark:hover:bg-slate-800/40"
+                    className={`flex items-center ${
+                      isCollapsed ? 'justify-center px-2' : 'space-x-3 px-3'
+                    } py-2.5 rounded-xl text-sm font-medium cursor-not-allowed opacity-60 text-slate-400 select-none`}
                     title={`${mod.name} - Segera Hadir`}
                   >
-                    <IconComponent className="w-5 h-5 text-slate-400 dark:text-slate-500 shrink-0" />
-                    <span className="flex-1 truncate">{mod.name}</span>
-                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25 tracking-tight shrink-0">
-                      Segera Hadir
-                    </span>
+                    <IconComponent className="w-5 h-5 text-slate-400 shrink-0" />
+                    {!isCollapsed && (
+                      <>
+                        <span className="flex-1 truncate">{mod.name}</span>
+                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 border border-amber-500/25 shrink-0">
+                          Nanti
+                        </span>
+                      </>
+                    )}
                   </div>
                 );
               }
 
               return (
-                <Link
-                  key={mod.code}
-                  href={mod.href}
-                  className={`flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
-                    isActive
-                      ? 'bg-gradient-to-r from-[#00507C] to-[#0093E5] text-white shadow-md font-bold'
-                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60'
-                  }`}
-                >
-                  <IconComponent className={`w-5 h-5 ${isActive ? 'text-white' : 'text-[#0093E5]'}`} />
-                  <span className="flex-1">{mod.name}</span>
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-sm" />
-                </Link>
+                <div key={mod.code} className="space-y-1">
+                  {/* Parent Menu Row: Clickable to main route + Chevron to toggle sub-menu */}
+                  <div
+                    className={`group flex items-center rounded-xl text-sm font-medium transition-all ${
+                      isBaseActive
+                        ? 'bg-gradient-to-r from-[#00507C] to-[#0093E5] text-white shadow-md font-bold'
+                        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                    }`}
+                  >
+                    <Link
+                      href={mod.href}
+                      className={`flex-1 flex items-center ${
+                        isCollapsed ? 'justify-center p-2.5' : 'space-x-3 px-3 py-2.5'
+                      }`}
+                      title={isCollapsed ? mod.name : undefined}
+                    >
+                      <IconComponent
+                        className={`w-5 h-5 shrink-0 ${isBaseActive ? 'text-white' : 'text-[#0093E5]'}`}
+                      />
+                      {!isCollapsed && <span className="flex-1 truncate">{mod.name}</span>}
+                    </Link>
+
+                    {/* Chevron toggle button (Only when expanded & has sub-menu) */}
+                    {!isCollapsed && hasSubmenu && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          toggleSubmenu(mod.code);
+                        }}
+                        className={`p-2 mr-1 rounded-lg transition-colors ${
+                          isBaseActive
+                            ? 'text-white/80 hover:text-white hover:bg-white/10'
+                            : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-700/50'
+                        }`}
+                        title={isExpanded ? 'Tutup Sub-menu' : 'Buka Sub-menu'}
+                        aria-label="Toggle sub-menu"
+                      >
+                        {isExpanded ? (
+                          <ChevronDown className="w-3.5 h-3.5" />
+                        ) : (
+                          <ChevronRight className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Sub-menu Items (Only when sidebar expanded and accordion active) */}
+                  {!isCollapsed && hasSubmenu && isExpanded && (
+                    <div className="ml-4 pl-3 border-l-2 border-slate-200 dark:border-slate-800 space-y-1 pt-1 pb-1">
+                      {subItems.map((sub) => {
+                        const SubIcon = sub.icon;
+                        const isSubActive =
+                          pathname === sub.href ||
+                          (sub.href.includes('?') && pathname === sub.href.split('?')[0]);
+
+                        return (
+                          <Link
+                            key={sub.label}
+                            href={sub.href}
+                            className={`flex items-center space-x-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                              isSubActive
+                                ? 'bg-[#0093E5]/15 text-[#00507C] dark:text-[#0093E5] font-bold border border-[#0093E5]/30'
+                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/50'
+                            }`}
+                          >
+                            <SubIcon className="w-3.5 h-3.5 shrink-0 text-[#0093E5]" />
+                            <span className="flex-1 truncate">{sub.label}</span>
+                            {sub.badge && (
+                              <span
+                                className={`text-[9px] font-bold px-1.5 py-0.2 rounded border ${
+                                  sub.badgeColor ||
+                                  'bg-[#0093E5]/10 text-[#0093E5] border-[#0093E5]/20'
+                                }`}
+                              >
+                                {sub.badge}
+                              </span>
+                            )}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               );
             })
           )}
@@ -201,110 +488,138 @@ export function Sidebar() {
         {/* Section 3: Pengaturan & Tim */}
         {(user.role === 'OWNER' || user.role === 'ADMIN') && (
           <div className="space-y-1">
-            <p className="px-3 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-              Pengaturan & Tim
-            </p>
+            {!isCollapsed && (
+              <p className="px-2 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                Pengaturan & Tim
+              </p>
+            )}
 
-            {/* Team Management */}
+            {/* Renamed: Manajemen Tim (formerly Karyawan & Kasir) */}
             <Link
               href="/team"
-              className={`flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
+              className={`flex items-center ${
+                isCollapsed ? 'justify-center px-2' : 'space-x-3 px-3'
+              } py-2.5 rounded-xl text-sm font-medium transition-all ${
                 pathname === '/team'
                   ? 'bg-[#0093E5]/10 text-[#00507C] dark:text-[#0093E5] border border-[#0093E5]/30 font-bold'
                   : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60'
               }`}
+              title={isCollapsed ? 'Manajemen Tim' : undefined}
             >
-              <Users className="w-5 h-5 text-[#0093E5]" />
-              <span>Karyawan & Kasir</span>
+              <Users className="w-5 h-5 text-[#0093E5] shrink-0" />
+              {!isCollapsed && <span>Manajemen Tim</span>}
             </Link>
 
             {/* Tenant Settings */}
             <Link
               href="/tenant-settings"
-              className={`flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
+              className={`flex items-center ${
+                isCollapsed ? 'justify-center px-2' : 'space-x-3 px-3'
+              } py-2.5 rounded-xl text-sm font-medium transition-all ${
                 pathname === '/tenant-settings'
                   ? 'bg-[#0093E5]/10 text-[#00507C] dark:text-[#0093E5] border border-[#0093E5]/30 font-bold'
                   : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60'
               }`}
+              title={isCollapsed ? 'Profil Toko & Cabang' : undefined}
             >
-              <Building2 className="w-5 h-5 text-[#0093E5]" />
-              <span>Profil Toko & Cabang</span>
+              <Building2 className="w-5 h-5 text-[#0093E5] shrink-0" />
+              {!isCollapsed && <span>Profil Toko & Cabang</span>}
             </Link>
 
             {/* DigiSuite Store */}
             <Link
               href="/subscriptions"
-              className={`flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+              className={`flex items-center ${
+                isCollapsed ? 'justify-center px-2' : 'space-x-3 px-3'
+              } py-2.5 rounded-xl text-sm font-semibold transition-all ${
                 pathname === '/subscriptions'
                   ? 'bg-[#FF6B00]/10 text-[#FF6B00] border border-[#FF6B00]/30 font-bold'
                   : 'text-[#FF6B00] bg-[#FF6B00]/5 border border-[#FF6B00]/20 hover:bg-[#FF6B00]/15'
               }`}
+              title={isCollapsed ? 'DigiSuite Store' : undefined}
             >
-              <Sparkles className="w-5 h-5 text-[#FF6B00] animate-pulse" />
-              <div className="flex-1">
-                <p className="font-bold">DigiSuite Store</p>
-                <p className="text-[10px] text-[#FF6B00]/90 font-normal">Paket Langganan & Modul</p>
-              </div>
+              <Sparkles className="w-5 h-5 text-[#FF6B00] animate-pulse shrink-0" />
+              {!isCollapsed && (
+                <div className="flex-1">
+                  <p className="font-bold">DigiSuite Store</p>
+                  <p className="text-[10px] text-[#FF6B00]/90 font-normal">Paket Langganan & Modul</p>
+                </div>
+              )}
             </Link>
           </div>
         )}
 
         {/* Section 4: Bantuan & Support */}
         <div className="space-y-1">
-          <p className="px-3 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-            Bantuan & CS
-          </p>
+          {!isCollapsed && (
+            <p className="px-2 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+              Bantuan & CS
+            </p>
+          )}
 
           <Link
             href="/support"
-            className={`flex items-center space-x-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
+            className={`flex items-center ${
+              isCollapsed ? 'justify-center px-2' : 'space-x-3 px-3'
+            } py-2.5 rounded-xl text-sm font-medium transition-all ${
               pathname === '/support'
                 ? 'bg-[#0093E5]/10 text-[#00507C] dark:text-[#0093E5] border border-[#0093E5]/30 font-bold'
                 : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60'
             }`}
+            title={isCollapsed ? 'Pusat Bantuan & Tiket' : undefined}
           >
-            <LifeBuoy className="w-5 h-5 text-amber-500" />
-            <span>Pusat Bantuan & Tiket</span>
+            <LifeBuoy className="w-5 h-5 text-amber-500 shrink-0" />
+            {!isCollapsed && <span>Pusat Bantuan & Tiket</span>}
           </Link>
         </div>
       </nav>
 
-      {/* 3. Bottom Footer Section: Fixed at bottom for guaranteed visibility */}
+      {/* 3. Bottom Footer Section */}
       <div className="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/90 space-y-2 shrink-0">
         {/* User Profile */}
         <Link
           href="/profile"
-          className={`flex items-center space-x-3 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+          className={`flex items-center ${
+            isCollapsed ? 'justify-center px-2' : 'space-x-3 px-2.5'
+          } py-1.5 rounded-xl text-xs font-semibold transition-all ${
             pathname === '/profile'
               ? 'bg-[#0093E5]/10 text-[#00507C] dark:text-[#0093E5] border border-[#0093E5]/30 font-bold'
               : 'text-slate-700 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/60'
           }`}
+          title={isCollapsed ? `${user.name} (${user.role})` : undefined}
         >
-          <User className="w-4 h-4 text-[#0093E5]" />
-          <div className="flex-1 min-w-0">
-            <p className="font-bold truncate text-slate-900 dark:text-slate-100">{user.name}</p>
-            <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{user.email}</p>
-          </div>
+          <User className="w-4 h-4 text-[#0093E5] shrink-0" />
+          {!isCollapsed && (
+            <div className="flex-1 min-w-0">
+              <p className="font-bold truncate text-slate-900 dark:text-slate-100">{user.name}</p>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{user.email}</p>
+            </div>
+          )}
         </Link>
 
         {/* Action Button Logout */}
         <button
           onClick={handleLogout}
-          className="w-full flex items-center space-x-2.5 px-2.5 py-1.5 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition-all cursor-pointer"
+          className={`w-full flex items-center ${
+            isCollapsed ? 'justify-center px-2' : 'space-x-2.5 px-2.5'
+          } py-1.5 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition-all cursor-pointer`}
+          title={isCollapsed ? 'Keluar Akun (Logout)' : undefined}
         >
-          <LogOut className="w-4 h-4 text-rose-500" />
-          <span>Keluar Akun (Logout)</span>
+          <LogOut className="w-4 h-4 text-rose-500 shrink-0" />
+          {!isCollapsed && <span>Keluar Akun (Logout)</span>}
         </button>
 
-        <div className="flex items-center justify-between px-1.5 pt-1.5 border-t border-slate-200 dark:border-slate-800/80 text-xs text-slate-500">
-          <div className="flex items-center gap-1">
-            <Shield className="w-3.5 h-3.5 text-[#0093E5]" />
-            <span className="font-mono font-bold text-slate-700 dark:text-slate-300">{user.role}</span>
+        {!isCollapsed && (
+          <div className="flex items-center justify-between px-1.5 pt-1.5 border-t border-slate-200 dark:border-slate-800/80 text-xs text-slate-500">
+            <div className="flex items-center gap-1">
+              <Shield className="w-3.5 h-3.5 text-[#0093E5]" />
+              <span className="font-mono font-bold text-slate-700 dark:text-slate-300">{user.role}</span>
+            </div>
+            <span className="text-[10px] text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded font-bold">
+              Protected
+            </span>
           </div>
-          <span className="text-[10px] text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded font-bold">
-            Protected
-          </span>
-        </div>
+        )}
       </div>
     </aside>
   );

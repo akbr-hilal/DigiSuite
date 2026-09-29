@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useAuthStore } from '@/store/auth-store';
 import { useOutletStore } from '@/store/outlet-store';
 import { cashDigiApi, CashDigiOverviewResponse, CashDigiTransactionItem } from '@/services/api/cashdigi-api';
@@ -40,6 +41,8 @@ import {
 } from 'lucide-react';
 
 export default function CashDigiModulePage() {
+  const searchParams = useSearchParams();
+  const queryType = searchParams ? searchParams.get('type') : null;
   const { user } = useAuthStore();
   const { outlets, activeOutlet } = useOutletStore();
 
@@ -60,7 +63,15 @@ export default function CashDigiModulePage() {
   const [isLoadingTx, setIsLoadingTx] = useState(true);
 
   // Filters State
-  const [typeFilter, setTypeFilter] = useState<'ALL' | 'IN' | 'OUT'>('ALL');
+  const [typeFilter, setTypeFilter] = useState<'ALL' | 'IN' | 'OUT'>(
+    queryType === 'IN' || queryType === 'OUT' ? queryType : 'ALL'
+  );
+
+  useEffect(() => {
+    if (queryType === 'IN' || queryType === 'OUT') {
+      setTypeFilter(queryType);
+    }
+  }, [queryType]);
   const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [totalCount, setTotalCount] = useState(0);

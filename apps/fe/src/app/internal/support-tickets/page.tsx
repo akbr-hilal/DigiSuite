@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'next/navigation';
 import {
   LifeBuoy,
   Plus,
@@ -34,6 +35,8 @@ function formatUnderscoreToTitleCase(str: string): string {
 }
 
 export default function SuperAdminSupportTicketsPage() {
+  const searchParams = useSearchParams();
+  const targetTicketId = searchParams ? searchParams.get('ticketId') : null;
   const [activeTab, setActiveTab] = useState<'INBOX' | 'CATEGORIES'>('INBOX');
 
   // Master Categories State
@@ -87,6 +90,17 @@ export default function SuperAdminSupportTicketsPage() {
   useEffect(() => {
     fetchAllData();
   }, []);
+
+  // Auto-select ticket if ticketId query param is present in URL
+  useEffect(() => {
+    if (targetTicketId && tickets.length > 0) {
+      const found = tickets.find((t) => t.id === targetTicketId);
+      if (found) {
+        setSelectedTicket(found);
+        setActiveTab('INBOX');
+      }
+    }
+  }, [targetTicketId, tickets]);
 
   // REALTIME LIVE SYNC POLLING (Runs every 2.5s for instant SuperAdmin inbox & thread sync)
   useEffect(() => {

@@ -21,6 +21,7 @@ import {
 import { digiPosApi, PosCategoryItem } from '@/services/api/digipos-api';
 import { profileApi, TenantReportSettings } from '@/services/api/profile-api';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -79,6 +80,8 @@ const formatRupiah = (val: number) => {
 };
 
 export default function DigiStockModulePage() {
+  const searchParams = useSearchParams();
+  const queryTab = searchParams ? searchParams.get('tab') : null;
   const { user } = useAuthStore();
   const { outlets, activeOutlet } = useOutletStore();
 
@@ -95,7 +98,26 @@ export default function DigiStockModulePage() {
   // Active Main Tab
   const [activeTab, setActiveTab] = useState<
     'ITEMS' | 'TRANSFERS' | 'PURCHASE_ORDERS' | 'MOVEMENTS' | 'ANALYTICS'
-  >('ITEMS');
+  >(
+    queryTab === 'TRANSFERS' ||
+      queryTab === 'PURCHASE_ORDERS' ||
+      queryTab === 'MOVEMENTS' ||
+      queryTab === 'ANALYTICS'
+      ? queryTab
+      : 'ITEMS'
+  );
+
+  useEffect(() => {
+    if (
+      queryTab === 'ITEMS' ||
+      queryTab === 'TRANSFERS' ||
+      queryTab === 'PURCHASE_ORDERS' ||
+      queryTab === 'MOVEMENTS' ||
+      queryTab === 'ANALYTICS'
+    ) {
+      setActiveTab(queryTab);
+    }
+  }, [queryTab]);
 
   // ---------------------------------------------------------------------------
   // Tab 1: ITEMS (Persediaan Cabang) State
