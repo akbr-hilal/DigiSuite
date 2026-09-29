@@ -70,6 +70,10 @@ export class SuperAdminSeederService implements OnModuleInit {
   ) {}
 
   async onModuleInit() {
+    const nodeEnv = this.configService.get<string>('NODE_ENV', 'development');
+    const isProduction = nodeEnv === 'production';
+
+    // 1. Master System Data (Always seeded in dev, staging, and production)
     await this.seedSuperAdmin();
     await this.seedDefaultRoles();
     await this.seedBusinessCategories();
@@ -77,9 +81,17 @@ export class SuperAdminSeederService implements OnModuleInit {
     await this.seedSubscriptionPlans();
     await this.seedPromoCoupons();
     await this.seedSupportTicketCategories();
-    await this.clearSampleSupportTickets();
     await this.seedNotificationTemplates();
-    await this.seedDemoTenantAndSampleData();
+
+    // 2. Demo / Dummy Sample Data (Only in dev / staging, skipped in production)
+    if (!isProduction) {
+      await this.clearSampleSupportTickets();
+      await this.seedDemoTenantAndSampleData();
+    } else {
+      this.logger.log(
+        `🛡️ [Seeder] Environment Production terdeteksi: Seeding data demo (Kopi Kenangan) dilewati untuk menjaga database production tetap bersih.`,
+      );
+    }
   }
 
   async clearSampleSupportTickets() {
@@ -108,10 +120,11 @@ export class SuperAdminSeederService implements OnModuleInit {
         return;
       }
 
-      const email = this.configService.get<string>("SUPERADMIN_EMAIL");
-      const rawPassword = this.configService.get<string>("SUPERADMIN_PASSWORD");
-      const name = this.configService.get<string>("SUPERADMIN_NAME");
-      const phoneNumber = this.configService.get<string>("SUPERADMIN_PHONE");
+      const email = this.configService.get<string>("SUPERADMIN_EMAIL") || "ceo@digitalink.id";
+      const rawPassword =
+        this.configService.get<string>("SUPERADMIN_PASSWORD") || "SuperAdmin_DigiSuite_2026!";
+      const name = this.configService.get<string>("SUPERADMIN_NAME") || "SuperAdmin DigiSuite";
+      const phoneNumber = this.configService.get<string>("SUPERADMIN_PHONE") || "081299999999";
 
       const hashedPassword = await bcrypt.hash(rawPassword, 12);
 
