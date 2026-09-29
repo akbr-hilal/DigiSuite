@@ -18,7 +18,10 @@ export class MailService implements OnModuleInit {
   ) {
     const smtpHost = this.configService.get<string>('SMTP_HOST') || 'smtp.gmail.com';
     const smtpPort = Number(this.configService.get('SMTP_PORT')) || 587;
-    const smtpSecure = String(this.configService.get('SMTP_SECURE')).toLowerCase() === 'true';
+    const smtpSecure =
+      this.configService.get('SMTP_SECURE') !== undefined
+        ? String(this.configService.get('SMTP_SECURE')).toLowerCase() === 'true'
+        : smtpPort === 465;
     const smtpUser = this.configService.get<string>('SMTP_USER') || '';
     const smtpPass = this.configService.get<string>('SMTP_PASS') || '';
 
@@ -31,6 +34,9 @@ export class MailService implements OnModuleInit {
           user: smtpUser,
           pass: smtpPass,
         },
+        connectionTimeout: 10000,
+        greetingTimeout: 10000,
+        socketTimeout: 15000,
       });
     } else {
       this.transporter = nodemailer.createTransport({
@@ -46,17 +52,20 @@ export class MailService implements OnModuleInit {
     const smtpPass = this.configService.get<string>('SMTP_PASS') || '';
 
     if (smtpUser && smtpPass) {
-      try {
-        await this.transporter.verify();
-        this.isConnected = true;
-        this.logger.log(
-          `✅ [MailService] 📧 [Mail Gateway] Terhubung dengan SUKSES! Transporter SMTP (${smtpHost}:${smtpPort}) siap digunakan untuk pengiriman email.`
-        );
-      } catch (err: any) {
-        this.logger.warn(
-          `⚠️ [MailService] 📧 [Mail Gateway] Gagal verifikasi koneksi SMTP (${smtpHost}:${smtpPort}): ${err.message}. Menggunakan Dev Simulated Transporter.`
-        );
-      }
+      // Non-blocking verification in background so application bootstrap is never stalled
+      this.transporter
+        .verify()
+        .then(() => {
+          this.isConnected = true;
+          this.logger.log(
+            `✅ [MailService] 📧 [Mail Gateway] Terhubung dengan SUKSES! Transporter SMTP (${smtpHost}:${smtpPort}) siap digunakan untuk pengiriman email.`
+          );
+        })
+        .catch((err: any) => {
+          this.logger.warn(
+            `⚠️ [MailService] 📧 [Mail Gateway] Gagal verifikasi koneksi SMTP (${smtpHost}:${smtpPort}): ${err.message}. Menggunakan Dev Simulated Transporter.`
+          );
+        });
     } else {
       this.isConnected = true;
       this.logger.log(

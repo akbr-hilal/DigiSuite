@@ -137,7 +137,7 @@ const entities = [
           ...baseConnectionConfig,
           ssl,
           entities,
-          synchronize: nodeEnv !== 'production', // Auto sync multi-schema tables in dev/staging
+          synchronize: configService.get<string>('DB_SYNCHRONIZE', 'true') === 'true', // Auto sync multi-schema tables (configurable via DB_SYNCHRONIZE)
           autoLoadEntities: true,
           logging: false,
         };
