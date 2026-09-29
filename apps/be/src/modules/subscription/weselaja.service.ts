@@ -68,17 +68,11 @@ export class WeselAjaService implements OnModuleInit {
   }
 
   private get accessKey(): string {
-    return this.configService.get<string>(
-      "WESELAJA_ACCESS_KEY",
-      "ak-5e3e1b5f165211edb4b78d5e473fcf65c1177549a0b119683487a5fc24ec3e17",
-    );
+    return this.configService.get<string>("WESELAJA_ACCESS_KEY");
   }
 
   private get secretKey(): string {
-    return this.configService.get<string>(
-      "WESELAJA_SECRET_KEY",
-      "sk-e4b83d3eade488e57c7fcd3d6a35bd8e1c834b5c8e353a1d034a02878185fa36c008842dd3ef92956c994e573d32b2abb84dd5afbab7719a8ac9fee9645524a7",
-    );
+    return this.configService.get<string>("WESELAJA_SECRET_KEY");
   }
 
   private get webhookSecret(): string {
