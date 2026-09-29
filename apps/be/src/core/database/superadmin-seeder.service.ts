@@ -477,61 +477,61 @@ export class SuperAdminSeederService implements OnModuleInit {
 <html>
 <head>
   <meta charset="utf-8">
-  <style>
-    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #090d16; color: #e2e8f0; margin: 0; padding: 20px; }
-    .container { max-width: 550px; margin: 0 auto; background: #0f172a; border-radius: 16px; border: 1px solid #1e293b; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
-    .header { background: linear-gradient(135deg, #00507C 0%, #0093E5 100%); padding: 24px; text-align: center; }
-    .header h1 { color: #ffffff; margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
-    .header p { color: rgba(255,255,255,0.8); margin: 4px 0 0 0; font-size: 12px; }
-    .body { padding: 28px; font-size: 14px; line-height: 1.6; }
-    .greeting { font-size: 16px; font-weight: 700; color: #ffffff; margin-bottom: 12px; }
-    .credential-box { background: #1e293b; border-left: 4px solid #0093E5; border-radius: 8px; padding: 16px; margin: 20px 0; }
-    .credential-item { margin-bottom: 8px; }
-    .credential-item:last-child { margin-bottom: 0; }
-    .label { font-size: 11px; text-transform: uppercase; color: #94a3b8; font-weight: 700; letter-spacing: 0.5px; }
-    .value { font-size: 15px; font-weight: 700; color: #f59e0b; font-family: monospace; }
-    .warning { background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2); color: #fbbf24; padding: 12px; border-radius: 8px; font-size: 12px; margin-top: 20px; }
-    .button-container { text-align: center; margin-top: 24px; }
-    .btn { display: inline-block; background: linear-gradient(135deg, #00507C 0%, #0093E5 100%); color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 10px; font-weight: 700; font-size: 13px; shadow: 0 4px 12px rgba(0,147,229,0.3); }
-    .footer { background: #090d16; padding: 16px; text-align: center; font-size: 11px; color: #64748b; border-top: 1px solid #1e293b; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aktivasi Akun Staf Portal DigiSuite</title>
 </head>
-<body>
-  <div className="container">
-    <div className="header">
-      <h1>PT DigitaLink Global Integration Innovation</h1>
-      <p>Aktivasi Akun Staf Portal DigiSuite</p>
-    </div>
-    <div className="body">
-      <div className="greeting">Halo, {{staffName}}!</div>
-      <p>Anda telah ditambahkan sebagai staf operasional di portal usaha <strong>DigiSuite</strong> dengan peran sebagai <strong>{{role}}</strong>.</p>
-      
-      <p>Berikut adalah informasi kredensial kata sandi sementara Anda untuk melakukan login pertama kali:</p>
-      
-      <div className="credential-box">
-        <div className="credential-item">
-          <div className="label">Alamat Email Login</div>
-          <div className="value" style="color: #38bdf8;">{{toEmail}}</div>
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f1f5f9; color: #1e293b; margin: 0; padding: 32px 12px; -webkit-font-smoothing: antialiased;">
+  <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
+    <tr>
+      <td align="center">
+        <div style="max-width: 560px; width: 100%; margin: 0 auto; background-color: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; overflow: hidden; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05); text-align: left;">
+          
+          <!-- Header Banner -->
+          <div style="background: linear-gradient(135deg, #00507C 0%, #0093E5 100%); padding: 30px 24px; text-align: center;">
+            <h1 style="color: #ffffff !important; margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.5px;">PT DigitaLink Global Integration Innovation</h1>
+            <p style="color: rgba(255, 255, 255, 0.9) !important; margin: 6px 0 0 0; font-size: 13px; font-weight: 500;">Aktivasi Akun Staf Portal DigiSuite</p>
+          </div>
+
+          <!-- Body Content -->
+          <div style="padding: 32px 28px; font-size: 14px; line-height: 1.6; color: #334155;">
+            <div style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Halo, {{staffName}}!</div>
+            <p style="color: #334155; margin: 0 0 16px 0;">Anda telah didaftarkan sebagai staf operasional di portal usaha <strong>DigiSuite</strong> dengan peran sebagai <strong>{{role}}</strong>.</p>
+            
+            <p style="color: #334155; margin: 0 0 16px 0;">Berikut adalah informasi kredensial kata sandi sementara Anda untuk melakukan login pertama kali:</p>
+            
+            <!-- Credential Box -->
+            <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #0093E5; border-radius: 10px; padding: 18px; margin: 20px 0;">
+              <div style="margin-bottom: 12px;">
+                <div style="font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 700; letter-spacing: 0.5px;">Alamat Email Login</div>
+                <div style="font-size: 15px; font-weight: 700; color: #0093E5; font-family: monospace; margin-top: 3px;">{{toEmail}}</div>
+              </div>
+              <div>
+                <div style="font-size: 11px; text-transform: uppercase; color: #64748b; font-weight: 700; letter-spacing: 0.5px;">Password Sementara</div>
+                <div style="font-size: 16px; font-weight: 800; color: #b45309; font-family: monospace; background-color: #fef3c7; border: 1px solid #fde68a; display: inline-block; padding: 4px 10px; border-radius: 6px; margin-top: 4px;">{{tempPassword}}</div>
+              </div>
+            </div>
+            
+            <!-- Security Warning -->
+            <div style="background-color: #fffbeb; border: 1px solid #fef3c7; color: #92400e; padding: 14px; border-radius: 10px; font-size: 13px; line-height: 1.5; margin: 20px 0;">
+              📌 <strong>Perhatian Keamanan:</strong> Demi keamanan akun Anda, Anda diwajibkan untuk <strong>mengganti kata sandi sementara ini</strong> dengan kata sandi baru pilihan Anda begitu berhasil masuk ke sistem untuk pertama kali.
+            </div>
+            
+            <!-- Button -->
+            <div style="text-align: center; margin: 28px 0 12px 0;">
+              <a href="{{portalUrl}}" style="display: inline-block; background: linear-gradient(135deg, #00507C 0%, #0093E5 100%); background-color: #0093E5; color: #ffffff !important; text-decoration: none; padding: 13px 32px; border-radius: 10px; font-weight: 800; font-size: 14px; box-shadow: 0 4px 14px rgba(0, 147, 229, 0.3);">Login ke Portal Staf Sekarang</a>
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <div style="background-color: #f8fafc; padding: 20px; text-align: center; font-size: 11px; color: #64748b; border-top: 1px solid #e2e8f0; line-height: 1.6;">
+            Email ini dikirim secara otomatis oleh Sistem Otentikasi DigiSuite.<br>
+            © 2026 PT DigitaLink Global Integration Innovation. All rights reserved.
+          </div>
+
         </div>
-        <div className="credential-item" style="margin-top: 12px;">
-          <div className="label">Password Sementara</div>
-          <div className="value">{{tempPassword}}</div>
-        </div>
-      </div>
-      
-      <div className="warning">
-        📌 <strong>Perhatian Keamanan:</strong> Demi keamanan akun Anda, Anda diwajibkan untuk <strong>mengganti kata sandi sementara ini</strong> dengan kata sandi baru pilihan Anda begitu berhasil masuk ke sistem untuk pertama kali.
-      </div>
-      
-      <div className="button-container">
-        <a href="{{portalUrl}}" class="btn">Login ke Portal Staf Sekarang</a>
-      </div>
-    </div>
-    <div className="footer">
-      Email ini dikirim secara otomatis oleh Sistem Otentikasi DigiSuite.<br>
-      © 2026 PT DigitaLink Global Integration Innovation. All rights reserved.
-    </div>
-  </div>
+      </td>
+    </tr>
+  </table>
 </body>
 </html>
           `.trim(),
@@ -548,58 +548,64 @@ export class SuperAdminSeederService implements OnModuleInit {
 <html>
 <head>
   <meta charset="utf-8">
-  <style>
-    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #090d16; color: #e2e8f0; margin: 0; padding: 20px; }
-    .container { max-width: 550px; margin: 0 auto; background: #0f172a; border-radius: 16px; border: 1px solid #1e293b; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
-    .header { background: linear-gradient(135deg, #00507C 0%, #0093E5 100%); padding: 24px; text-align: center; }
-    .header h1 { color: #ffffff; margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
-    .header p { color: rgba(255,255,255,0.8); margin: 4px 0 0 0; font-size: 12px; }
-    .body { padding: 28px; font-size: 14px; line-height: 1.6; }
-    .greeting { font-size: 16px; font-weight: 700; color: #ffffff; margin-bottom: 12px; }
-    .trial-box { background: rgba(0, 147, 229, 0.1); border: 1px solid rgba(0, 147, 229, 0.3); border-radius: 12px; padding: 18px; margin: 20px 0; text-align: center; }
-    .trial-badge { display: inline-block; background: #0093E5; color: #ffffff; font-weight: 800; font-size: 11px; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; margin-bottom: 8px; }
-    .trial-title { font-size: 16px; font-weight: 800; color: #ffffff; }
-    .module-list { text-align: left; background: #1e293b; border-radius: 8px; padding: 12px 16px; margin-top: 12px; font-size: 12px; color: #94a3b8; }
-    .module-item { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
-    .module-item:last-child { margin-bottom: 0; }
-    .button-container { text-align: center; margin-top: 24px; }
-    .btn { display: inline-block; background: linear-gradient(135deg, #00507C 0%, #0093E5 100%); color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 10px; font-weight: 700; font-size: 13px; }
-    .footer { background: #090d16; padding: 16px; text-align: center; font-size: 11px; color: #64748b; border-top: 1px solid #1e293b; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registrasi Akun Usaha DigiSuite Berhasil</title>
 </head>
-<body>
-  <div class="container">
-    <div class="header">
-      <h1>PT DigitaLink Global Integration Innovation</h1>
-      <p>Registrasi Akun Usaha DigiSuite Berhasil</p>
-    </div>
-    <div class="body">
-      <div class="greeting">Selamat Datang, {{ownerName}}!</div>
-      <p>Terima kasih telah mendaftarkan usaha <strong>{{tenantName}}</strong> Anda di platform <strong>DigiSuite</strong>.</p>
-      
-      <div class="trial-box">
-        <div class="trial-badge">Paket Trial {{trialDurationDays}} Hari Aktif</div>
-        <div class="trial-title">Seluruh Modul Bebas Diakses!</div>
-        <p style="font-size: 12px; color: #94a3b8; margin: 6px 0 0 0;">Nikmati akses penuh tanpa batas untuk seluruh ekosistem DigiSuite selama {{trialDurationDays}} hari pertama.</p>
-        
-        <div class="module-list">
-          <div class="module-item">✓ <strong>DigiPoS:</strong> Kasir Kasir WA & Multi-Outlet</div>
-          <div class="module-item">✓ <strong>DigiStock:</strong> AI Inventory & Manajemen Stok</div>
-          <div class="module-item">✓ <strong>CashDigi:</strong> Keuangan, Laporan & OCR Struct</div>
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f1f5f9; color: #1e293b; margin: 0; padding: 32px 12px; -webkit-font-smoothing: antialiased;">
+  <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
+    <tr>
+      <td align="center">
+        <div style="max-width: 560px; width: 100%; margin: 0 auto; background-color: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; overflow: hidden; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05); text-align: left;">
+          
+          <!-- Header Banner -->
+          <div style="background: linear-gradient(135deg, #00507C 0%, #0093E5 100%); padding: 30px 24px; text-align: center;">
+            <h1 style="color: #ffffff !important; margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.5px;">PT DigitaLink Global Integration Innovation</h1>
+            <p style="color: rgba(255, 255, 255, 0.9) !important; margin: 6px 0 0 0; font-size: 13px; font-weight: 500;">Registrasi Akun Usaha DigiSuite Berhasil</p>
+          </div>
+
+          <!-- Body Content -->
+          <div style="padding: 32px 28px; font-size: 14px; line-height: 1.6; color: #334155;">
+            <div style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Selamat Datang, {{ownerName}}!</div>
+            <p style="color: #334155; margin: 0 0 16px 0;">Terima kasih telah mendaftarkan usaha <strong>{{tenantName}}</strong> Anda di ekosistem platform <strong>DigiSuite</strong>.</p>
+            
+            <!-- Trial Box (Light Sky Theme) -->
+            <div style="background-color: #f0f9ff; border: 1px solid #bae6fd; border-radius: 12px; padding: 22px 20px; margin: 24px 0; text-align: center;">
+              <span style="display: inline-block; background-color: #0093E5; color: #ffffff !important; font-weight: 800; font-size: 11px; padding: 5px 14px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;">Paket Trial {{trialDurationDays}} Hari Aktif</span>
+              <div style="font-size: 17px; font-weight: 800; color: #0369a1; margin: 0 0 6px 0;">Seluruh Modul Bebas Diakses!</div>
+              <p style="font-size: 13px; color: #475569; margin: 0 0 16px 0; line-height: 1.5;">Nikmati akses penuh tanpa batas untuk seluruh ekosistem DigiSuite selama <strong>{{trialDurationDays}} hari pertama</strong>.</p>
+              
+              <!-- Module Items (Clean white card inside light box) -->
+              <div style="text-align: left; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 18px; margin: 0;">
+                <div style="font-size: 13px; color: #1e293b; margin-bottom: 6px; font-weight: 500;">
+                  <strong style="color: #0284c7;">✓ DigiPoS:</strong> Kasir WA & Multi-Outlet
+                </div>
+                <div style="font-size: 13px; color: #1e293b; margin-bottom: 6px; font-weight: 500;">
+                  <strong style="color: #0284c7;">✓ DigiStock:</strong> AI Inventory & Manajemen Stok
+                </div>
+                <div style="font-size: 13px; color: #1e293b; margin-bottom: 0; font-weight: 500;">
+                  <strong style="color: #0284c7;">✓ CashDigi:</strong> Keuangan, Laporan & OCR Struk
+                </div>
+              </div>
+            </div>
+            
+            <p style="color: #334155; margin: 0 0 20px 0; text-align: center;">Anda sudah dapat langsung login dan mulai mengelola operasional bisnis Anda sekarang:</p>
+            
+            <!-- Button -->
+            <div style="text-align: center; margin: 20px 0 12px 0;">
+              <a href="{{loginUrl}}" style="display: inline-block; background: linear-gradient(135deg, #00507C 0%, #0093E5 100%); background-color: #0093E5; color: #ffffff !important; text-decoration: none; padding: 13px 32px; border-radius: 10px; font-weight: 800; font-size: 14px; box-shadow: 0 4px 14px rgba(0, 147, 229, 0.3);">Login ke Dashboard Usaha Anda</a>
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <div style="background-color: #f8fafc; padding: 20px; text-align: center; font-size: 11px; color: #64748b; border-top: 1px solid #e2e8f0; line-height: 1.6;">
+            Email konfirmasi ini dikirim secara otomatis oleh Sistem DigiSuite.<br>
+            © 2026 PT DigitaLink Global Integration Innovation. All rights reserved.
+          </div>
+
         </div>
-      </div>
-      
-      <p>Anda sudah dapat langsung login dan mulai mengelola operasional bisnis Anda sekarang:</p>
-      
-      <div class="button-container">
-        <a href="{{loginUrl}}" class="btn">Login ke Dashboard Usaha Anda</a>
-      </div>
-    </div>
-    <div class="footer">
-      Email konfirmasi ini dikirim secara otomatis oleh Sistem DigiSuite.<br>
-      © 2026 PT DigitaLink Global Integration Innovation. All rights reserved.
-    </div>
-  </div>
+      </td>
+    </tr>
+  </table>
 </body>
 </html>
           `.trim(),
@@ -625,54 +631,56 @@ export class SuperAdminSeederService implements OnModuleInit {
 <html>
 <head>
   <meta charset="utf-8">
-  <style>
-    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #090d16; color: #e2e8f0; margin: 0; padding: 20px; }
-    .container { max-width: 550px; margin: 0 auto; background: #0f172a; border-radius: 16px; border: 1px solid #1e293b; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
-    .header { background: linear-gradient(135deg, #00507C 0%, #0093E5 100%); padding: 26px; text-align: center; }
-    .header h1 { color: #ffffff; margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.5px; }
-    .header p { color: rgba(255,255,255,0.85); margin: 6px 0 0 0; font-size: 12px; }
-    .body { padding: 30px 28px; font-size: 14px; line-height: 1.6; }
-    .greeting { font-size: 16px; font-weight: 700; color: #ffffff; margin-bottom: 12px; }
-    .code-box { background: rgba(0, 147, 229, 0.08); border: 2px dashed rgba(0, 147, 229, 0.4); border-radius: 12px; padding: 18px; margin: 24px 0; text-align: center; }
-    .code-label { font-size: 11px; text-transform: uppercase; color: #94a3b8; font-weight: 700; letter-spacing: 1px; }
-    .code-value { font-size: 32px; font-weight: 900; color: #38bdf8; letter-spacing: 6px; margin: 8px 0; font-family: monospace; }
-    .button-container { text-align: center; margin: 24px 0 16px 0; }
-    .btn { display: inline-block; background: linear-gradient(135deg, #00507C 0%, #0093E5 100%); color: #ffffff; text-decoration: none; padding: 13px 32px; border-radius: 10px; font-weight: 800; font-size: 13px; box-shadow: 0 4px 14px rgba(0,147,229,0.35); }
-    .info-box { background: #1e293b; border-radius: 8px; padding: 12px 16px; font-size: 12px; color: #94a3b8; margin-top: 20px; }
-    .footer { background: #090d16; padding: 16px; text-align: center; font-size: 11px; color: #64748b; border-top: 1px solid #1e293b; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verifikasi Alamat Email Akun Usaha DigiSuite</title>
 </head>
-<body>
-  <div class="container">
-    <div class="header">
-      <h1>PT DigitaLink Global Integration Innovation</h1>
-      <p>Verifikasi Alamat Email Akun Usaha DigiSuite</p>
-    </div>
-    <div class="body">
-      <div class="greeting">Halo, {{ownerName}}!</div>
-      <p>Terima kasih telah mendaftarkan bisnis Anda di <strong>DigiSuite</strong>. Untuk memastikan keamanan akun dan keaktifan alamat email Anda (<strong>{{toEmail}}</strong>), silakan lakukan verifikasi.</p>
-      
-      <div class="code-box">
-        <div class="code-label">Kode Verifikasi 6-Digit (OTP)</div>
-        <div class="code-value">{{verificationCode}}</div>
-        <div style="font-size: 11px; color: #64748b;">Kode berlaku selama {{expiredInMinutes}} menit</div>
-      </div>
-      
-      <p style="text-align: center; color: #94a3b8; font-size: 12px; margin: 16px 0 8px 0;">Atau klik tombol di bawah untuk verifikasi otomatis 1-klik:</p>
-      
-      <div class="button-container">
-        <a href="{{verificationUrl}}" class="btn">Verifikasi Email Saya Sekarang</a>
-      </div>
-      
-      <div class="info-box">
-        🔒 <strong>Catatan Keamanan:</strong> Jangan berikan kode ini kepada siapa pun. Jika Anda tidak pernah mendaftar di DigiSuite, silakan abaikan email ini.
-      </div>
-    </div>
-    <div class="footer">
-      Email ini dikirim secara otomatis oleh Sistem Otentikasi DigiSuite.<br>
-      © 2026 PT DigitaLink Global Integration Innovation. All rights reserved.
-    </div>
-  </div>
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f1f5f9; color: #1e293b; margin: 0; padding: 32px 12px; -webkit-font-smoothing: antialiased;">
+  <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
+    <tr>
+      <td align="center">
+        <div style="max-width: 560px; width: 100%; margin: 0 auto; background-color: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; overflow: hidden; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05); text-align: left;">
+          
+          <!-- Header Banner -->
+          <div style="background: linear-gradient(135deg, #00507C 0%, #0093E5 100%); padding: 30px 24px; text-align: center;">
+            <h1 style="color: #ffffff !important; margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.5px;">PT DigitaLink Global Integration Innovation</h1>
+            <p style="color: rgba(255, 255, 255, 0.9) !important; margin: 6px 0 0 0; font-size: 13px; font-weight: 500;">Verifikasi Alamat Email Akun Usaha DigiSuite</p>
+          </div>
+
+          <!-- Body Content -->
+          <div style="padding: 32px 28px; font-size: 14px; line-height: 1.6; color: #334155;">
+            <div style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Halo, {{ownerName}}!</div>
+            <p style="color: #334155; margin: 0 0 16px 0;">Terima kasih telah mendaftarkan bisnis Anda di <strong>DigiSuite</strong>. Untuk memastikan keamanan akun dan keaktifan alamat email Anda (<strong style="color: #0093E5;">{{toEmail}}</strong>), silakan lakukan verifikasi.</p>
+            
+            <!-- OTP Box -->
+            <div style="background-color: #f0f9ff; border: 2px dashed #0093E5; border-radius: 14px; padding: 22px 18px; margin: 24px 0; text-align: center;">
+              <div style="font-size: 12px; text-transform: uppercase; color: #64748b; font-weight: 700; letter-spacing: 1px;">Kode Verifikasi 6-Digit (OTP)</div>
+              <div style="font-size: 36px; font-weight: 900; color: #0284c7; letter-spacing: 8px; margin: 10px 0; font-family: monospace, Courier, monospace;">{{verificationCode}}</div>
+              <div style="font-size: 12px; color: #64748b; font-weight: 500;">Kode berlaku selama <strong>{{expiredInMinutes}} menit</strong></div>
+            </div>
+            
+            <p style="text-align: center; color: #475569; font-size: 13px; margin: 20px 0 12px 0;">Atau klik tombol di bawah untuk verifikasi otomatis 1-klik:</p>
+            
+            <!-- Button -->
+            <div style="text-align: center; margin: 16px 0 24px 0;">
+              <a href="{{verificationUrl}}" style="display: inline-block; background: linear-gradient(135deg, #00507C 0%, #0093E5 100%); background-color: #0093E5; color: #ffffff !important; text-decoration: none; padding: 13px 32px; border-radius: 10px; font-weight: 800; font-size: 14px; box-shadow: 0 4px 14px rgba(0, 147, 229, 0.3);">Verifikasi Email Saya Sekarang</a>
+            </div>
+            
+            <!-- Security Info Box -->
+            <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; font-size: 12px; color: #64748b; line-height: 1.5; margin-top: 10px;">
+              🔒 <strong style="color: #334155;">Catatan Keamanan:</strong> Jangan berikan kode ini kepada siapa pun. Jika Anda merasa tidak pernah mendaftar di DigiSuite, silakan abaikan email ini.
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <div style="background-color: #f8fafc; padding: 20px; text-align: center; font-size: 11px; color: #64748b; border-top: 1px solid #e2e8f0; line-height: 1.6;">
+            Email ini dikirim secara otomatis oleh Sistem Otentikasi DigiSuite.<br>
+            © 2026 PT DigitaLink Global Integration Innovation. All rights reserved.
+          </div>
+
+        </div>
+      </td>
+    </tr>
+  </table>
 </body>
 </html>
           `.trim(),
@@ -682,10 +690,20 @@ export class SuperAdminSeederService implements OnModuleInit {
       ];
 
       for (const tpl of templates) {
-        const existing = await this.notificationTplRepository.findOne({ where: { code: tpl.code } });
+        let existing = await this.notificationTplRepository.findOne({ where: { code: tpl.code } });
         if (!existing) {
           await this.notificationTplRepository.save(tpl);
           this.logger.log(`🎉 [Notification Template Seeder] Templat notifikasi '${tpl.code}' berhasil di-seed.`);
+        } else {
+          // Auto-synchronize to updated Light Mode version and title/subject/variables
+          existing.title = tpl.title;
+          existing.subject = tpl.subject;
+          existing.bodyTemplate = tpl.bodyTemplate;
+          existing.variables = tpl.variables;
+          existing.channel = tpl.channel as any;
+          existing.isActive = true;
+          await this.notificationTplRepository.save(existing);
+          this.logger.log(`🔄 [Notification Template Seeder] Templat '${tpl.code}' berhasil disinkronkan ke versi Light Mode terbaru.`);
         }
       }
     } catch (error: any) {

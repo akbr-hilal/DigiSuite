@@ -95,33 +95,16 @@ export class MailService implements OnModuleInit {
       htmlContent = `
         <!DOCTYPE html>
         <html>
-        <head>
-          <meta charset="utf-8">
-          <style>
-            body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #090d16; color: #e2e8f0; margin: 0; padding: 20px; }
-            .container { max-width: 550px; margin: 0 auto; background: #0f172a; border-radius: 16px; border: 1px solid #1e293b; overflow: hidden; }
-            .header { background: linear-gradient(135deg, #00507C 0%, #0093E5 100%); padding: 24px; text-align: center; }
-            .header h1 { color: #ffffff; margin: 0; font-size: 20px; font-weight: 800; }
-            .body { padding: 28px; font-size: 14px; line-height: 1.6; }
-            .card { background: #1e293b; border-radius: 12px; border: 1px solid #334155; padding: 18px; margin: 20px 0; }
-            .value { font-family: monospace; font-size: 16px; font-weight: 800; color: #f59e0b; }
-            .btn { display: block; width: 100%; text-align: center; background: #0093E5; color: #ffffff; font-weight: 700; text-decoration: none; padding: 12px 0; border-radius: 10px; margin-top: 24px; }
-          </style>
-        </head>
-        <body>
-          <div class="container">
-            <div class="header">
-              <h1>DigitaLink Suite</h1>
+        <head><meta charset="utf-8"></head>
+        <body style="font-family: Arial, sans-serif; background-color: #f1f5f9; color: #1e293b; padding: 24px;">
+          <div style="max-width: 560px; margin: 0 auto; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 24px;">
+            <h2 style="color: #0f172a; margin-top: 0;">Halo, {{staffName}}!</h2>
+            <p style="color: #334155;">Anda telah didaftarkan sebagai staf operasional <strong>{{role}}</strong> di DigiSuite.</p>
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #0093E5; padding: 14px; border-radius: 6px; margin: 16px 0;">
+              <p style="margin: 0 0 6px 0; font-size: 13px; color: #64748b;">Email: <strong style="color: #0093E5;">{{toEmail}}</strong></p>
+              <p style="margin: 0; font-size: 13px; color: #64748b;">Password Sementara: <strong style="color: #b45309; background: #fef3c7; padding: 2px 6px; border-radius: 4px;">{{tempPassword}}</strong></p>
             </div>
-            <div class="body">
-              <p>Halo, {{staffName}}!</p>
-              <p>Anda telah didaftarkan sebagai staf operasional <strong>{{role}}</strong>.</p>
-              <div class="card">
-                <div>Email: {{toEmail}}</div>
-                <div class="value">Password: {{tempPassword}}</div>
-              </div>
-              <a href="{{portalUrl}}" class="btn">Masuk ke Portal DigiSuite</a>
-            </div>
+            <p style="color: #334155;"><a href="{{portalUrl}}" style="background: #0093E5; color: #ffffff !important; padding: 10px 20px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold;">Masuk ke Portal Staf</a></p>
           </div>
         </body>
         </html>
@@ -196,11 +179,13 @@ export class MailService implements OnModuleInit {
         <!DOCTYPE html>
         <html>
         <head><meta charset="utf-8"></head>
-        <body style="font-family: Arial, sans-serif; background-color: #0f172a; color: #ffffff; padding: 20px;">
-          <h2>Selamat Datang, ${ownerName}!</h2>
-          <p>Terima kasih telah mendaftarkan usaha <strong>${tenantName}</strong> di platform <strong>DigiSuite</strong>.</p>
-          <p>Paket Trial <strong>${trialDays} Hari</strong> Anda telah resmi aktif.</p>
-          <p><a href="${loginUrl}" style="background: #0093E5; color: #fff; padding: 10px 20px; text-decoration: none; border-radius: 8px; inline-block;">Login ke Dashboard Usaha Anda</a></p>
+        <body style="font-family: Arial, sans-serif; background-color: #f1f5f9; color: #1e293b; padding: 24px;">
+          <div style="max-width: 560px; margin: 0 auto; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 24px;">
+            <h2 style="color: #0f172a; margin-top: 0;">Selamat Datang, ${ownerName}!</h2>
+            <p style="color: #334155;">Terima kasih telah mendaftarkan usaha <strong>${tenantName}</strong> di platform <strong>DigiSuite</strong>.</p>
+            <p style="color: #334155;">Paket Trial <strong>${trialDays} Hari</strong> Anda telah resmi aktif dengan akses penuh ke seluruh modul.</p>
+            <p style="margin-top: 20px;"><a href="${loginUrl}" style="background: #0093E5; color: #ffffff !important; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold;">Login ke Dashboard Usaha Anda</a></p>
+          </div>
         </body>
         </html>
       `;
@@ -267,13 +252,16 @@ export class MailService implements OnModuleInit {
         <!DOCTYPE html>
         <html>
         <head><meta charset="utf-8"></head>
-        <body style="font-family: Arial, sans-serif; background-color: #f8fafc; padding: 20px;">
-          <h2>Halo, ${ownerName}!</h2>
-          <p>Terima kasih telah mendaftar di <strong>DigiSuite</strong>. Untuk memverifikasi akun Anda, gunakan kode OTP berikut:</p>
-          <h1 style="color: #0093E5; letter-spacing: 4px;">${code}</h1>
-          <p>Atau klik tautan berikut untuk verifikasi instan:</p>
-          <p><a href="${verificationUrl}" style="background: #0093E5; color: #fff; padding: 10px 20px; text-decoration: none; border-radius: 8px; display: inline-block;">Verifikasi Email Sekarang</a></p>
-          <p style="color: #64748b; font-size: 12px;">Kode berlaku selama ${expiredInMinutes} menit.</p>
+        <body style="font-family: Arial, sans-serif; background-color: #f1f5f9; color: #1e293b; padding: 24px;">
+          <div style="max-width: 560px; margin: 0 auto; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 24px; text-align: center;">
+            <h2 style="color: #0f172a; margin-top: 0;">Halo, ${ownerName}!</h2>
+            <p style="color: #334155;">Terima kasih telah mendaftar di <strong>DigiSuite</strong>. Untuk memverifikasi akun Anda, gunakan kode OTP berikut:</p>
+            <div style="background: #f0f9ff; border: 2px dashed #0093E5; border-radius: 10px; padding: 16px; margin: 16px 0;">
+              <div style="color: #0284c7; font-size: 32px; font-weight: 900; letter-spacing: 6px; font-family: monospace;">${code}</div>
+              <div style="color: #64748b; font-size: 11px; margin-top: 4px;">Berlaku selama ${expiredInMinutes} menit</div>
+            </div>
+            <p style="margin-top: 20px;"><a href="${verificationUrl}" style="background: #0093E5; color: #ffffff !important; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold;">Verifikasi Email Sekarang</a></p>
+          </div>
         </body>
         </html>
       `;
