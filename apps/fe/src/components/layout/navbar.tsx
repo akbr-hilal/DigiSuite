@@ -94,7 +94,7 @@ export function Navbar() {
   ];
 
   return (
-    <header className="h-16 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur px-3 sm:px-6 py-3 flex items-center justify-between sticky top-0 z-20 transition-colors duration-200 shadow-xs w-full max-w-full overflow-hidden">
+    <header className="h-16 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur px-3 sm:px-6 py-3 flex items-center justify-between sticky top-0 z-20 transition-colors duration-200 shadow-xs w-full max-w-full">
       <div className="flex items-center gap-2 sm:gap-4 min-w-0">
         {/* Mobile Hamburger Toggle Button */}
         <button

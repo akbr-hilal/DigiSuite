@@ -222,7 +222,9 @@ export default function LandingPage() {
             </div>
             <div className="flex flex-col">
               <div className="flex items-center text-2xl font-black tracking-tight leading-none">
-                <span className="text-[#00507C] dark:text-[#0093E5]">Digita</span>
+                <span className="text-[#00507C] dark:text-[#0093E5]">
+                  Digita
+                </span>
                 <span className="text-[#FF6B00]">Suite</span>
               </div>
               <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 tracking-wider uppercase">
@@ -536,20 +538,25 @@ export default function LandingPage() {
                     </span>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Point of Sale cloud modern dengan kecepatan kilat (&lt;3 detik per transaksi) dan keandalan operasional tinggi.
+                    Point of Sale cloud modern dengan kecepatan kilat (&lt;3
+                    detik per transaksi) dan keandalan operasional tinggi.
                   </p>
                   <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-slate-800">
                     <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-500 shrink-0" /> Kasir Kilat (&lt;3 detik per transaksi)
+                      <Check className="w-4 h-4 text-emerald-500 shrink-0" />{" "}
+                      Kasir Kilat (&lt;3 detik per transaksi)
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-500 shrink-0" /> Multi-payment: QRIS Dinamis &amp; EDC
+                      <Check className="w-4 h-4 text-emerald-500 shrink-0" />{" "}
+                      Multi-payment: QRIS Dinamis &amp; EDC
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-500 shrink-0" /> Manajemen shift kasir &amp; meja F&amp;B
+                      <Check className="w-4 h-4 text-emerald-500 shrink-0" />{" "}
+                      Manajemen shift kasir &amp; meja F&amp;B
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-500 shrink-0" /> Stock Availability Guard (Anti Minus)
+                      <Check className="w-4 h-4 text-emerald-500 shrink-0" />{" "}
+                      Stock Availability Guard (Anti Minus)
                     </li>
                   </ul>
                 </div>
@@ -576,20 +583,25 @@ export default function LandingPage() {
                     </span>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Kontrol persediaan barang dan pergudangan terintegrasi otomatis dengan mutasi antar-cabang.
+                    Kontrol persediaan barang dan pergudangan terintegrasi
+                    otomatis dengan mutasi antar-cabang.
                   </p>
                   <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-slate-800">
                     <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-500 shrink-0" /> Katalog multi-outlet &amp; Gudang
+                      <Check className="w-4 h-4 text-emerald-500 shrink-0" />{" "}
+                      Katalog multi-outlet &amp; Gudang
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-500 shrink-0" /> Alert stok menipis (Low Stock Guard)
+                      <Check className="w-4 h-4 text-emerald-500 shrink-0" />{" "}
+                      Alert stok menipis (Low Stock Guard)
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-500 shrink-0" /> Purchase Order (PO) &amp; Supplier
+                      <Check className="w-4 h-4 text-emerald-500 shrink-0" />{" "}
+                      Purchase Order (PO) &amp; Supplier
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-500 shrink-0" /> Mutasi Transfer Antar-Cabang Safe Flow
+                      <Check className="w-4 h-4 text-emerald-500 shrink-0" />{" "}
+                      Mutasi Transfer Antar-Cabang Safe Flow
                     </li>
                   </ul>
                 </div>
@@ -616,20 +628,25 @@ export default function LandingPage() {
                     </span>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Buku kas &amp; manajemen arus kas otomatis dengan rekonsiliasi kasir dan perbankan secara instan.
+                    Buku kas &amp; manajemen arus kas otomatis dengan
+                    rekonsiliasi kasir dan perbankan secara instan.
                   </p>
                   <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-slate-800">
                     <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-500 shrink-0" /> Rekonsiliasi Kasir &amp; Bank Otomatis
+                      <Check className="w-4 h-4 text-emerald-500 shrink-0" />{" "}
+                      Rekonsiliasi Kasir &amp; Bank Otomatis
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-500 shrink-0" /> POS Triggers Inflow / PO Triggers Outflow
+                      <Check className="w-4 h-4 text-emerald-500 shrink-0" />{" "}
+                      POS Triggers Inflow / PO Triggers Outflow
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-500 shrink-0" /> Buku Kas Harian &amp; Laporan Laba Rugi
+                      <Check className="w-4 h-4 text-emerald-500 shrink-0" />{" "}
+                      Buku Kas Harian &amp; Laporan Laba Rugi
                     </li>
                     <li className="flex items-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-500 shrink-0" /> Void/Cancel Order auto-restock &amp; balance
+                      <Check className="w-4 h-4 text-emerald-500 shrink-0" />{" "}
+                      Void/Cancel Order auto-restock &amp; balance
                     </li>
                   </ul>
                 </div>
@@ -658,7 +675,8 @@ export default function LandingPage() {
                     </h4>
                   </div>
                   <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                    Tata Kelola SDM, Perpajakan, Kepatuhan Izin &amp; Retensi Pelanggan
+                    Tata Kelola SDM, Perpajakan, Kepatuhan Izin &amp; Retensi
+                    Pelanggan
                   </span>
                 </div>
 
@@ -678,17 +696,21 @@ export default function LandingPage() {
                         </span>
                       </div>
                       <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                        Absensi GPS/Selfie, Payroll TER &amp; BPJS, manajemen shift kerja dan slip gaji otomatis.
+                        Absensi GPS/Selfie, Payroll TER &amp; BPJS, manajemen
+                        shift kerja dan slip gaji otomatis.
                       </p>
                       <ul className="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-slate-800">
                         <li className="flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-blue-500 shrink-0" /> Absensi GPS &amp; Selfie Real-Time
+                          <Check className="w-3.5 h-3.5 text-blue-500 shrink-0" />{" "}
+                          Absensi GPS &amp; Selfie Real-Time
                         </li>
                         <li className="flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-blue-500 shrink-0" /> Payroll Pajak TER &amp; BPJS
+                          <Check className="w-3.5 h-3.5 text-blue-500 shrink-0" />{" "}
+                          Payroll Pajak TER &amp; BPJS
                         </li>
                         <li className="flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-blue-500 shrink-0" /> Manajemen Shift &amp; Slip Gaji
+                          <Check className="w-3.5 h-3.5 text-blue-500 shrink-0" />{" "}
+                          Manajemen Shift &amp; Slip Gaji
                         </li>
                       </ul>
                     </div>
@@ -709,17 +731,21 @@ export default function LandingPage() {
                         </span>
                       </div>
                       <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                        DPP/PPN 12%, e-Faktur DJP &amp; PPh Final untuk kepatuhan administrasi perpajakan usaha.
+                        DPP/PPN 12%, e-Faktur DJP &amp; PPh Final untuk
+                        kepatuhan administrasi perpajakan usaha.
                       </p>
                       <ul className="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-slate-800">
                         <li className="flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" /> Kalkulasi Otomatis DPP &amp; PPN 12%
+                          <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />{" "}
+                          Kalkulasi Otomatis DPP &amp; PPN 12%
                         </li>
                         <li className="flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" /> Integrasi e-Faktur DJP
+                          <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />{" "}
+                          Integrasi e-Faktur DJP
                         </li>
                         <li className="flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" /> Rekapitulasi Pajak PPh Final
+                          <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />{" "}
+                          Rekapitulasi Pajak PPh Final
                         </li>
                       </ul>
                     </div>
@@ -740,17 +766,21 @@ export default function LandingPage() {
                         </span>
                       </div>
                       <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                        License Expiry Guard (NIB OSS/BPOM), monitoring izin legalitas usaha &amp; sertifikasi resmi.
+                        License Expiry Guard (NIB OSS/BPOM), monitoring izin
+                        legalitas usaha &amp; sertifikasi resmi.
                       </p>
                       <ul className="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-slate-800">
                         <li className="flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-amber-500 shrink-0" /> License Expiry Guard
+                          <Check className="w-3.5 h-3.5 text-amber-500 shrink-0" />{" "}
+                          License Expiry Guard
                         </li>
                         <li className="flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-amber-500 shrink-0" /> Monitoring Izin NIB OSS
+                          <Check className="w-3.5 h-3.5 text-amber-500 shrink-0" />{" "}
+                          Monitoring Izin NIB OSS
                         </li>
                         <li className="flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-amber-500 shrink-0" /> Kepatuhan Sertifikasi BPOM &amp; HAKI
+                          <Check className="w-3.5 h-3.5 text-amber-500 shrink-0" />{" "}
+                          Kepatuhan Sertifikasi BPOM &amp; HAKI
                         </li>
                       </ul>
                     </div>
@@ -771,17 +801,21 @@ export default function LandingPage() {
                         </span>
                       </div>
                       <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                        Official WhatsApp Broadcast &amp; Member Tier, program loyalitas poin &amp; retensi pelanggan.
+                        Official WhatsApp Broadcast &amp; Member Tier, program
+                        loyalitas poin &amp; retensi pelanggan.
                       </p>
                       <ul className="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-slate-800">
                         <li className="flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-purple-500 shrink-0" /> Official WhatsApp Broadcast
+                          <Check className="w-3.5 h-3.5 text-purple-500 shrink-0" />{" "}
+                          Official WhatsApp Broadcast
                         </li>
                         <li className="flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-purple-500 shrink-0" /> Member Tiering &amp; Poin Belanja
+                          <Check className="w-3.5 h-3.5 text-purple-500 shrink-0" />{" "}
+                          Member Tiering &amp; Poin Belanja
                         </li>
                         <li className="flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-purple-500 shrink-0" /> Riwayat Belanja &amp; Segmentasi
+                          <Check className="w-3.5 h-3.5 text-purple-500 shrink-0" />{" "}
+                          Riwayat Belanja &amp; Segmentasi
                         </li>
                       </ul>
                     </div>
@@ -801,7 +835,8 @@ export default function LandingPage() {
                     </h4>
                   </div>
                   <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                    Modul Spesialisasi Industri Vertikal, Manufaktur, Layanan &amp; Integrasi Ekosistem
+                    Modul Spesialisasi Industri Vertikal, Manufaktur, Layanan
+                    &amp; Integrasi Ekosistem
                   </span>
                 </div>
 
@@ -821,17 +856,21 @@ export default function LandingPage() {
                         </span>
                       </div>
                       <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                        Central Kitchen, formula Bill of Materials (BOM) &amp; kalkulasi MRP HPP presisi.
+                        Central Kitchen, formula Bill of Materials (BOM) &amp;
+                        kalkulasi MRP HPP presisi.
                       </p>
                       <ul className="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-slate-800">
                         <li className="flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-amber-500 shrink-0" /> Central Kitchen &amp; Display
+                          <Check className="w-3.5 h-3.5 text-amber-500 shrink-0" />{" "}
+                          Central Kitchen &amp; Display
                         </li>
                         <li className="flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-amber-500 shrink-0" /> Formula Bill of Materials (BOM)
+                          <Check className="w-3.5 h-3.5 text-amber-500 shrink-0" />{" "}
+                          Formula Bill of Materials (BOM)
                         </li>
                         <li className="flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-amber-500 shrink-0" /> Kalkulasi Otomatis MRP &amp; HPP
+                          <Check className="w-3.5 h-3.5 text-amber-500 shrink-0" />{" "}
+                          Kalkulasi Otomatis MRP &amp; HPP
                         </li>
                       </ul>
                     </div>
@@ -852,17 +891,21 @@ export default function LandingPage() {
                         </span>
                       </div>
                       <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                        Ticketing pengerjaan reparasi, manajemen stok spareparts &amp; komisi teknisi per SPK.
+                        Ticketing pengerjaan reparasi, manajemen stok spareparts
+                        &amp; komisi teknisi per SPK.
                       </p>
                       <ul className="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-slate-800">
                         <li className="flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-cyan-500 shrink-0" /> Ticketing Surat Perintah Kerja (SPK)
+                          <Check className="w-3.5 h-3.5 text-cyan-500 shrink-0" />{" "}
+                          Ticketing Surat Perintah Kerja (SPK)
                         </li>
                         <li className="flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-cyan-500 shrink-0" /> Spareparts &amp; Part Replacement
+                          <Check className="w-3.5 h-3.5 text-cyan-500 shrink-0" />{" "}
+                          Spareparts &amp; Part Replacement
                         </li>
                         <li className="flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-cyan-500 shrink-0" /> Perhitungan Komisi Teknisi
+                          <Check className="w-3.5 h-3.5 text-cyan-500 shrink-0" />{" "}
+                          Perhitungan Komisi Teknisi
                         </li>
                       </ul>
                     </div>
@@ -883,17 +926,21 @@ export default function LandingPage() {
                         </span>
                       </div>
                       <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                        Rekam Medis SatuSehat Kemenkes, peresepan obat terintegrasi &amp; manajemen apotek.
+                        Rekam Medis SatuSehat Kemenkes, peresepan obat
+                        terintegrasi &amp; manajemen apotek.
                       </p>
                       <ul className="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-slate-800">
                         <li className="flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-rose-500 shrink-0" /> Rekam Medis Elektronik SatuSehat
+                          <Check className="w-3.5 h-3.5 text-rose-500 shrink-0" />{" "}
+                          Rekam Medis Elektronik SatuSehat
                         </li>
                         <li className="flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-rose-500 shrink-0" /> Resep Obat &amp; Apotek Digital
+                          <Check className="w-3.5 h-3.5 text-rose-500 shrink-0" />{" "}
+                          Resep Obat &amp; Apotek Digital
                         </li>
                         <li className="flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-rose-500 shrink-0" /> Antrean Pasien &amp; Jadwal Praktik
+                          <Check className="w-3.5 h-3.5 text-rose-500 shrink-0" />{" "}
+                          Antrean Pasien &amp; Jadwal Praktik
                         </li>
                       </ul>
                     </div>
@@ -914,17 +961,21 @@ export default function LandingPage() {
                         </span>
                       </div>
                       <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                        Developer Marketplace Integration, webhook real-time &amp; ekosistem integrasi pihak ketiga.
+                        Developer Marketplace Integration, webhook real-time
+                        &amp; ekosistem integrasi pihak ketiga.
                       </p>
                       <ul className="space-y-1.5 text-[11px] text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-slate-800">
                         <li className="flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-indigo-500 shrink-0" /> REST API &amp; Webhook Real-Time
+                          <Check className="w-3.5 h-3.5 text-indigo-500 shrink-0" />{" "}
+                          REST API &amp; Webhook Real-Time
                         </li>
                         <li className="flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-indigo-500 shrink-0" /> Developer App Marketplace
+                          <Check className="w-3.5 h-3.5 text-indigo-500 shrink-0" />{" "}
+                          Developer App Marketplace
                         </li>
                         <li className="flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-indigo-500 shrink-0" /> Interkoneksi Ekosistem Custom
+                          <Check className="w-3.5 h-3.5 text-indigo-500 shrink-0" />{" "}
+                          Interkoneksi Ekosistem Custom
                         </li>
                       </ul>
                     </div>
@@ -1247,13 +1298,16 @@ export default function LandingPage() {
               </h4>
               <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-400">
                 <li>
-                  &bull; <strong>DigitaPoS:</strong> Kasir Kilat (&lt;3 detik), Multi-payment QRIS &amp; EDC, Shift Kasir, Anti Minus
+                  &bull; <strong>DigitaPoS:</strong> Kasir Kilat (&lt;3 detik),
+                  Multi-payment QRIS &amp; EDC, Shift Kasir, Anti Minus
                 </li>
                 <li>
-                  &bull; <strong>DigitaStock:</strong> Multi-outlet &amp; Gudang, Low Stock Guard, PO &amp; Supplier, Safe Mutasi
+                  &bull; <strong>DigitaStock:</strong> Multi-outlet &amp;
+                  Gudang, Low Stock Guard, PO &amp; Supplier, Safe Mutasi
                 </li>
                 <li>
-                  &bull; <strong>DigitaCash:</strong> Rekonsiliasi Otomatis, POS Inflow / PO Outflow, Buku Kas, Auto Restock &amp; Balance
+                  &bull; <strong>DigitaCash:</strong> Rekonsiliasi Otomatis, POS
+                  Inflow / PO Outflow, Buku Kas, Auto Restock &amp; Balance
                 </li>
               </ul>
             </div>
@@ -1266,10 +1320,22 @@ export default function LandingPage() {
                 Department Governance
               </h4>
               <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-400">
-                <li>&bull; <strong>DigiHR:</strong> Absensi GPS/Selfie, Payroll TER &amp; BPJS</li>
-                <li>&bull; <strong>DigiTax:</strong> DPP/PPN 12%, e-Faktur DJP &amp; PPh Final</li>
-                <li>&bull; <strong>DigiLegal:</strong> License Expiry Guard (NIB OSS/BPOM)</li>
-                <li>&bull; <strong>DigiCRM:</strong> Official WhatsApp Broadcast &amp; Member Tier</li>
+                <li>
+                  &bull; <strong>DigiHR:</strong> Absensi GPS/Selfie, Payroll
+                  TER &amp; BPJS
+                </li>
+                <li>
+                  &bull; <strong>DigiTax:</strong> DPP/PPN 12%, e-Faktur DJP
+                  &amp; PPh Final
+                </li>
+                <li>
+                  &bull; <strong>DigiLegal:</strong> License Expiry Guard (NIB
+                  OSS/BPOM)
+                </li>
+                <li>
+                  &bull; <strong>DigiCRM:</strong> Official WhatsApp Broadcast
+                  &amp; Member Tier
+                </li>
               </ul>
             </div>
 
@@ -1281,10 +1347,22 @@ export default function LandingPage() {
                 Vertical Industry &amp; Scale
               </h4>
               <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-400">
-                <li>&bull; <strong>DigiPabrik:</strong> Central Kitchen, BOM &amp; MRP HPP</li>
-                <li>&bull; <strong>DigiService:</strong> Ticketing, Spareparts &amp; Komisi Teknisi</li>
-                <li>&bull; <strong>DigiClinic:</strong> Rekam Medis SatuSehat &amp; Apotek</li>
-                <li>&bull; <strong>Open API:</strong> Developer Marketplace Integration</li>
+                <li>
+                  &bull; <strong>DigiPabrik:</strong> Central Kitchen, BOM &amp;
+                  MRP HPP
+                </li>
+                <li>
+                  &bull; <strong>DigiService:</strong> Ticketing, Spareparts
+                  &amp; Komisi Teknisi
+                </li>
+                <li>
+                  &bull; <strong>DigiClinic:</strong> Rekam Medis SatuSehat
+                  &amp; Apotek
+                </li>
+                <li>
+                  &bull; <strong>Open API:</strong> Developer Marketplace
+                  Integration
+                </li>
               </ul>
             </div>
           </div>
@@ -1403,8 +1481,8 @@ export default function LandingPage() {
                 </span>
               </Link>
               <p className="text-xs text-slate-500 leading-relaxed max-w-sm">
-                DigitaSuite adalah platform operasional dan otomasi bisnis terpadu
-                dari{" "}
+                DigitaSuite adalah platform operasional dan otomasi bisnis
+                terpadu dari{" "}
                 <strong>PT DigitaLink Global Integration Innovation</strong>.
                 Menghubungkan kasir cloud, kontrol inventori gudang, dan
                 pembukuan keuangan cerdas untuk UMKM hingga Enterprise di
@@ -1508,7 +1586,7 @@ export default function LandingPage() {
                     href="/login"
                     className="hover:text-[#0093E5] transition-colors"
                   >
-                    Portal SuperAdmin
+                    Portal Tenant
                   </Link>
                 </li>
               </ul>
@@ -1521,12 +1599,22 @@ export default function LandingPage() {
               </h4>
               <ul className="space-y-2.5 text-xs">
                 <li className="flex items-center gap-2">
-                  <Mail className="w-3.5 h-3.5 text-[#0093E5] shrink-0" />
-                  <span>support@digitalink.id</span>
+                  <Link
+                    href="mailto:support@digitalinkglobal.id"
+                    className="hover:text-[#0093E5] transition-colors"
+                  >
+                    <Mail className="w-3.5 h-3.5 text-[#0093E5] shrink-0" />
+                    <span>support@digitalinkglobal.id</span>
+                  </Link>
                 </li>
                 <li className="flex items-center gap-2">
-                  <Phone className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                  <span>WhatsApp: +62 812-3456-7890</span>
+                  <Link
+                    href="https://wa.me/6288975077146"
+                    className="hover:text-[#0093E5] transition-colors"
+                  >
+                    <Phone className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                    <span>WhatsApp: +62 889 7507 7146</span>
+                  </Link>
                 </li>
                 <li className="flex items-center gap-2">
                   <Clock className="w-3.5 h-3.5 text-amber-500 shrink-0" />

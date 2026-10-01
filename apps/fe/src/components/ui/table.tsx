@@ -6,14 +6,14 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 export function TableContainer({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
     <div className={`bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm w-full max-w-full ${className}`}>
-      <div className="w-full overflow-x-auto touch-pan-x">{children}</div>
+      <div className="w-full overflow-x-auto">{children}</div>
     </div>
   );
 }
 
 export function Table({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className="w-full max-w-full overflow-x-auto touch-pan-x">
+    <div className="w-full max-w-full overflow-x-auto">
       <table className={`w-full text-left text-xs ${className}`}>{children}</table>
     </div>
   );

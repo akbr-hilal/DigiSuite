@@ -376,7 +376,7 @@ export default function DigiPosDashboardPage() {
           </div>
 
           {/* Status Filter Tabs (Semua, Completed, Void) */}
-          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs overflow-x-auto no-scrollbar max-w-full touch-pan-x">
+          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs overflow-x-auto no-scrollbar max-w-full">
             <button
               onClick={() => setStatusFilter('ALL')}
               className={`px-3 py-1 rounded-lg font-bold transition-all cursor-pointer ${statusFilter === 'ALL'

@@ -1282,7 +1282,7 @@ export default function DigiStockModulePage() {
       </div>
 
       {/* Main Tabs Navigation */}
-      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2 overflow-x-auto no-scrollbar w-full max-w-full touch-pan-x text-xs font-bold">
+      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2 overflow-x-auto no-scrollbar w-full max-w-full text-xs font-bold">
         <button
           onClick={() => setActiveTab('ITEMS')}
           className={`px-4 py-2.5 rounded-2xl flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${

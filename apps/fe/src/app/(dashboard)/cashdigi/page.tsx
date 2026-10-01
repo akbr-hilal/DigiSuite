@@ -368,7 +368,7 @@ export default function CashDigiModulePage() {
           </div>
 
           {/* Filter Tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-full touch-pan-x">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-full">
             <div className="inline-flex p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
               <button
                 type="button"

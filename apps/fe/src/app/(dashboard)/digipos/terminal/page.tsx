@@ -1416,7 +1416,7 @@ export default function PosTerminalPage() {
           </div>
 
           {/* Category Filter Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar w-full max-w-full touch-pan-x">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar w-full max-w-full">
             <button
               onClick={() => setSelectedCategory(null)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
