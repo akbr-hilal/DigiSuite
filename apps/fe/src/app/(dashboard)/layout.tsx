@@ -11,11 +11,11 @@ export default function DashboardLayout({
   return (
     <AuthGuard>
       <WelcomeTrialModal />
-      <div className="flex h-screen overflow-hidden bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200">
+      <div className="flex h-screen overflow-hidden bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-200 w-full max-w-full">
         <Sidebar />
-        <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
+        <div className="flex-1 flex flex-col min-w-0 w-full max-w-full overflow-y-auto overflow-x-hidden">
           <Navbar />
-          <main className="p-3.5 sm:p-6 md:p-8 flex-1 flex flex-col min-w-0">{children}</main>
+          <main className="p-3.5 sm:p-6 md:p-8 flex-1 flex flex-col min-w-0 w-full max-w-full overflow-x-hidden">{children}</main>
         </div>
       </div>
     </AuthGuard>

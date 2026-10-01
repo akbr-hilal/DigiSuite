@@ -519,7 +519,7 @@ export default function PosProductsPage() {
         description={`Kelola menu produk kasir, varian ukuran (FnB/Retail), level rasa, ekstra topping, dan kategori. Cabang: ${activeOutlet?.name || 'Cabang Pusat'}`}
         action={
           activeTab === 'PRODUCTS' ? (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button
                 variant="outline"
                 size="sm"
@@ -575,10 +575,10 @@ export default function PosProductsPage() {
 
       {/* Navigation Tabs & Search */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-3">
-        <div className="flex flex-wrap gap-2">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-full touch-pan-x pb-1 w-full sm:w-auto">
           <button
             onClick={() => setActiveTab('PRODUCTS')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === 'PRODUCTS'
                 ? 'bg-gradient-to-r from-[#00507C] to-[#0093E5] text-white shadow-sm'
                 : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400'
@@ -589,7 +589,7 @@ export default function PosProductsPage() {
 
           <button
             onClick={() => setActiveTab('CATEGORIES')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === 'CATEGORIES'
                 ? 'bg-gradient-to-r from-[#00507C] to-[#0093E5] text-white shadow-sm'
                 : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400'
@@ -600,7 +600,7 @@ export default function PosProductsPage() {
 
           <button
             onClick={() => setActiveTab('MODIFIERS')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === 'MODIFIERS'
                 ? 'bg-gradient-to-r from-[#00507C] to-[#0093E5] text-white shadow-sm'
                 : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400'

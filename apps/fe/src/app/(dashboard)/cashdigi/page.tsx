@@ -368,12 +368,12 @@ export default function CashDigiModulePage() {
           </div>
 
           {/* Filter Tabs */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-full touch-pan-x">
             <div className="inline-flex p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
               <button
                 type="button"
                 onClick={() => setTypeFilter('ALL')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${typeFilter === 'ALL'
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap shrink-0 ${typeFilter === 'ALL'
                   ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
                   : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
                   }`}
@@ -383,7 +383,7 @@ export default function CashDigiModulePage() {
               <button
                 type="button"
                 onClick={() => setTypeFilter('IN')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${typeFilter === 'IN'
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap shrink-0 ${typeFilter === 'IN'
                   ? 'bg-emerald-500 text-white shadow-sm'
                   : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
                   }`}
@@ -393,7 +393,7 @@ export default function CashDigiModulePage() {
               <button
                 type="button"
                 onClick={() => setTypeFilter('OUT')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${typeFilter === 'OUT'
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap shrink-0 ${typeFilter === 'OUT'
                   ? 'bg-rose-500 text-white shadow-sm'
                   : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
                   }`}

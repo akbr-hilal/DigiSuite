@@ -190,7 +190,7 @@ export default function PosTablesPage() {
         }
         description="Kelola denah meja restoran, status terisi (Open Tab), pindah meja (Move Table), dan kapasitas tempat duduk."
         action={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="outline"
               size="sm"

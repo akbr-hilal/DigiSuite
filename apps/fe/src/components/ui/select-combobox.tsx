@@ -78,7 +78,7 @@ export function SelectCombobox({
         <span className="text-slate-500 dark:text-slate-400 hidden md:inline">
           {selectedOption?.value === 'ALL' ? 'Mode:' : 'Cabang:'}
         </span>
-        <span className={`font-extrabold truncate max-w-[160px] sm:max-w-xs ${
+        <span className={`font-extrabold truncate max-w-[85px] xs:max-w-[130px] sm:max-w-xs ${
           selectedOption?.value === 'ALL' ? 'text-emerald-600 dark:text-emerald-400' : 'text-[#00507C] dark:text-[#0093E5]'
         }`}>
           {selectedOption ? selectedOption.label : placeholder}
@@ -88,7 +88,7 @@ export function SelectCombobox({
 
       {/* Popover Dropdown Window with Real-time Search */}
       {isOpen && !isLocked && (
-        <div className="absolute left-0 sm:right-0 sm:left-auto mt-2 w-72 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl z-50 p-2 space-y-2 animate-in fade-in zoom-in-95 duration-150">
+        <div className="absolute left-0 sm:right-0 sm:left-auto mt-2 w-72 max-w-[calc(100vw-2rem)] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl z-50 p-2 space-y-2 animate-in fade-in zoom-in-95 duration-150">
           {/* Search Box */}
           <div className="relative">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />

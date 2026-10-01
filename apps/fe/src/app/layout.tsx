@@ -1,6 +1,12 @@
 import "./globals.css";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { ReduxProvider } from "@/components/providers/redux-provider";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+};
 
 export const metadata: Metadata = {
   title: {
@@ -99,7 +105,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="id" className="light scroll-smooth">
+    <html lang="id" className="light scroll-smooth overflow-x-hidden w-full max-w-full">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -113,7 +119,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className="font-sans bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200 antialiased"
+        className="font-sans bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200 antialiased overflow-x-hidden w-full max-w-full"
       >
         <ReduxProvider>{children}</ReduxProvider>
       </body>

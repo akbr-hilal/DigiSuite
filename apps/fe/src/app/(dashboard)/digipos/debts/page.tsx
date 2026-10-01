@@ -172,38 +172,6 @@ export default function PosDebtsPage() {
         description="Kelola tagihan kasbon pelanggan toko, histori DP/pencicilan, batas jatuh tempo, dan pelunasan piutang."
       />
 
-      {/* Quick Sub-Navigation Bar */}
-      <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-        <Link href="/digipos">
-          <Button variant="outline" size="sm" leftIcon={<LayoutDashboard className="w-4 h-4" />}>
-            Dashboard POS
-          </Button>
-        </Link>
-        <PermissionGuard permission="digipos:checkout">
-          <Link href="/digipos/terminal">
-            <Button variant="outline" size="sm" leftIcon={<Terminal className="w-4 h-4 text-[#0093E5]" />}>
-              Layar Kasir Terminal
-            </Button>
-          </Link>
-        </PermissionGuard>
-        {isFnB && (
-          <Link href="/digipos/tables">
-            <Button variant="outline" size="sm" leftIcon={<UtensilsCrossed className="w-4 h-4 text-[#0093E5]" />}>
-              Denah Meja F&B
-            </Button>
-          </Link>
-        )}
-        <Link href="/digipos/debts">
-          <Button variant="gradient-tenant" size="sm" leftIcon={<FileText className="w-4 h-4" />}>
-            Piutang & Kasbon Pelanggan
-          </Button>
-        </Link>
-        <Link href="/digipos/promos">
-          <Button variant="outline" size="sm" leftIcon={<Ticket className="w-4 h-4 text-amber-500" />}>
-            Promo & Voucher
-          </Button>
-        </Link>
-      </div>
 
       {/* Overview Stat Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">

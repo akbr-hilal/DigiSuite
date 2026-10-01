@@ -179,7 +179,7 @@ export function PosSubNav({
       </div>
 
       {/* Sub-Navigation Pills Tabs */}
-      <div className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-x-auto no-scrollbar">
+      <div className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-x-auto no-scrollbar w-full max-w-full touch-pan-x">
         {navItems.map((item) => {
           const IconComp = item.icon;
           const buttonElement = (

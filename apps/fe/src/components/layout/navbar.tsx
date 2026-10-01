@@ -94,7 +94,7 @@ export function Navbar() {
   ];
 
   return (
-    <header className="h-16 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur px-3 sm:px-6 py-3 flex items-center justify-between sticky top-0 z-20 transition-colors duration-200 shadow-xs">
+    <header className="h-16 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur px-3 sm:px-6 py-3 flex items-center justify-between sticky top-0 z-20 transition-colors duration-200 shadow-xs w-full max-w-full overflow-hidden">
       <div className="flex items-center gap-2 sm:gap-4 min-w-0">
         {/* Mobile Hamburger Toggle Button */}
         <button
@@ -112,7 +112,7 @@ export function Navbar() {
           <div className="w-8 h-8 rounded-xl bg-[#0093E5]/10 border border-[#0093E5]/20 flex items-center justify-center shrink-0">
             <Building className="w-4 h-4 text-[#0093E5]" />
           </div>
-          <span className="font-extrabold text-slate-900 dark:text-slate-100 text-xs sm:text-sm truncate max-w-[110px] sm:max-w-[180px] md:max-w-none">
+          <span className="font-extrabold text-slate-900 dark:text-slate-100 text-xs sm:text-sm truncate max-w-[75px] xs:max-w-[115px] sm:max-w-[180px] md:max-w-none">
             {user.tenantName}
           </span>
         </div>

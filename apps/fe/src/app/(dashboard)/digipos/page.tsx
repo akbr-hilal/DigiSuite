@@ -196,7 +196,7 @@ export default function DigiPosDashboardPage() {
             : `Modul POS terintegrasi real-time. Konteks cabang aktif: ${activeOutlet?.name || 'Cabang Pusat'}`
         }
         action={
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             {!isConsolidated && (
               <PermissionGuard permission="digipos:open_shift">
                 <Link href="/digipos/shifts">
@@ -376,7 +376,7 @@ export default function DigiPosDashboardPage() {
           </div>
 
           {/* Status Filter Tabs (Semua, Completed, Void) */}
-          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs">
+          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs overflow-x-auto no-scrollbar max-w-full touch-pan-x">
             <button
               onClick={() => setStatusFilter('ALL')}
               className={`px-3 py-1 rounded-lg font-bold transition-all cursor-pointer ${statusFilter === 'ALL'
