@@ -44,7 +44,9 @@ export default function InternalSuperAdminLayout({
   // Restore Sidebar Collapsed state from localStorage
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("digisuite_sidebar_collapsed_internal");
+      const saved =
+        localStorage.getItem("digitasuite_sidebar_collapsed_internal") ||
+        localStorage.getItem("digisuite_sidebar_collapsed_internal");
       if (saved !== null) {
         setIsCollapsed(saved === "true");
       }
@@ -56,7 +58,7 @@ export default function InternalSuperAdminLayout({
       const next = !prev;
       try {
         localStorage.setItem(
-          "digisuite_sidebar_collapsed_internal",
+          "digitasuite_sidebar_collapsed_internal",
           String(next)
         );
       } catch (_) {}
@@ -194,7 +196,7 @@ export default function InternalSuperAdminLayout({
                 >
                   <Image
                     src="/logo/logo-digisuite.png"
-                    alt="DigiSuite Logo"
+                    alt="DigitaSuite Logo"
                     width={110}
                     height={32}
                     className="h-6 w-auto object-contain dark:brightness-0 dark:invert shrink-0"

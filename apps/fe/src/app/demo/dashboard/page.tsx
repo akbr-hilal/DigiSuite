@@ -11,10 +11,10 @@ export default function DemoDashboard() {
         <div className="relative z-10 space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 border border-white/30 text-white text-xs font-bold">
             <Sparkles className="w-3.5 h-3.5 text-[#FF9446]" />
-            Demo Interaktif Platform Moduler DigiSuite
+            Demo Interaktif Platform Moduler DigitaSuite
           </div>
           <h1 className="text-3xl font-black tracking-tight">
-            Selamat Datang di Demo Portal DigiSuite
+            Selamat Datang di Demo Portal DigitaSuite
           </h1>
           <p className="text-slate-100 text-sm max-w-2xl">
             Simulasi lengkap fitur integrasi antar-modul Kasir WA (**DigiPoS**), Stok Multi-Gudang (**DigiStock**), dan Bot Keuangan & AI OCR (**CashDigi**).

@@ -56,7 +56,7 @@ export default function InternalSuperAdminLoginPage() {
       setInternalAuthSession(data.user, data.accessToken, data.refreshToken);
       router.push('/internal/dashboard');
     } catch (err: any) {
-      setErrorMessage(err.message || 'Gagal terhubung ke server auth DigiSuite.');
+      setErrorMessage(err.message || 'Gagal terhubung ke server auth DigitaSuite.');
       setTurnstileToken('');
       turnstileRef.current?.reset();
     } finally {
@@ -72,7 +72,7 @@ export default function InternalSuperAdminLoginPage() {
           <div className="flex justify-center">
             <Image
               src="/logo/logo-digisuite.png"
-              alt="DigiSuite Logo"
+              alt="DigitaSuite Logo"
               width={160}
               height={45}
               className="h-10 w-auto object-contain brightness-0 invert"

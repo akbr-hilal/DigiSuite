@@ -117,22 +117,22 @@ const DEFAULT_PLANS: SubscriptionPlanItem[] = [
       "DIGIHR",
     ],
     description:
-      "Akses tanpa batas ke seluruh modul DigiSuite untuk cabang unlimited.",
+      "Akses tanpa batas ke seluruh modul DigitaSuite untuk cabang unlimited.",
     isActive: true,
   },
 ];
 
 const MODULE_NAMES: Record<string, string> = {
-  DIGIPOS: "DigiPoS (Kasir Kilat & WA)",
-  DIGISTOCK: "DigiStock (Inventori & Opname)",
-  CASHDIGI: "CashDigi (Buku Kas & Rekonsiliasi)",
-  DIGICRM: "DigiCRM (WhatsApp & Member Tier)",
-  DIGITAX: "DigiTax (DPP/PPN 12% & e-Faktur)",
-  DIGIHR: "DigiHR (Presensi & Payroll TER)",
-  DIGILEGAL: "DigiLegal (License Expiry Guard)",
-  DIGIPABRIK: "DigiPabrik (Central Kitchen & BOM)",
-  DIGISERVICE: "DigiService (Servis & SPK)",
-  DIGICLINIC: "DigiClinic (Rekam Medis SatuSehat)",
+  DIGIPOS: "DigitaPoS (Kasir Kilat & WA)",
+  DIGISTOCK: "DigitaStock (Inventori & Opname)",
+  CASHDIGI: "DigitaCash (Buku Kas & Rekonsiliasi)",
+  DIGICRM: "DigitaCRM (WhatsApp & Member Tier)",
+  DIGITAX: "DigitaTax (DPP/PPN 12% & e-Faktur)",
+  DIGIHR: "DigitaHR (Presensi & Payroll TER)",
+  DIGILEGAL: "DigitaLegal (License Expiry Guard)",
+  DIGIPABRIK: "DigitaPabrik (Central Kitchen & BOM)",
+  DIGISERVICE: "DigitaService (Servis & SPK)",
+  DIGICLINIC: "DigitaClinic (Rekam Medis SatuSehat)",
 };
 
 export default function LandingPage() {
@@ -179,23 +179,23 @@ export default function LandingPage() {
 
   const faqs = [
     {
-      q: "Apakah DigiSuite membutuhkan instalasi hardware atau server khusus?",
-      a: "Tidak. DigiSuite adalah platform cloud murni yang dapat diakses langsung melalui web browser di laptop, tablet, POS terminal Android, maupun smartphone tanpa perlu instalasi server lokal yang rumit.",
+      q: "Apakah DigitaSuite membutuhkan instalasi hardware atau server khusus?",
+      a: "Tidak. DigitaSuite adalah platform cloud murni yang dapat diakses langsung melalui web browser di laptop, tablet, POS terminal Android, maupun smartphone tanpa perlu instalasi server lokal yang rumit.",
     },
     {
       q: "Bagaimana jika koneksi internet di toko kasir sempat terputus?",
-      a: "DigiPoS dirancang dengan arsitektur tangguh. Data transaksi dan keranjang kasir dicadangkan di penyimpanan lokal browser, sehingga operasional kasir tetap berjalan lancar dan data otomatis disinkronkan saat koneksi internet pulih.",
+      a: "DigitaPoS dirancang dengan arsitektur tangguh. Data transaksi dan keranjang kasir dicadangkan di penyimpanan lokal browser, sehingga operasional kasir tetap berjalan lancar dan data otomatis disinkronkan saat koneksi internet pulih.",
     },
     {
       q: "Apakah ada biaya tambahan untuk integrasi antar-modul (POS, Stok & Kas)?",
-      a: "Tidak ada biaya tersembunyi. Integrasi real-time (Event-Driven Auto Sync) antara DigiPoS, DigiStock, dan CashDigi sudah aktif secara otomatis dalam paket lisensi yang Anda pilih.",
+      a: "Tidak ada biaya tersembunyi. Integrasi real-time (Event-Driven Auto Sync) antara DigitaPoS, DigitaStock, dan DigitaCash sudah aktif secara otomatis dalam paket lisensi yang Anda pilih.",
     },
     {
-      q: "Printer struk dan scanner apa saja yang didukung oleh DigiPoS?",
-      a: "DigiPoS mendukung seluruh printer thermal kasir standar industri (58mm dan 80mm) baik koneksi Bluetooth, USB, maupun LAN/WiFi, serta semua jenis barcode scanner (USB/Wireless 1D & 2D QR).",
+      q: "Printer struk dan scanner apa saja yang didukung oleh DigitaPoS?",
+      a: "DigitaPoS mendukung seluruh printer thermal kasir standar industri (58mm dan 80mm) baik koneksi Bluetooth, USB, maupun LAN/WiFi, serta semua jenis barcode scanner (USB/Wireless 1D & 2D QR).",
     },
     {
-      q: "Apakah saya bisa mencoba DigiSuite secara gratis sebelum berlangganan?",
+      q: "Apakah saya bisa mencoba DigitaSuite secara gratis sebelum berlangganan?",
       a: "Tentu saja! Semua pengguna baru mendapatkan Free Trial 14 Hari dengan akses penuh ke seluruh fitur dan modul tanpa perlu memasukkan kartu kredit.",
     },
   ];
@@ -213,7 +213,7 @@ export default function LandingPage() {
             <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#00507C] to-[#0093E5] flex items-center justify-center p-2 shadow-lg shadow-[#0093E5]/20 group-hover:scale-105 transition-transform">
               <Image
                 src="/logo/logo-digisuite.png"
-                alt="DigiSuite Logo"
+                alt="DigitaSuite Logo"
                 width={36}
                 height={36}
                 className="w-full h-full object-contain brightness-0 invert"
@@ -222,7 +222,7 @@ export default function LandingPage() {
             </div>
             <div className="flex flex-col">
               <div className="flex items-center text-2xl font-black tracking-tight leading-none">
-                <span className="text-[#00507C] dark:text-[#0093E5]">Digi</span>
+                <span className="text-[#00507C] dark:text-[#0093E5]">Digita</span>
                 <span className="text-[#FF6B00]">Suite</span>
               </div>
               <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 tracking-wider uppercase">
@@ -374,16 +374,16 @@ export default function LandingPage() {
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
             Kelola Penjualan, Stok & Keuangan dalam{" "}
             <span className="bg-gradient-to-r from-[#00507C] via-[#0093E5] to-[#FF6B00] bg-clip-text text-transparent">
-              Satu Pintu Portal DigiSuite
+              Satu Pintu Portal DigitaSuite
             </span>
           </h1>
 
           {/* Sub-headline */}
           <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base lg:text-lg max-w-2xl mx-auto leading-relaxed font-normal">
             Tinggalkan pencatatan manual atau software terpisah yang merepotkan.
-            DigiSuite menyatukan Kasir Cloud (<strong>DigiPoS</strong>),
-            Manajemen Persediaan Gudang (<strong>DigiStock</strong>), hingga
-            Pembukuan Kas & AI OCR (<strong>CashDigi</strong>) secara otomatis
+            DigitaSuite menyatukan Kasir Cloud (<strong>DigitaPoS</strong>),
+            Manajemen Persediaan Gudang (<strong>DigitaStock</strong>), hingga
+            Pembukuan Kas & AI OCR (<strong>DigitaCash</strong>) secara otomatis
             dan real-time.
           </p>
 
@@ -481,7 +481,7 @@ export default function LandingPage() {
         <div className="space-y-12">
           <div className="text-center space-y-3">
             <h2 className="text-xs font-extrabold text-[#0093E5] uppercase tracking-widest">
-              Katalog Modul DigiSuite
+              Katalog Modul DigitaSuite
             </h2>
             <h3 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white">
               Ekosistem Lengkap Sesuai Kebutuhan Bisnis
@@ -529,7 +529,7 @@ export default function LandingPage() {
                   </div>
                   <div className="flex items-center justify-between">
                     <h4 className="text-xl font-black text-slate-900 dark:text-white">
-                      DigiPoS
+                      DigitaPoS
                     </h4>
                     <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                       LIVE PRODUKSI
@@ -557,11 +557,11 @@ export default function LandingPage() {
                   href="/digipos"
                   className="w-full text-center py-2.5 rounded-xl bg-[#0093E5]/10 hover:bg-[#0093E5] text-[#0093E5] hover:text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5"
                 >
-                  Buka Modul DigiPoS <ChevronRight className="w-4 h-4" />
+                  Buka Modul DigitaPoS <ChevronRight className="w-4 h-4" />
                 </Link>
               </div>
 
-              {/* DigiStock */}
+              {/* DigitaStock */}
               <div className="bg-white dark:bg-slate-900 rounded-3xl border-2 border-[#FF6B00]/20 p-8 space-y-6 hover:shadow-xl hover:border-[#FF6B00]/50 transition-all group flex flex-col justify-between">
                 <div className="space-y-4">
                   <div className="w-12 h-12 rounded-2xl bg-[#FF6B00]/10 text-[#FF6B00] flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -569,7 +569,7 @@ export default function LandingPage() {
                   </div>
                   <div className="flex items-center justify-between">
                     <h4 className="text-xl font-black text-slate-900 dark:text-white">
-                      DigiStock
+                      DigitaStock
                     </h4>
                     <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                       AUTO-SYNC AKTIF
@@ -597,11 +597,11 @@ export default function LandingPage() {
                   href="/digistock"
                   className="w-full text-center py-2.5 rounded-xl bg-[#FF6B00]/10 hover:bg-[#FF6B00] text-[#FF6B00] hover:text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5"
                 >
-                  Buka Modul DigiStock <ChevronRight className="w-4 h-4" />
+                  Buka Modul DigitaStock <ChevronRight className="w-4 h-4" />
                 </Link>
               </div>
 
-              {/* CashDigi */}
+              {/* DigitaCash */}
               <div className="bg-white dark:bg-slate-900 rounded-3xl border-2 border-emerald-500/20 p-8 space-y-6 hover:shadow-xl hover:border-emerald-500/50 transition-all group flex flex-col justify-between">
                 <div className="space-y-4">
                   <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -609,7 +609,7 @@ export default function LandingPage() {
                   </div>
                   <div className="flex items-center justify-between">
                     <h4 className="text-xl font-black text-slate-900 dark:text-white">
-                      CashDigi
+                      DigitaCash
                     </h4>
                     <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                       AUTO-SYNC AKTIF
@@ -637,7 +637,7 @@ export default function LandingPage() {
                   href="/cashdigi"
                   className="w-full text-center py-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500 text-emerald-600 hover:text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5"
                 >
-                  Buka Modul CashDigi <ChevronRight className="w-4 h-4" />
+                  Buka Modul DigitaCash <ChevronRight className="w-4 h-4" />
                 </Link>
               </div>
             </div>
@@ -936,7 +936,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 5. Why DigiSuite / Keunggulan (#keunggulan) */}
+      {/* 5. Why DigitaSuite / Keunggulan (#keunggulan) */}
       <section
         id="keunggulan"
         className="py-20 px-4 sm:px-8 lg:px-12 max-w-7xl mx-auto scroll-mt-24"
@@ -947,7 +947,7 @@ export default function LandingPage() {
               Keunggulan Arsitektur
             </h2>
             <h3 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white">
-              Mengapa Pengusaha Memilih DigiSuite?
+              Mengapa Pengusaha Memilih DigitaSuite?
             </h3>
             <p className="text-slate-600 dark:text-slate-400 text-sm max-w-xl mx-auto">
               Dibangun dengan teknologi modern standar enterprise untuk performa
@@ -1016,7 +1016,7 @@ export default function LandingPage() {
             </h3>
             <p className="text-slate-600 dark:text-slate-400 text-sm max-w-xl mx-auto">
               Pilih paket bundling yang tepat untuk skala usaha Anda. Seluruh
-              data paket disinkronkan langsung dengan lisensi resmi DigiSuite.
+              data paket disinkronkan langsung dengan lisensi resmi DigitaSuite.
             </p>
 
             {/* Monthly / Yearly Toggle */}
@@ -1108,7 +1108,7 @@ export default function LandingPage() {
                         </h4>
                         <p className="text-xs text-slate-500 dark:text-slate-400 min-h-[32px] line-clamp-2">
                           {plan.description ||
-                            "Paket solusi operasional komprehensif DigiSuite."}
+                            "Paket solusi operasional komprehensif DigitaSuite."}
                         </p>
                       </div>
 
@@ -1229,7 +1229,7 @@ export default function LandingPage() {
               Rencana Pengembangan
             </h2>
             <h3 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white">
-              Product Roadmap DigiSuite
+              Product Roadmap DigitaSuite
             </h3>
             <p className="text-slate-600 dark:text-slate-400 text-sm max-w-xl mx-auto">
               Komitmen kami untuk terus berinovasi menyediakan modul bisnis
@@ -1247,13 +1247,13 @@ export default function LandingPage() {
               </h4>
               <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-400">
                 <li>
-                  &bull; <strong>DigiPoS:</strong> Kasir Kilat (&lt;3 detik), Multi-payment QRIS &amp; EDC, Shift Kasir, Anti Minus
+                  &bull; <strong>DigitaPoS:</strong> Kasir Kilat (&lt;3 detik), Multi-payment QRIS &amp; EDC, Shift Kasir, Anti Minus
                 </li>
                 <li>
-                  &bull; <strong>DigiStock:</strong> Multi-outlet &amp; Gudang, Low Stock Guard, PO &amp; Supplier, Safe Mutasi
+                  &bull; <strong>DigitaStock:</strong> Multi-outlet &amp; Gudang, Low Stock Guard, PO &amp; Supplier, Safe Mutasi
                 </li>
                 <li>
-                  &bull; <strong>CashDigi:</strong> Rekonsiliasi Otomatis, POS Inflow / PO Outflow, Buku Kas, Auto Restock &amp; Balance
+                  &bull; <strong>DigitaCash:</strong> Rekonsiliasi Otomatis, POS Inflow / PO Outflow, Buku Kas, Auto Restock &amp; Balance
                 </li>
               </ul>
             </div>
@@ -1306,7 +1306,7 @@ export default function LandingPage() {
             </h3>
             <p className="text-slate-600 dark:text-slate-400 text-sm max-w-lg mx-auto">
               Temukan jawaban cepat seputar keandalan, integrasi, dan keamanan
-              platform DigiSuite.
+              platform DigitaSuite.
             </p>
           </div>
 
@@ -1357,7 +1357,7 @@ export default function LandingPage() {
             </h3>
             <p className="text-slate-200 text-xs sm:text-sm leading-relaxed">
               Bergabunglah dengan ratusan pengusaha cerdas di Indonesia. Coba
-              seluruh fitur DigiSuite gratis selama 14 hari tanpa biaya
+              seluruh fitur DigitaSuite gratis selama 14 hari tanpa biaya
               komitmen.
             </p>
           </div>
@@ -1373,7 +1373,7 @@ export default function LandingPage() {
               href="/login"
               className="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm transition-all"
             >
-              Masuk ke Portal DigiSuite
+              Masuk ke Portal DigitaSuite
             </Link>
           </div>
         </div>
@@ -1389,7 +1389,7 @@ export default function LandingPage() {
                 <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#00507C] to-[#0093E5] flex items-center justify-center p-1.5 shadow-md">
                   <Image
                     src="/logo/logo-digisuite.png"
-                    alt="DigiSuite Icon"
+                    alt="DigitaSuite Icon"
                     width={28}
                     height={28}
                     className="w-full h-full object-contain brightness-0 invert"
@@ -1397,13 +1397,13 @@ export default function LandingPage() {
                 </div>
                 <span className="text-xl font-black tracking-tight">
                   <span className="text-[#00507C] dark:text-[#0093E5]">
-                    Digi
+                    Digita
                   </span>
                   <span className="text-[#FF6B00]">Suite</span>
                 </span>
               </Link>
               <p className="text-xs text-slate-500 leading-relaxed max-w-sm">
-                DigiSuite adalah platform operasional dan otomasi bisnis terpadu
+                DigitaSuite adalah platform operasional dan otomasi bisnis terpadu
                 dari{" "}
                 <strong>PT DigitaLink Global Integration Innovation</strong>.
                 Menghubungkan kasir cloud, kontrol inventori gudang, dan
@@ -1433,7 +1433,7 @@ export default function LandingPage() {
                     href="#modul"
                     className="hover:text-[#0093E5] transition-colors"
                   >
-                    DigiPoS (Kasir Cloud & WA)
+                    DigitaPoS (Kasir Cloud & WA)
                   </a>
                 </li>
                 <li>
@@ -1441,7 +1441,7 @@ export default function LandingPage() {
                     href="#modul"
                     className="hover:text-[#0093E5] transition-colors"
                   >
-                    DigiStock (Inventori & Gudang)
+                    DigitaStock (Inventori & Gudang)
                   </a>
                 </li>
                 <li>
@@ -1449,17 +1449,17 @@ export default function LandingPage() {
                     href="#modul"
                     className="hover:text-[#0093E5] transition-colors"
                   >
-                    CashDigi (Buku Kas & AI OCR)
+                    DigitaCash (Buku Kas & AI OCR)
                   </a>
                 </li>
                 <li>
                   <span className="text-slate-400">
-                    DigiCRM (Loyalitas Pelanggan)
+                    DigitaCRM (Loyalitas Pelanggan)
                   </span>
                 </li>
                 <li>
                   <span className="text-slate-400">
-                    DigiTax & DigiHR (Segera)
+                    DigitaTax & DigitaHR (Segera)
                   </span>
                 </li>
               </ul>

@@ -137,9 +137,9 @@ export default function CashDigiModulePage() {
     return (
       <div className="max-w-2xl mx-auto my-12 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center space-y-4 shadow-xl">
         <ShieldAlert className="w-10 h-10 text-amber-500 mx-auto" />
-        <h1 className="text-xl font-bold text-slate-900 dark:text-white">Modul CashDigi Belum Diaktifkan</h1>
+        <h1 className="text-xl font-bold text-slate-900 dark:text-white">Modul DigitaCash Belum Diaktifkan</h1>
         <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-          Toko Anda belum mengaktifkan modul CashDigi. Silakan aktifkan modul ini di menu DigiSuite Store.
+          Toko Anda belum mengaktifkan modul DigitaCash. Silakan aktifkan modul ini di menu DigitaSuite Store.
         </p>
       </div>
     );
@@ -224,7 +224,7 @@ export default function CashDigiModulePage() {
         <div className="space-y-2">
           <h2 className="text-xl font-black text-slate-900 dark:text-white">Akses Modul Dibatasi (RBAC)</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-md mx-auto">
-            Akun Anda tidak memiliki penugasan izin untuk mengakses modul <strong>CashDigi (Buku Kas & Keuangan)</strong>. Silakan hubungi Owner toko Anda untuk mengatur penugasan modul.
+            Akun Anda tidak memiliki penugasan izin untuk mengakses modul <strong>DigitaCash (Buku Kas & Keuangan)</strong>. Silakan hubungi Owner toko Anda untuk mengatur penugasan modul.
           </p>
         </div>
         <div className="pt-2 flex justify-center gap-3">
@@ -239,7 +239,7 @@ export default function CashDigiModulePage() {
               href="/digipos"
               className="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
             >
-              Buka Kasir DigiPoS
+              Buka Kasir DigitaPoS
             </Link>
           )}
         </div>
@@ -270,7 +270,7 @@ export default function CashDigiModulePage() {
             )}
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-            CashDigi - Buku Kas & Keuangan Toko
+            DigitaCash - Buku Kas & Keuangan Toko
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
             Catat dan pantau seluruh pemasukan, pengeluaran harian, serta laba bersih toko Anda secara real-time. Pilihan cabang dikendalikan langsung melalui selector cabang di navigasi atas.

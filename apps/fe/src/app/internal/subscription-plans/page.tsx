@@ -207,7 +207,7 @@ export default function SuperAdminSubscriptionPlansPage() {
             Manajemen Paket Plan Subscribe
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Atur struktur harga, kustomisasi masa aktif (hari), flag, serta batasan kuota & modul resmi DigiSuite.
+            Atur struktur harga, kustomisasi masa aktif (hari), flag, serta batasan kuota & modul resmi DigitaSuite.
           </p>
         </div>
 

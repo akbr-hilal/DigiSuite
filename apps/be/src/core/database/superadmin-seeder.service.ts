@@ -122,8 +122,8 @@ export class SuperAdminSeederService implements OnModuleInit {
 
       const email = this.configService.get<string>("SUPERADMIN_EMAIL") || "ceo@digitalink.id";
       const rawPassword =
-        this.configService.get<string>("SUPERADMIN_PASSWORD") || "SuperAdmin_DigiSuite_2026!";
-      const name = this.configService.get<string>("SUPERADMIN_NAME") || "SuperAdmin DigiSuite";
+        this.configService.get<string>("SUPERADMIN_PASSWORD") || "SuperAdmin_DigitaSuite_2026!";
+      const name = this.configService.get<string>("SUPERADMIN_NAME") || "SuperAdmin DigitaSuite";
       const phoneNumber = this.configService.get<string>("SUPERADMIN_PHONE") || "081299999999";
 
       const hashedPassword = await bcrypt.hash(rawPassword, 12);
@@ -182,21 +182,21 @@ export class SuperAdminSeederService implements OnModuleInit {
           code: "KASIR",
           name: "Kasir POS (Front Office)",
           description:
-            "Akses khusus modul DigiPoS untuk pemrosesan transaksi kasir dan shift laci kas.",
+            "Akses khusus modul DigitaPoS untuk pemrosesan transaksi kasir dan shift laci kas.",
           isSystemDefault: true,
         },
         {
           code: "GUDANG",
           name: "Staf Gudang (Logistik)",
           description:
-            "Akses modul DigiStock untuk pengelolaan persediaan, stock opname, dan mutasi barang.",
+            "Akses modul DigitaStock untuk pengelolaan persediaan, stock opname, dan mutasi barang.",
           isSystemDefault: true,
         },
         {
           code: "FINANCE",
           name: "Staf Keuangan (Finance)",
           description:
-            "Akses modul CashDigi untuk pembukuan kas, tagihan invoice, dan laporan keuangan.",
+            "Akses modul DigitaCash untuk pembukuan kas, tagihan invoice, dan laporan keuangan.",
           isSystemDefault: true,
         },
       ];
@@ -315,7 +315,7 @@ export class SuperAdminSeederService implements OnModuleInit {
       const modules = [
         {
           code: "CASHDIGI",
-          name: "CashDigi",
+          name: "DigitaCash",
           subtitle: "Pembukuan & Keuangan",
           description:
             "Pencatatan arus kas (cashflow), laba rugi otomatis, neraca keuangan, dan invoice.",
@@ -329,7 +329,7 @@ export class SuperAdminSeederService implements OnModuleInit {
         },
         {
           code: "DIGIPOS",
-          name: "DigiPoS",
+          name: "DigitaPoS",
           subtitle: "Aplikasi Kasir & Penjualan",
           description:
             "Aplikasi kasir digital multi-cabang, cetak struk thermal, QRIS dinamis, dan manajemen shift.",
@@ -347,7 +347,7 @@ export class SuperAdminSeederService implements OnModuleInit {
         },
         {
           code: "DIGISTOCK",
-          name: "DigiStock",
+          name: "DigitaStock",
           subtitle: "Kontrol Stok & Gudang",
           description:
             "Kontrol stok opname, peringatan stok menipis, pengadaan barang, & pergerakan inventaris.",
@@ -361,7 +361,7 @@ export class SuperAdminSeederService implements OnModuleInit {
         },
         {
           code: "DIGICRM",
-          name: "DigiCRM",
+          name: "DigitaCRM",
           subtitle: "Loyalitas Pelanggan & WA Marketing",
           description:
             "Program loyalitas poin, segmen pelanggan, dan blast promosi WhatsApp resmi.",
@@ -375,7 +375,7 @@ export class SuperAdminSeederService implements OnModuleInit {
         },
         {
           code: "DIGITAX",
-          name: "DigiTax",
+          name: "DigitaTax",
           subtitle: "Perpajakan Usaha & PPN",
           description:
             "Kalkulasi otomatis PPN 11%, laporan pajak bulanan, dan integrasi DJP.",
@@ -389,7 +389,7 @@ export class SuperAdminSeederService implements OnModuleInit {
         },
         {
           code: "DIGIHR",
-          name: "DigiHR",
+          name: "DigitaHR",
           subtitle: "Manajemen Karyawan & Payroll",
           description:
             "Absensi GPS/Foto, manajemen shift kerja karyawan, dan hitung gaji bersih otomatis.",
@@ -405,7 +405,7 @@ export class SuperAdminSeederService implements OnModuleInit {
 
       await this.moduleRegistryRepository.save(modules);
       this.logger.log(
-        `🎉 [Seeder] 6 Katalog Modul DigiSuite berhasil di-seed.`,
+        `🎉 [Seeder] 6 Katalog Modul DigitaSuite berhasil di-seed.`,
       );
     } catch (error: any) {
       this.logger.error(
@@ -449,7 +449,7 @@ export class SuperAdminSeederService implements OnModuleInit {
           code: "ENTERPRISE_ULTIMA",
           name: "Enterprise Ultima",
           description:
-            "Akses tanpa batas ke seluruh modul DigiSuite untuk cabang tak terbatas.",
+            "Akses tanpa batas ke seluruh modul DigitaSuite untuk cabang tak terbatas.",
           priceMonthly: 399000,
           priceYearly: 3990000,
           maxOutlets: 99,
@@ -616,7 +616,7 @@ export class SuperAdminSeederService implements OnModuleInit {
           categoryName: "Pembayaran Subskripsi & Invoice",
           subject: "Konfirmasi Pembayaran Paket Growth Pro via Bank Transfer",
           description:
-            "Halo tim DigiSuite, saya sudah melakukan transfer untuk perpanjangan paket Growth Pro cabang Bandung. Mohon verifikasi invoice INV/2026/DIGI-8821.",
+            "Halo tim DigitaSuite, saya sudah melakukan transfer untuk perpanjangan paket Growth Pro cabang Bandung. Mohon verifikasi invoice INV/2026/DIGI-8821.",
           status: "RESOLVED",
           priority: "MEDIUM",
           slaHours: 4,
@@ -643,14 +643,14 @@ export class SuperAdminSeederService implements OnModuleInit {
           code: "STAFF_WELCOME_EMAIL",
           title: "Pesan Selamat Datang & Password Sementara Staf Baru",
           channel: "EMAIL",
-          subject: "Selamat Datang! Login Portal Staf DigiSuite",
+          subject: "Selamat Datang! Login Portal Staf DigitaSuite",
           bodyTemplate: `
 <!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aktivasi Akun Staf Portal DigiSuite</title>
+  <title>Aktivasi Akun Staf Portal DigitaSuite</title>
 </head>
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f1f5f9; color: #1e293b; margin: 0; padding: 32px 12px; -webkit-font-smoothing: antialiased;">
   <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
@@ -661,13 +661,13 @@ export class SuperAdminSeederService implements OnModuleInit {
           <!-- Header Banner -->
           <div style="background: linear-gradient(135deg, #00507C 0%, #0093E5 100%); padding: 30px 24px; text-align: center;">
             <h1 style="color: #ffffff !important; margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.5px;">PT DigitaLink Global Integration Innovation</h1>
-            <p style="color: rgba(255, 255, 255, 0.9) !important; margin: 6px 0 0 0; font-size: 13px; font-weight: 500;">Aktivasi Akun Staf Portal DigiSuite</p>
+            <p style="color: rgba(255, 255, 255, 0.9) !important; margin: 6px 0 0 0; font-size: 13px; font-weight: 500;">Aktivasi Akun Staf Portal DigitaSuite</p>
           </div>
 
           <!-- Body Content -->
           <div style="padding: 32px 28px; font-size: 14px; line-height: 1.6; color: #334155;">
             <div style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Halo, {{staffName}}!</div>
-            <p style="color: #334155; margin: 0 0 16px 0;">Anda telah didaftarkan sebagai staf operasional di portal usaha <strong>DigiSuite</strong> dengan peran sebagai <strong>{{role}}</strong>.</p>
+            <p style="color: #334155; margin: 0 0 16px 0;">Anda telah didaftarkan sebagai staf operasional di portal usaha <strong>DigitaSuite</strong> dengan peran sebagai <strong>{{role}}</strong>.</p>
             
             <p style="color: #334155; margin: 0 0 16px 0;">Berikut adalah informasi kredensial kata sandi sementara Anda untuk melakukan login pertama kali:</p>
             
@@ -696,7 +696,7 @@ export class SuperAdminSeederService implements OnModuleInit {
 
           <!-- Footer -->
           <div style="background-color: #f8fafc; padding: 20px; text-align: center; font-size: 11px; color: #64748b; border-top: 1px solid #e2e8f0; line-height: 1.6;">
-            Email ini dikirim secara otomatis oleh Sistem Otentikasi DigiSuite.<br>
+            Email ini dikirim secara otomatis oleh Sistem Otentikasi DigitaSuite.<br>
             © 2026 PT DigitaLink Global Integration Innovation. All rights reserved.
           </div>
 
@@ -721,14 +721,14 @@ export class SuperAdminSeederService implements OnModuleInit {
           title: "Pesan Selamat Datang & Paket Trial 30 Hari Owner Baru",
           channel: "EMAIL",
           subject:
-            "Selamat Datang di DigiSuite - Akun Usaha {{tenantName}} & Paket Trial Anda Telah Aktif!",
+            "Selamat Datang di DigitaSuite - Akun Usaha {{tenantName}} & Paket Trial Anda Telah Aktif!",
           bodyTemplate: `
 <!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Registrasi Akun Usaha DigiSuite Berhasil</title>
+  <title>Registrasi Akun Usaha DigitaSuite Berhasil</title>
 </head>
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f1f5f9; color: #1e293b; margin: 0; padding: 32px 12px; -webkit-font-smoothing: antialiased;">
   <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
@@ -739,30 +739,30 @@ export class SuperAdminSeederService implements OnModuleInit {
           <!-- Header Banner -->
           <div style="background: linear-gradient(135deg, #00507C 0%, #0093E5 100%); padding: 30px 24px; text-align: center;">
             <h1 style="color: #ffffff !important; margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.5px;">PT DigitaLink Global Integration Innovation</h1>
-            <p style="color: rgba(255, 255, 255, 0.9) !important; margin: 6px 0 0 0; font-size: 13px; font-weight: 500;">Registrasi Akun Usaha DigiSuite Berhasil</p>
+            <p style="color: rgba(255, 255, 255, 0.9) !important; margin: 6px 0 0 0; font-size: 13px; font-weight: 500;">Registrasi Akun Usaha DigitaSuite Berhasil</p>
           </div>
 
           <!-- Body Content -->
           <div style="padding: 32px 28px; font-size: 14px; line-height: 1.6; color: #334155;">
             <div style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Selamat Datang, {{ownerName}}!</div>
-            <p style="color: #334155; margin: 0 0 16px 0;">Terima kasih telah mendaftarkan usaha <strong>{{tenantName}}</strong> Anda di ekosistem platform <strong>DigiSuite</strong>.</p>
+            <p style="color: #334155; margin: 0 0 16px 0;">Terima kasih telah mendaftarkan usaha <strong>{{tenantName}}</strong> Anda di ekosistem platform <strong>DigitaSuite</strong>.</p>
             
             <!-- Trial Box (Light Sky Theme) -->
             <div style="background-color: #f0f9ff; border: 1px solid #bae6fd; border-radius: 12px; padding: 22px 20px; margin: 24px 0; text-align: center;">
               <span style="display: inline-block; background-color: #0093E5; color: #ffffff !important; font-weight: 800; font-size: 11px; padding: 5px 14px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;">Paket Trial {{trialDurationDays}} Hari Aktif</span>
               <div style="font-size: 17px; font-weight: 800; color: #0369a1; margin: 0 0 6px 0;">Seluruh Modul Bebas Diakses!</div>
-              <p style="font-size: 13px; color: #475569; margin: 0 0 16px 0; line-height: 1.5;">Nikmati akses penuh tanpa batas untuk seluruh ekosistem DigiSuite selama <strong>{{trialDurationDays}} hari pertama</strong>.</p>
+              <p style="font-size: 13px; color: #475569; margin: 0 0 16px 0; line-height: 1.5;">Nikmati akses penuh tanpa batas untuk seluruh ekosistem DigitaSuite selama <strong>{{trialDurationDays}} hari pertama</strong>.</p>
               
               <!-- Module Items (Clean white card inside light box) -->
               <div style="text-align: left; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 18px; margin: 0;">
                 <div style="font-size: 13px; color: #1e293b; margin-bottom: 6px; font-weight: 500;">
-                  <strong style="color: #0284c7;">✓ DigiPoS:</strong> Kasir WA & Multi-Outlet
+                  <strong style="color: #0284c7;">✓ DigitaPoS:</strong> Kasir WA & Multi-Outlet
                 </div>
                 <div style="font-size: 13px; color: #1e293b; margin-bottom: 6px; font-weight: 500;">
-                  <strong style="color: #0284c7;">✓ DigiStock:</strong> AI Inventory & Manajemen Stok
+                  <strong style="color: #0284c7;">✓ DigitaStock:</strong> AI Inventory & Manajemen Stok
                 </div>
                 <div style="font-size: 13px; color: #1e293b; margin-bottom: 0; font-weight: 500;">
-                  <strong style="color: #0284c7;">✓ CashDigi:</strong> Keuangan, Laporan & OCR Struk
+                  <strong style="color: #0284c7;">✓ DigitaCash:</strong> Keuangan, Laporan & OCR Struk
                 </div>
               </div>
             </div>
@@ -777,7 +777,7 @@ export class SuperAdminSeederService implements OnModuleInit {
 
           <!-- Footer -->
           <div style="background-color: #f8fafc; padding: 20px; text-align: center; font-size: 11px; color: #64748b; border-top: 1px solid #e2e8f0; line-height: 1.6;">
-            Email konfirmasi ini dikirim secara otomatis oleh Sistem DigiSuite.<br>
+            Email konfirmasi ini dikirim secara otomatis oleh Sistem DigitaSuite.<br>
             © 2026 PT DigitaLink Global Integration Innovation. All rights reserved.
           </div>
 
@@ -801,9 +801,9 @@ export class SuperAdminSeederService implements OnModuleInit {
           code: "WELCOME_TENANT",
           title: "Pesan Selamat Datang Owner Baru",
           channel: "WHATSAPP",
-          subject: "Selamat Datang di DigiSuite Platform!",
+          subject: "Selamat Datang di DigitaSuite Platform!",
           bodyTemplate:
-            "Halo {{ownerName}}, selamat datang di platform DigiSuite! Akun usaha {{tenantName}} Anda berhasil diaktifkan. Silakan login di {{portalUrl}}.",
+            "Halo {{ownerName}}, selamat datang di platform DigitaSuite! Akun usaha {{tenantName}} Anda berhasil diaktifkan. Silakan login di {{portalUrl}}.",
           variables: ["ownerName", "tenantName", "portalUrl"],
           isActive: true,
         },
@@ -811,14 +811,14 @@ export class SuperAdminSeederService implements OnModuleInit {
           code: "OWNER_EMAIL_VERIFICATION",
           title: "Verifikasi Alamat Email Pendaftaran Pemilik Usaha (Owner)",
           channel: "EMAIL",
-          subject: "[DigiSuite] Verifikasi Alamat Email Akun Usaha Anda",
+          subject: "[DigitaSuite] Verifikasi Alamat Email Akun Usaha Anda",
           bodyTemplate: `
 <!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Verifikasi Alamat Email Akun Usaha DigiSuite</title>
+  <title>Verifikasi Alamat Email Akun Usaha DigitaSuite</title>
 </head>
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f1f5f9; color: #1e293b; margin: 0; padding: 32px 12px; -webkit-font-smoothing: antialiased;">
   <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
@@ -829,13 +829,13 @@ export class SuperAdminSeederService implements OnModuleInit {
           <!-- Header Banner -->
           <div style="background: linear-gradient(135deg, #00507C 0%, #0093E5 100%); padding: 30px 24px; text-align: center;">
             <h1 style="color: #ffffff !important; margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.5px;">PT DigitaLink Global Integration Innovation</h1>
-            <p style="color: rgba(255, 255, 255, 0.9) !important; margin: 6px 0 0 0; font-size: 13px; font-weight: 500;">Verifikasi Alamat Email Akun Usaha DigiSuite</p>
+            <p style="color: rgba(255, 255, 255, 0.9) !important; margin: 6px 0 0 0; font-size: 13px; font-weight: 500;">Verifikasi Alamat Email Akun Usaha DigitaSuite</p>
           </div>
 
           <!-- Body Content -->
           <div style="padding: 32px 28px; font-size: 14px; line-height: 1.6; color: #334155;">
             <div style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 12px;">Halo, {{ownerName}}!</div>
-            <p style="color: #334155; margin: 0 0 16px 0;">Terima kasih telah mendaftarkan bisnis Anda di <strong>DigiSuite</strong>. Untuk memastikan keamanan akun dan keaktifan alamat email Anda (<strong style="color: #0093E5;">{{toEmail}}</strong>), silakan lakukan verifikasi.</p>
+            <p style="color: #334155; margin: 0 0 16px 0;">Terima kasih telah mendaftarkan bisnis Anda di <strong>DigitaSuite</strong>. Untuk memastikan keamanan akun dan keaktifan alamat email Anda (<strong style="color: #0093E5;">{{toEmail}}</strong>), silakan lakukan verifikasi.</p>
             
             <!-- OTP Box -->
             <div style="background-color: #f0f9ff; border: 2px dashed #0093E5; border-radius: 14px; padding: 22px 18px; margin: 24px 0; text-align: center;">
@@ -853,13 +853,13 @@ export class SuperAdminSeederService implements OnModuleInit {
             
             <!-- Security Info Box -->
             <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; font-size: 12px; color: #64748b; line-height: 1.5; margin-top: 10px;">
-              🔒 <strong style="color: #334155;">Catatan Keamanan:</strong> Jangan berikan kode ini kepada siapa pun. Jika Anda merasa tidak pernah mendaftar di DigiSuite, silakan abaikan email ini.
+              🔒 <strong style="color: #334155;">Catatan Keamanan:</strong> Jangan berikan kode ini kepada siapa pun. Jika Anda merasa tidak pernah mendaftar di DigitaSuite, silakan abaikan email ini.
             </div>
           </div>
 
           <!-- Footer -->
           <div style="background-color: #f8fafc; padding: 20px; text-align: center; font-size: 11px; color: #64748b; border-top: 1px solid #e2e8f0; line-height: 1.6;">
-            Email ini dikirim secara otomatis oleh Sistem Otentikasi DigiSuite.<br>
+            Email ini dikirim secara otomatis oleh Sistem Otentikasi DigitaSuite.<br>
             © 2026 PT DigitaLink Global Integration Innovation. All rights reserved.
           </div>
 
@@ -917,6 +917,7 @@ export class SuperAdminSeederService implements OnModuleInit {
       let tenant = await this.tenantRepository.findOne({
         where: [
           { slug: "kopi-kenangan-nusantara" },
+          { ownerEmail: "demo.owner@digitasuite.id" },
           { ownerEmail: "demo.owner@digisuite.id" },
         ],
       });
@@ -929,13 +930,16 @@ export class SuperAdminSeederService implements OnModuleInit {
             businessCategory: "FNB",
             whatsappNumber: "081299998888",
             ownerName: "Budi Santoso",
-            ownerEmail: "demo.owner@digisuite.id",
+            ownerEmail: "demo.owner@digitasuite.id",
             status: "ACTIVE",
           }),
         );
         this.logger.log(
           `🎉 [Demo Seeder] Tenant 'Kopi Kenangan Nusantara' (${tenant.id}) berhasil dibuat.`,
         );
+      } else if (tenant.ownerEmail === "demo.owner@digisuite.id") {
+        tenant.ownerEmail = "demo.owner@digitasuite.id";
+        await this.tenantRepository.save(tenant);
       }
 
       // 2. Ensure Main Outlet exists
@@ -963,7 +967,10 @@ export class SuperAdminSeederService implements OnModuleInit {
 
       // 3. Ensure Demo Owner User exists
       const existingOwner = await this.userRepository.findOne({
-        where: { email: "demo.owner@digisuite.id" },
+        where: [
+          { email: "demo.owner@digitasuite.id" },
+          { email: "demo.owner@digisuite.id" },
+        ],
       });
 
       let demoOwner = existingOwner;
@@ -971,7 +978,7 @@ export class SuperAdminSeederService implements OnModuleInit {
         const hashedPassword = await bcrypt.hash("Demo_Owner_2026!", 12);
         demoOwner = await this.userRepository.save(
           this.userRepository.create({
-            email: "demo.owner@digisuite.id",
+            email: "demo.owner@digitasuite.id",
             password: hashedPassword,
             name: "Budi Santoso (Demo Owner)",
             phoneNumber: "081299998888",
@@ -985,17 +992,22 @@ export class SuperAdminSeederService implements OnModuleInit {
           }),
         );
         this.logger.log(
-          `🎉 [Demo Seeder] Akun Demo Owner ('demo.owner@digisuite.id' / 'Demo_Owner_2026!') berhasil di-seed!`,
+          `🎉 [Demo Seeder] Akun Demo Owner ('demo.owner@digitasuite.id' / 'Demo_Owner_2026!') berhasil di-seed!`,
         );
-      } else if (
-        !existingOwner.tenantId ||
-        existingOwner.tenantId !== tenant.id ||
-        !existingOwner.isEmailVerified
-      ) {
-        existingOwner.tenantId = tenant.id;
-        existingOwner.primaryOutletId = outlet.id;
-        existingOwner.assignedOutletIds = [outlet.id];
-        existingOwner.isEmailVerified = true;
+      } else {
+        if (existingOwner.email === "demo.owner@digisuite.id") {
+          existingOwner.email = "demo.owner@digitasuite.id";
+        }
+        if (
+          !existingOwner.tenantId ||
+          existingOwner.tenantId !== tenant.id ||
+          !existingOwner.isEmailVerified
+        ) {
+          existingOwner.tenantId = tenant.id;
+          existingOwner.primaryOutletId = outlet.id;
+          existingOwner.assignedOutletIds = [outlet.id];
+          existingOwner.isEmailVerified = true;
+        }
         demoOwner = await this.userRepository.save(existingOwner);
       }
 

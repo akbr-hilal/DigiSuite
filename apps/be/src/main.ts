@@ -4,7 +4,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
-  const logger = new Logger('DigiSuiteBootstrap');
+  const logger = new Logger('DigitaSuiteBootstrap');
   const app = await NestFactory.create(AppModule, { rawBody: true });
 
   // Global API Prefix
@@ -60,9 +60,9 @@ async function bootstrap() {
 
   if (isSwaggerEnabled) {
     const config = new DocumentBuilder()
-      .setTitle('DigiSuite Enterprise API Documentation')
+      .setTitle('DigitaSuite Enterprise API Documentation')
       .setDescription(
-        'Dokumentasi OpenAPI Swagger resmi untuk Platform Single-Entry DigiSuite PT DigitaLink Global Integration Innovation (DigiPoS, DigiStock, CashDigi & Dynamic Modules).'
+        'Dokumentasi OpenAPI Swagger resmi untuk Platform Single-Entry DigitaSuite PT DigitaLink Global Integration Innovation (DigitaPoS, DigitaStock, DigitaCash & Dynamic Modules).'
       )
       .setVersion('1.0')
       .addBearerAuth(
@@ -88,7 +88,7 @@ async function bootstrap() {
         filter: true,
         showRequestDuration: true,
       },
-      customSiteTitle: 'DigiSuite API Docs - Swagger',
+      customSiteTitle: 'DigitaSuite API Docs - Swagger',
     });
 
     logger.log(`📚 Swagger API Documentation available on: http://localhost:${port}/docs`);
@@ -97,6 +97,6 @@ async function bootstrap() {
   }
 
   await app.listen(port, '0.0.0.0');
-  logger.log(`🚀 DigiSuite Core Backend Engine running on: http://localhost:${port}/api/v1`);
+  logger.log(`🚀 DigitaSuite Core Backend Engine running on: http://localhost:${port}/api/v1`);
 }
 bootstrap();

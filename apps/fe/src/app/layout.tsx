@@ -4,13 +4,13 @@ import { ReduxProvider } from "@/components/providers/redux-provider";
 
 export const metadata: Metadata = {
   title: {
-    default: "DigiSuite - Platform Ekosistem Bisnis Terpadu & Modular Cloud",
-    template: "%s | DigiSuite",
+    default: "DigitaSuite - Platform Ekosistem Bisnis Terpadu & Modular Cloud",
+    template: "%s | DigitaSuite",
   },
   description:
     "Portal terintegrasi percepatan digitalisasi bisnis. Solusi lengkap untuk seluruh sektor usaha di Indonesia.",
   keywords: [
-    "DigiSuite",
+    "DigitaSuite",
     "DigitaLink",
     "DigiPoS",
     "DigiStock",
@@ -43,17 +43,17 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: "DigiSuite - Platform Ekosistem Bisnis Terpadu & Modular Cloud",
+    title: "DigitaSuite - Platform Ekosistem Bisnis Terpadu & Modular Cloud",
     description:
       "Portal terintegrasi percepatan digitalisasi bisnis. Solusi lengkap untuk seluruh sektor usaha di Indonesia.",
     url: "http://localhost:3000",
-    siteName: "DigiSuite by DigitaLink",
+    siteName: "DigitaSuite by DigitaLink",
     locale: "id_ID",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "DigiSuite - Platform Ekosistem Bisnis Terpadu & Modular Cloud",
+    title: "DigitaSuite - Platform Ekosistem Bisnis Terpadu & Modular Cloud",
     description:
       "Portal terintegrasi percepatan digitalisasi bisnis. Solusi lengkap untuk seluruh sektor usaha di Indonesia.",
   },
@@ -80,7 +80,7 @@ export default function RootLayout({
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "DigiSuite",
+    name: "DigitaSuite",
     applicationCategory: "BusinessApplication",
     operatingSystem: "Cloud, Web Browser, Android, iOS",
     description:

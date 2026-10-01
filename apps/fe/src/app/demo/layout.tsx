@@ -23,7 +23,7 @@ export default function DemoLayout({
 
   const demoNavItems = [
     { href: '/demo/dashboard', label: 'Overview Demo', icon: LayoutDashboard },
-    { href: '/demo/subscriptions', label: 'DigiSuite Store Demo', icon: Sparkles },
+    { href: '/demo/subscriptions', label: 'DigitaSuite Store Demo', icon: Sparkles },
     { href: '/demo/digipos', label: 'DigiPoS (Kasir WA)', icon: ShoppingBag },
     { href: '/demo/digistock', label: 'DigiStock (Inventory)', icon: Warehouse },
     { href: '/demo/cashdigi', label: 'CashDigi (Keuangan)', icon: Wallet },
@@ -38,7 +38,7 @@ export default function DemoLayout({
             <Link href="/demo/dashboard" className="flex items-center space-x-2">
               <Image
                 src="/logo/logo-digisuite.png"
-                alt="DigiSuite Logo"
+                alt="DigitaSuite Logo"
                 width={120}
                 height={36}
                 className="h-7 w-auto object-contain"
@@ -92,7 +92,7 @@ export default function DemoLayout({
         <div className="bg-gradient-to-r from-amber-500 via-[#FF6B00] to-[#0093E5] text-slate-950 px-6 py-2 flex items-center justify-between text-xs font-bold shadow-inner">
           <span className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-white animate-pulse" />
-            MODE DEMO INTERAKTIF — Anda sedang mencoba antarmuka DigiSuite tanpa perlu registrasi.
+            MODE DEMO INTERAKTIF — Anda sedang mencoba antarmuka DigitaSuite tanpa perlu registrasi.
           </span>
           <Link href="/register" className="underline hover:text-white">
             Daftar Sekarang

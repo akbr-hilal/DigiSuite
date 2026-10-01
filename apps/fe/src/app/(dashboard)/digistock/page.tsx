@@ -455,7 +455,7 @@ export default function DigiStockModulePage() {
 
     setTransferFromOutlet(fromOutlet?.id || '');
     setTransferToOutlet(toOutlet?.id || '');
-    setTransferNotes(`Transfer penyeimbang stok (Rekomendasi Deteksi Disparitas DigiStock)`);
+    setTransferNotes(`Transfer penyeimbang stok (Rekomendasi Deteksi Disparitas DigitaStock)`);
     setTransferLines([{ productId, quantity: 5, notes: 'Penyeimbangan stok' }]);
     setCreateTransferError('');
     setIsCreateTransferOpen(true);
@@ -760,7 +760,7 @@ export default function DigiStockModulePage() {
       XLSX.utils.book_append_sheet(wb, ws, 'Template Data Stok');
       XLSX.utils.book_append_sheet(wb, wsGuide, 'Panduan Pengisian');
 
-      XLSX.writeFile(wb, 'Template_Import_Stok_DigiStock.xlsx');
+      XLSX.writeFile(wb, 'Template_Import_Stok_DigitaStock.xlsx');
     } catch (err: any) {
       console.error('Failed to download template:', err);
     }
@@ -1227,9 +1227,9 @@ export default function DigiStockModulePage() {
     return (
       <div className="max-w-2xl mx-auto my-12 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 text-center space-y-4 shadow-xl">
         <ShieldAlert className="w-12 h-12 text-amber-500 mx-auto" />
-        <h1 className="text-xl font-bold text-slate-900 dark:text-white">Modul DigiStock Belum Diaktifkan</h1>
+        <h1 className="text-xl font-bold text-slate-900 dark:text-white">Modul DigitaStock Belum Diaktifkan</h1>
         <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-          Toko Anda belum mengaktifkan modul DigiStock Multi-Cabang & Gudang. Silakan aktifkan modul ini di menu Paket & Langganan.
+          Toko Anda belum mengaktifkan modul DigitaStock Multi-Cabang & Gudang. Silakan aktifkan modul ini di menu Paket & Langganan.
         </p>
       </div>
     );
@@ -1253,7 +1253,7 @@ export default function DigiStockModulePage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-purple-50 via-slate-50 to-indigo-50 dark:from-slate-900 dark:via-slate-900 dark:to-purple-950 p-6 rounded-3xl border border-purple-200 dark:border-purple-500/20 text-slate-900 dark:text-white shadow-sm dark:shadow-xl">
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 dark:bg-purple-500/20 border border-purple-200 dark:border-purple-500/30 text-purple-700 dark:text-purple-300 text-xs font-bold">
-            <Warehouse className="w-3.5 h-3.5" /> DigiStock • WMS & Multi-Branch Inventory
+            <Warehouse className="w-3.5 h-3.5" /> DigitaStock • WMS & Multi-Branch Inventory
           </div>
           <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">
             Manajemen Persediaan & Gudang Cabang
@@ -3523,7 +3523,7 @@ export default function DigiStockModulePage() {
                   </div>
                   <div>
                     <h1 className="text-base font-black tracking-tight text-slate-900 dark:text-white uppercase">
-                      {tenantReportSettings?.companyHeaderName || user?.tenantName || 'DIGISUITE • ENTERPRISE WMS'}
+                      {tenantReportSettings?.companyHeaderName || user?.tenantName || 'DIGITASUITE • ENTERPRISE WMS'}
                     </h1>
                     <p className="text-[10px] text-slate-500 uppercase tracking-widest font-mono">
                       {tenantReportSettings?.tagline || 'Multi-Branch Inventory & Warehouse Management System'}

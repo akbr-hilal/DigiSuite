@@ -246,7 +246,7 @@ export class ProfileService {
       approvedByTitle: "Owner / Penanggung Jawab",
       approvedByName: tenant.ownerName || "Pemilik Usaha",
       footerNotes:
-        "Dokumen ini dicetak otomatis melalui sistem DigiSuite Enterprise Cloud Platform dan sah secara internal operasional.",
+        "Dokumen ini dicetak otomatis melalui sistem DigitaSuite Enterprise Cloud Platform dan sah secara internal operasional.",
     };
 
     return {

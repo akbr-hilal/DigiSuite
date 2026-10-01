@@ -69,7 +69,7 @@ export function Sidebar() {
   // Restore Sidebar Collapsed state from localStorage
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('digisuite_sidebar_collapsed_tenant');
+      const saved = localStorage.getItem('digitasuite_sidebar_collapsed_tenant') || localStorage.getItem('digisuite_sidebar_collapsed_tenant');
       if (saved !== null) {
         setIsCollapsed(saved === 'true');
       }
@@ -80,7 +80,7 @@ export function Sidebar() {
     setIsCollapsed((prev) => {
       const next = !prev;
       try {
-        localStorage.setItem('digisuite_sidebar_collapsed_tenant', String(next));
+        localStorage.setItem('digitasuite_sidebar_collapsed_tenant', String(next));
       } catch (_) {}
       return next;
     });
@@ -278,7 +278,7 @@ export function Sidebar() {
             <Link href="/dashboard" className="flex items-center space-x-2 overflow-hidden">
               <Image
                 src="/logo/logo-digisuite.png"
-                alt="DigiSuite Logo"
+                alt="DigitaSuite Logo"
                 width={110}
                 height={32}
                 className="h-6 w-auto object-contain dark:brightness-0 dark:invert shrink-0"
@@ -526,7 +526,7 @@ export function Sidebar() {
               {!isCollapsed && <span>Profil Toko & Cabang</span>}
             </Link>
 
-            {/* DigiSuite Store */}
+            {/* DigitaSuite Store */}
             <Link
               href="/subscriptions"
               className={`flex items-center ${
@@ -536,12 +536,12 @@ export function Sidebar() {
                   ? 'bg-[#FF6B00]/10 text-[#FF6B00] border border-[#FF6B00]/30 font-bold'
                   : 'text-[#FF6B00] bg-[#FF6B00]/5 border border-[#FF6B00]/20 hover:bg-[#FF6B00]/15'
               }`}
-              title={isCollapsed ? 'DigiSuite Store' : undefined}
+              title={isCollapsed ? 'DigitaSuite Store' : undefined}
             >
               <Sparkles className="w-5 h-5 text-[#FF6B00] animate-pulse shrink-0" />
               {!isCollapsed && (
                 <div className="flex-1">
-                  <p className="font-bold">DigiSuite Store</p>
+                  <p className="font-bold">DigitaSuite Store</p>
                   <p className="text-[10px] text-[#FF6B00]/90 font-normal">Paket Langganan & Modul</p>
                 </div>
               )}

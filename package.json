@@ -2,7 +2,7 @@
   "name": "digisuite-monorepo",
   "version": "1.0.0",
   "private": true,
-  "description": "DigiSuite Monorepo - Enterprise Modular Platform (DigiPoS, DigiStock, CashDigi & Future Modules)",
+  "description": "DigitaSuite Monorepo - Enterprise Modular Platform (DigiPoS, DigiStock, CashDigi & Future Modules)",
   "workspaces": [
     "apps/*"
   ],

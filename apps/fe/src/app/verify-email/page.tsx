@@ -174,7 +174,7 @@ function VerifyEmailContent() {
           <div className="flex justify-center">
             <Image
               src="/logo/logo-digisuite.png"
-              alt="DigiSuite Logo"
+              alt="DigitaSuite Logo"
               width={160}
               height={45}
               className="h-10 w-auto object-contain brightness-0 invert"

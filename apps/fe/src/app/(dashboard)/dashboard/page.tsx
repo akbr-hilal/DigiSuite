@@ -322,21 +322,21 @@ export default function DashboardOverview() {
             subtext={
               hasCash
                 ? `Net: ${formatRupiah(cashMetrics?.netCashFlow ?? 0)}`
-                : 'Modul CashDigi'
+                : 'Modul DigitaCash'
             }
             icon={Wallet}
             iconBgColor="bg-[#0093E5]/10 border-[#0093E5]/20"
             iconTextColor="text-[#0093E5]"
           />
 
-          {/* Card 3: Valuasi Aset Stok (DigiStock) */}
+          {/* Card 3: Valuasi Aset Stok (DigitaStock) */}
           <StatCard
             title="Valuasi Stok Barang"
             value={formatRupiah(stockMetrics?.stats?.totalAssetValue ?? 0)}
             subtext={
               hasStock
                 ? `${stockMetrics?.stats?.totalItems ?? 0} SKU Total Persediaan`
-                : 'Modul DigiStock'
+                : 'Modul DigitaStock'
             }
             icon={Warehouse}
             iconBgColor="bg-purple-500/10 border-purple-500/20"
@@ -366,7 +366,7 @@ export default function DashboardOverview() {
                   <ShoppingBag className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm text-slate-900 dark:text-white">DigiPoS Kasir</h3>
+                  <h3 className="font-bold text-sm text-slate-900 dark:text-white">DigitaPoS Kasir</h3>
                   <p className="text-[11px] text-slate-400">Analitik Penjualan Toko</p>
                 </div>
               </div>
@@ -411,7 +411,7 @@ export default function DashboardOverview() {
           </div>
         </Card>
 
-        {/* Breakdown 2: CashDigi Buku Kas & Uang Masuk/Keluar */}
+        {/* Breakdown 2: DigitaCash Buku Kas & Uang Masuk/Keluar */}
         <Card className="p-5 border-slate-200 dark:border-slate-800 space-y-4 flex flex-col justify-between">
           <div className="space-y-3">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
@@ -420,7 +420,7 @@ export default function DashboardOverview() {
                   <Wallet className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm text-slate-900 dark:text-white">CashDigi Keuangan</h3>
+                  <h3 className="font-bold text-sm text-slate-900 dark:text-white">DigitaCash Keuangan</h3>
                   <p className="text-[11px] text-slate-400">Arus Kas Masuk & Keluar</p>
                 </div>
               </div>
@@ -471,7 +471,7 @@ export default function DashboardOverview() {
           </div>
         </Card>
 
-        {/* Breakdown 3: DigiStock Persediaan & Mutasi */}
+        {/* Breakdown 3: DigitaStock Persediaan & Mutasi */}
         <Card className="p-5 border-slate-200 dark:border-slate-800 space-y-4 flex flex-col justify-between">
           <div className="space-y-3">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
@@ -480,7 +480,7 @@ export default function DashboardOverview() {
                   <Warehouse className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm text-slate-900 dark:text-white">DigiStock Gudang</h3>
+                  <h3 className="font-bold text-sm text-slate-900 dark:text-white">DigitaStock Gudang</h3>
                   <p className="text-[11px] text-slate-400">Status Persediaan & Logistik</p>
                 </div>
               </div>
@@ -637,11 +637,11 @@ export default function DashboardOverview() {
         </div>
       </div>
 
-      {/* 5. Daftar Katalog Seluruh Modul DigiSuite */}
+      {/* 5. Daftar Katalog Seluruh Modul DigitaSuite */}
       <div className="space-y-4">
         <div>
           <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-            Daftar Modul Aplikasi DigiSuite Anda
+            Daftar Modul Aplikasi DigitaSuite Anda
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Semua modul saling terhubung otomatis: transaksi kasir langsung mencatat buku kas dan memotong stok barang secara real-time.
@@ -709,14 +709,14 @@ export default function DashboardOverview() {
         </div>
       </div>
 
-      {/* 6. Kotak Bantuan WhatsApp CS Resmi DigiSuite */}
+      {/* 6. Kotak Bantuan WhatsApp CS Resmi DigitaSuite */}
       <div className="p-6 rounded-2xl bg-gradient-to-r from-emerald-900/90 via-slate-900 to-[#00507C] text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-lg border border-emerald-500/30">
         <div className="space-y-1 max-w-xl">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 bg-emerald-950/60 px-2.5 py-0.5 rounded border border-emerald-500/30">
             <MessageCircle className="w-3.5 h-3.5" />
             Layanan Pelanggan 24/7
           </div>
-          <h3 className="font-bold text-lg text-white">Butuh Bantuan Menggunakan DigiSuite?</h3>
+          <h3 className="font-bold text-lg text-white">Butuh Bantuan Menggunakan DigitaSuite?</h3>
           <p className="text-xs text-slate-300 leading-relaxed">
             Jika ada kendala saat transaksi, printer bluetooth tidak terhubung, atau ingin bertanya cara pakai fitur, tim kami siap membantu Anda kapan saja.
           </p>
@@ -729,7 +729,7 @@ export default function DashboardOverview() {
             </Button>
           </Link>
           <a
-            href="https://wa.me/6281234567890?text=Halo%20DigiSuite%2C%20saya%20butuh%20bantuan%20untuk%20toko%20saya"
+            href="https://wa.me/6281234567890?text=Halo%20DigitaSuite%2C%20saya%20butuh%20bantuan%20untuk%20toko%20saya"
             target="_blank"
             rel="noopener noreferrer"
           >

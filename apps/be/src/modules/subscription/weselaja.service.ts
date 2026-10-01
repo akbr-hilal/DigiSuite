@@ -97,7 +97,7 @@ export class WeselAjaService implements OnModuleInit {
   }
 
   /**
-   * Best Practice Outgoing Request Signature Builder (DigiSuite -> WeselAja / XenithPay)
+   * Best Practice Outgoing Request Signature Builder (DigitaSuite -> WeselAja / XenithPay)
    *
    * Formula: HMAC-SHA256(payload, secretKey) in Base64
    * String to Sign: {METHOD}\n{URI_PATH_WITH_QUERY}\n{TIMESTAMP_RFC3339}\n{BODY}
@@ -135,7 +135,7 @@ export class WeselAjaService implements OnModuleInit {
   }
 
   /**
-   * Best Practice Incoming Webhook Verification (WeselAja / XenithPay -> DigiSuite)
+   * Best Practice Incoming Webhook Verification (WeselAja / XenithPay -> DigitaSuite)
    *
    * Formula: HMAC-SHA256(webhookPayload, webhookSignatureSecret) in Base64
    * String to Sign: {HTTP_METHOD}\n{URL_PATH}\n{REQUEST_BODY}\n{TIMESTAMP_RFC3339}
@@ -221,12 +221,12 @@ export class WeselAjaService implements OnModuleInit {
       currency: "IDR",
       referenceCode: dto.referenceCode,
       customerReference: dto.customerReference || dto.referenceCode,
-      customerName: dto.customerName || "Pelanggan DigiSuite",
+      customerName: dto.customerName || "Pelanggan DigitaSuite",
       customerEmail: dto.customerEmail,
       customerPhoneNumber: dto.customerPhoneNumber,
       description:
         dto.description ||
-        `Pembayaran Subskripsi DigiSuite #${dto.referenceCode}`,
+        `Pembayaran Subskripsi DigitaSuite #${dto.referenceCode}`,
       redirectUrl: this.successRedirectUrl,
       paymentLinkCallbackUrl: `${this.baseUrl}/api/v1/subscription/weselaja-webhook`,
       ...(dto.expiryMinutes

@@ -2,7 +2,7 @@
   "name": "@digisuite/be",
   "version": "1.0.0",
   "private": true,
-  "description": "DigiSuite Backend Engine - NestJS Enterprise Modular Monolith",
+  "description": "DigitaSuite Backend Engine - NestJS Enterprise Modular Monolith",
   "scripts": {
     "build": "node ../../node_modules/typescript/lib/tsc.js -p tsconfig.json",
     "dev": "nest start --watch",

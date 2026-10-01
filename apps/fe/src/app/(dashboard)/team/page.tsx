@@ -44,31 +44,31 @@ interface ModuleOption {
 const AVAILABLE_MODULES: ModuleOption[] = [
   {
     code: 'DIGIPOS',
-    name: 'DigiPoS',
+    name: 'DigitaPoS',
     description: 'Sistem Kasir Cloud, Struk Thermal & Kirim PDF WhatsApp',
     badge: 'KASIR',
   },
   {
     code: 'CASHDIGI',
-    name: 'CashDigi',
+    name: 'DigitaCash',
     description: 'Buku Kas Keuangan, Arus Kas & Smart AI OCR Scan Nota',
     badge: 'KEUANGAN',
   },
   {
     code: 'DIGISTOCK',
-    name: 'DigiStock',
+    name: 'DigitaStock',
     description: 'Manajemen Persediaan Gudang, Mutasi & Stock Opname',
     badge: 'INVENTORI',
   },
   {
     code: 'DIGICRM',
-    name: 'DigiCRM',
+    name: 'DigitaCRM',
     description: 'Program Poin Loyalitas Pelanggan & WhatsApp Automation',
     badge: 'LOYALITAS',
   },
   {
     code: 'DIGIHR',
-    name: 'DigiHR',
+    name: 'DigitaHR',
     description: 'Presensi Selfie/GPS, Shift Kasir & Perhitungan Komisi',
     badge: 'HR / GAJI',
   },

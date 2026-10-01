@@ -117,7 +117,7 @@ export default function TenantLoginPage() {
         router.push('/dashboard');
       }
     } catch (err: any) {
-      setErrorMessage(err.message || 'Gagal terhubung ke server auth DigiSuite.');
+      setErrorMessage(err.message || 'Gagal terhubung ke server auth DigitaSuite.');
       // Auto-reset Turnstile CAPTCHA so user gets a fresh single-use token on retry
       setTurnstileToken('');
       turnstileRef.current?.reset();
@@ -175,7 +175,7 @@ export default function TenantLoginPage() {
           <div className="flex justify-center">
             <Image
               src="/logo/logo-digisuite.png"
-              alt="DigiSuite Logo"
+              alt="DigitaSuite Logo"
               width={160}
               height={45}
               className="h-10 w-auto object-contain brightness-0 invert"
@@ -183,7 +183,7 @@ export default function TenantLoginPage() {
             />
           </div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0093E5]/10 border border-[#0093E5]/20 text-[#0093E5] text-xs font-bold">
-            <Building className="w-3.5 h-3.5" /> Portal Akun Tenant DigiSuite
+            <Building className="w-3.5 h-3.5" /> Portal Akun Tenant DigitaSuite
           </div>
           <p className="text-xs text-slate-400">
             Masuk ke portal usaha Anda untuk mengelola kasir, stok AI, dan laporan keuangan.
@@ -314,7 +314,7 @@ export default function TenantLoginPage() {
             <button
               type="button"
               onClick={() => {
-                setEmail('demo.owner@digisuite.id');
+                setEmail('demo.owner@digitasuite.id');
                 setPassword('Demo_Owner_2026!');
                 setErrorMessage('');
               }}

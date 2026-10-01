@@ -76,7 +76,7 @@ export default function SuperAdminNotificationTemplatesPage() {
     setFormCode('');
     setFormTitle('');
     setFormChannel('EMAIL');
-    setFormSubject('[DigiSuite] Selamat Datang! Login Portal Staf');
+    setFormSubject('[DigitaSuite] Selamat Datang! Login Portal Staf');
     setFormBodyTemplate('');
     setFormVariablesText('staffName, toEmail, tempPassword, role, portalUrl');
     setFormIsActive(true);
@@ -118,7 +118,7 @@ export default function SuperAdminNotificationTemplatesPage() {
       .replace(/{{expiredInMinutes}}/g, '1440');
 
     setPreviewChannel(targetChannel);
-    setPreviewSubject(subj || 'Pemberitahuan Sistem DigiSuite');
+    setPreviewSubject(subj || 'Pemberitahuan Sistem DigitaSuite');
     setPreviewBody(sampleBody);
     setIsPreviewModalOpen(true);
   };
@@ -367,7 +367,7 @@ export default function SuperAdminNotificationTemplatesPage() {
 
           <Input
             label="Subjek Pesan (Email Only)"
-            placeholder="Selamat Datang! Login Portal Staf DigiSuite"
+            placeholder="Selamat Datang! Login Portal Staf DigitaSuite"
             value={formSubject}
             onChange={(e) => setFormSubject(e.target.value)}
           />
@@ -516,7 +516,7 @@ export default function SuperAdminNotificationTemplatesPage() {
                 </div>
                 <div>
                   <h4 className="font-bold text-xs flex items-center gap-1">
-                    DigiSuite Bot Official <Check className="w-3 h-3 text-emerald-300" />
+                    DigitaSuite Bot Official <Check className="w-3 h-3 text-emerald-300" />
                   </h4>
                   <p className="text-[10px] text-emerald-100">Akun Bisnis Terverifikasi</p>
                 </div>

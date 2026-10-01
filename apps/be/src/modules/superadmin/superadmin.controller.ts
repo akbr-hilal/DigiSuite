@@ -14,7 +14,7 @@ export class SuperAdminController {
   constructor(private readonly superAdminService: SuperAdminService) {}
 
   @Get('dashboard')
-  @ApiOperation({ summary: 'Mendapatkan metrik & grafik pertumbuhan platform DigiSuite' })
+  @ApiOperation({ summary: 'Mendapatkan metrik & grafik pertumbuhan platform DigitaSuite' })
   getDashboard() {
     return this.superAdminService.getDashboardMetrics();
   }

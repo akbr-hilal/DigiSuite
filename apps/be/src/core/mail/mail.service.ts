@@ -237,7 +237,7 @@ export class MailService implements OnModuleInit {
       where: { code: 'STAFF_WELCOME_EMAIL', isActive: true },
     });
 
-    let subject = '[DigiSuite] Selamat Datang! Kata Sandi Sementara Login Portal Staf';
+    let subject = '[DigitaSuite] Selamat Datang! Kata Sandi Sementara Login Portal Staf';
     let htmlContent = '';
 
     if (dbTemplate) {
@@ -253,7 +253,7 @@ export class MailService implements OnModuleInit {
         <body style="font-family: Arial, sans-serif; background-color: #f1f5f9; color: #1e293b; padding: 24px;">
           <div style="max-width: 560px; margin: 0 auto; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 24px;">
             <h2 style="color: #0f172a; margin-top: 0;">Halo, {{staffName}}!</h2>
-            <p style="color: #334155;">Anda telah didaftarkan sebagai staf operasional <strong>{{role}}</strong> di DigiSuite.</p>
+            <p style="color: #334155;">Anda telah didaftarkan sebagai staf operasional <strong>{{role}}</strong> di DigitaSuite.</p>
             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #0093E5; padding: 14px; border-radius: 6px; margin: 16px 0;">
               <p style="margin: 0 0 6px 0; font-size: 13px; color: #64748b;">Email: <strong style="color: #0093E5;">{{toEmail}}</strong></p>
               <p style="margin: 0; font-size: 13px; color: #64748b;">Password Sementara: <strong style="color: #b45309; background: #fef3c7; padding: 2px 6px; border-radius: 4px;">{{tempPassword}}</strong></p>
@@ -297,7 +297,7 @@ export class MailService implements OnModuleInit {
       await this.notificationTplRepository.save(dbTemplate);
     }
 
-    let subject = `Selamat Datang di DigiSuite - Akun Usaha ${tenantName} & Paket Trial Anda Telah Aktif!`;
+    let subject = `Selamat Datang di DigitaSuite - Akun Usaha ${tenantName} & Paket Trial Anda Telah Aktif!`;
     let htmlContent = '';
 
     if (dbTemplate) {
@@ -317,7 +317,7 @@ export class MailService implements OnModuleInit {
         <body style="font-family: Arial, sans-serif; background-color: #f1f5f9; color: #1e293b; padding: 24px;">
           <div style="max-width: 560px; margin: 0 auto; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 24px;">
             <h2 style="color: #0f172a; margin-top: 0;">Selamat Datang, ${ownerName}!</h2>
-            <p style="color: #334155;">Terima kasih telah mendaftarkan usaha <strong>${tenantName}</strong> di platform <strong>DigiSuite</strong>.</p>
+            <p style="color: #334155;">Terima kasih telah mendaftarkan usaha <strong>${tenantName}</strong> di platform <strong>DigitaSuite</strong>.</p>
             <p style="color: #334155;">Paket Trial <strong>${trialDays} Hari</strong> Anda telah resmi aktif dengan akses penuh ke seluruh modul.</p>
             <p style="margin-top: 20px;"><a href="${loginUrl}" style="background: #0093E5; color: #ffffff !important; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block; font-weight: bold;">Login ke Dashboard Usaha Anda</a></p>
           </div>
@@ -355,7 +355,7 @@ export class MailService implements OnModuleInit {
       where: { code: 'OWNER_EMAIL_VERIFICATION', isActive: true },
     });
 
-    let subject = '[DigiSuite] Verifikasi Alamat Email Akun Usaha Anda';
+    let subject = '[DigitaSuite] Verifikasi Alamat Email Akun Usaha Anda';
     let htmlContent = '';
 
     if (dbTemplate) {
@@ -371,7 +371,7 @@ export class MailService implements OnModuleInit {
         <body style="font-family: Arial, sans-serif; background-color: #f1f5f9; color: #1e293b; padding: 24px;">
           <div style="max-width: 560px; margin: 0 auto; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 24px; text-align: center;">
             <h2 style="color: #0f172a; margin-top: 0;">Halo, ${ownerName}!</h2>
-            <p style="color: #334155;">Terima kasih telah mendaftar di <strong>DigiSuite</strong>. Untuk memverifikasi akun Anda, gunakan kode OTP berikut:</p>
+            <p style="color: #334155;">Terima kasih telah mendaftar di <strong>DigitaSuite</strong>. Untuk memverifikasi akun Anda, gunakan kode OTP berikut:</p>
             <div style="background: #f0f9ff; border: 2px dashed #0093E5; border-radius: 10px; padding: 16px; margin: 16px 0;">
               <div style="color: #0284c7; font-size: 32px; font-weight: 900; letter-spacing: 6px; font-family: monospace;">${code}</div>
               <div style="color: #64748b; font-size: 11px; margin-top: 4px;">Berlaku selama ${expiredInMinutes} menit</div>

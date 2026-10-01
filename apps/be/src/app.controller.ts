@@ -21,7 +21,7 @@ export class AppController {
       example: {
         success: true,
         data: {
-          name: 'DIGISUITE API',
+          name: 'DIGITASUITE API',
           version: '1.1.0',
           status: 'running',
         },

@@ -13,7 +13,7 @@ export class SubscriptionPlanService {
   ) {}
 
   /**
-   * Get active subscription plans for Tenant DigiSuite Store
+   * Get active subscription plans for Tenant DigitaSuite Store
    */
   async getActivePlans() {
     return this.planRepository.find({

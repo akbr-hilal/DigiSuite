@@ -168,7 +168,7 @@ export default function SubscriptionsPage() {
         }
 
         if (statusParam === 'success_free') {
-          setSuccessBannerMessage('🎉 Paket Gratis Berhasil Diaktifkan! Selamat menikmati layanan DigiSuite.');
+          setSuccessBannerMessage('🎉 Paket Gratis Berhasil Diaktifkan! Selamat menikmati layanan DigitaSuite.');
         } else if (statusParam === 'failed') {
           setActionErrorMessage('❌ Pembayaran Dibatalkan atau Ditolak oleh Gateway Pembayaran.');
         } else if (transactionId || checkPayment || statusParam === 'success' || statusParam === 'check') {
@@ -446,7 +446,7 @@ export default function SubscriptionsPage() {
         title={
           <span className="flex items-center gap-2">
             <Zap className="w-6 h-6 text-[#0093E5]" />
-            Paket Subskripsi & Lisensi Usaha DigiSuite
+            Paket Subskripsi & Lisensi Usaha DigitaSuite
           </span>
         }
         description="Pilih Paket Bundling Lisensi atau Langganan Add-On Modul Individual secara A-La-Carte. Didukung pembayaran resmi (QRIS, VA Bank, & E-Wallet)."
@@ -559,7 +559,7 @@ export default function SubscriptionsPage() {
                 if (hasPaidAddons) {
                   return 'Individu Modul (A-La-Carte)';
                 }
-                return currentSub?.plan?.name || 'DigiSuite Starter Trial';
+                return currentSub?.plan?.name || 'DigitaSuite Starter Trial';
               })()}
             </h2>
             <p className="text-xs text-slate-300 flex items-center gap-2 font-mono">
@@ -668,7 +668,7 @@ export default function SubscriptionsPage() {
       {activeTab === 'TIER_PLAN' && (
         isLoading ? (
           <div className="p-12 text-center text-xs text-slate-400 font-mono italic">
-            Memuat paket lisensi DigiSuite...
+            Memuat paket lisensi DigitaSuite...
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -739,7 +739,22 @@ export default function SubscriptionsPage() {
                         </p>
                         <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
                           {includedMods.map((modCode) => {
-                            const modName = modCode === 'DIGIPOS' ? 'DigiPoS (Kasir Digital)' : modCode === 'CASHDIGI' ? 'CashDigi (Keuangan)' : modCode === 'DIGISTOCK' ? 'DigiStock (Gudang)' : modCode;
+                            const foundMod = modules.find((m) => m.code === modCode);
+                            const modName = foundMod
+                              ? `${foundMod.name}${foundMod.subtitle ? ` (${foundMod.subtitle})` : ''}`
+                              : modCode === 'DIGIPOS'
+                                ? 'DigitaPoS (Kasir Digital)'
+                                : modCode === 'CASHDIGI'
+                                  ? 'DigitaCash (Keuangan)'
+                                  : modCode === 'DIGISTOCK'
+                                    ? 'DigitaStock (Gudang)'
+                                    : modCode === 'DIGICRM'
+                                      ? 'DigitaCRM (Pelanggan)'
+                                      : modCode === 'DIGITAX'
+                                        ? 'DigitaTax (Pajak Bisnis)'
+                                        : modCode === 'DIGIHR'
+                                          ? 'DigitaHR (Payroll & Staf)'
+                                          : modCode;
                             return (
                               <li key={modCode} className="flex items-center gap-2">
                                 <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -787,7 +802,7 @@ export default function SubscriptionsPage() {
       {activeTab === 'MODULE_ADDON' && (
         isLoading ? (
           <div className="p-12 text-center text-xs text-slate-400 font-mono italic">
-            Memuat daftar modul individual DigiSuite...
+            Memuat daftar modul individual DigitaSuite...
           </div>
         ) : (
           <Card className="p-6 space-y-4 border border-slate-200 dark:border-slate-800">
@@ -855,7 +870,7 @@ export default function SubscriptionsPage() {
                   // Dynamic module title, subtitle, and description from catalog
                   const title = mod.name;
                   const subtitle = mod.subtitle || '';
-                  const description = mod.description || 'Modul bisnis terintegrasi DigiSuite.';
+                  const description = mod.description || 'Modul bisnis terintegrasi DigitaSuite.';
 
                   return (
                     <TableRow key={mod.id}>
@@ -1059,7 +1074,7 @@ export default function SubscriptionsPage() {
                       <TableCell className="text-xs font-semibold">
                         {inv.voucherCode && inv.voucherCode.startsWith('MODULE:')
                           ? `Add-on Modul ${inv.voucherCode.replace('MODULE:', '')}`
-                          : inv.plan?.name || 'Paket Lisensi DigiSuite'}
+                          : inv.plan?.name || 'Paket Lisensi DigitaSuite'}
                       </TableCell>
                       <TableCell className="text-xs font-mono">
                         {new Date(inv.createdAt).toLocaleDateString('id-ID')}
@@ -1180,7 +1195,7 @@ export default function SubscriptionsPage() {
               <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400" /> Informasi Penting Pembatalan SaaS:
             </p>
             <p className="text-amber-800 dark:text-amber-300/90 leading-relaxed">
-              Jika Anda membatalkan subskripsi, perpanjangan otomatis lisensi akan di-nonaktifkan. Anda <strong className="font-bold text-amber-950 dark:text-amber-100">tetap dapat mengakses seluruh fitur DigiSuite</strong> sampai akhir periode tagihan yang sudah Anda bayar ({currentSub?.currentPeriodEnd ? new Date(currentSub.currentPeriodEnd).toLocaleDateString('id-ID') : '—'}).
+              Jika Anda membatalkan subskripsi, perpanjangan otomatis lisensi akan di-nonaktifkan. Anda <strong className="font-bold text-amber-950 dark:text-amber-100">tetap dapat mengakses seluruh fitur DigitaSuite</strong> sampai akhir periode tagihan yang sudah Anda bayar ({currentSub?.currentPeriodEnd ? new Date(currentSub.currentPeriodEnd).toLocaleDateString('id-ID') : '—'}).
             </p>
           </div>
 

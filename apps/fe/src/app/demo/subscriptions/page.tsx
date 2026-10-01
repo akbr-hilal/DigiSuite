@@ -19,7 +19,7 @@ export default function DemoSubscriptions() {
       <div>
         <h1 className="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2">
           <Sparkles className="w-6 h-6 text-[#FF6B00]" />
-          DigiSuite Module Store (Mode Demo Interaktif)
+          DigitaSuite Module Store (Mode Demo Interaktif)
         </h1>
         <p className="text-xs text-slate-500 dark:text-slate-400">
           Uji coba aktivasi dan nonaktifkan modul secara dinamis untuk melihat dampaknya pada akses tim.

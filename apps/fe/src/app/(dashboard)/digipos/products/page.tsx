@@ -414,7 +414,7 @@ export default function PosProductsPage() {
     const ws = XLSX.utils.aoa_to_sheet(templateData);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Template Import Produk');
-    XLSX.writeFile(wb, 'Template_Import_Produk_DigiSuite.xlsx');
+    XLSX.writeFile(wb, 'Template_Import_Produk_DigitaSuite.xlsx');
   };
 
   const handleCloseImportModal = () => {
@@ -754,7 +754,7 @@ export default function PosProductsPage() {
             <EmptyState
               icon={Layers}
               title="Belum Ada Kategori Terdaftar"
-              description="Buat kategori produk untuk mengelompokkan menu di laci kasir DigiPoS."
+              description="Buat kategori produk untuk mengelompokkan menu di laci kasir DigitaPoS."
               actionLabel="Tambah Kategori Baru"
               onAction={handleOpenAddCategory}
             />
@@ -1299,7 +1299,7 @@ export default function PosProductsPage() {
             </p>
           </div>
           <p className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
-            Apakah Anda yakin ingin menghapus grup modifier ini dari sistem kasir DigiPoS?
+            Apakah Anda yakin ingin menghapus grup modifier ini dari sistem kasir DigitaPoS?
           </p>
           <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
             <Button variant="secondary" size="sm" onClick={() => setDeleteModifierTarget(null)}>
@@ -1412,7 +1412,7 @@ export default function PosProductsPage() {
               <FileSpreadsheet className="w-4 h-4 text-amber-600 dark:text-amber-400" /> Petunjuk Import Produk & Stok Massal:
             </p>
             <ul className="list-disc list-inside space-y-1 opacity-90">
-              <li>Gunakan <strong>Template Excel Resmi DigiSuite</strong> untuk memastikan format kolom sesuai.</li>
+              <li>Gunakan <strong>Template Excel Resmi DigitaSuite</strong> untuk memastikan format kolom sesuai.</li>
               <li>Jika nama Kategori belum ada, sistem akan <strong>otomatis membuatkan Kategori baru</strong>.</li>
               <li>Jumlah <strong>Stok Awal</strong> akan otomatis didaftarkan ke persediaan modul <strong>DigiStock</strong>.</li>
             </ul>
@@ -1578,7 +1578,7 @@ export default function PosProductsPage() {
             </p>
           </div>
           <p className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
-            Apakah Anda yakin ingin menghapus produk ini dari katalog kasir DigiPoS?
+            Apakah Anda yakin ingin menghapus produk ini dari katalog kasir DigitaPoS?
           </p>
           <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
             <Button variant="secondary" size="sm" onClick={() => setDeleteProductTarget(null)}>
@@ -1612,7 +1612,7 @@ export default function PosProductsPage() {
             </p>
           </div>
           <p className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
-            Apakah Anda yakin ingin menghapus kategori ini dari kasir DigiPoS?
+            Apakah Anda yakin ingin menghapus kategori ini dari kasir DigitaPoS?
           </p>
           <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
             <Button variant="secondary" size="sm" onClick={() => setDeleteCategoryTarget(null)}>

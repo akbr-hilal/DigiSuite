@@ -11,7 +11,7 @@ export class SubscriptionPlanController {
   constructor(private readonly planService: SubscriptionPlanService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Mendapatkan daftar paket subskripsi aktif (Tenant DigiSuite Store)' })
+  @ApiOperation({ summary: 'Mendapatkan daftar paket subskripsi aktif (Tenant DigitaSuite Store)' })
   getActivePlans() {
     return this.planService.getActivePlans();
   }

@@ -164,7 +164,7 @@ export default function SuperAdminPromoCouponsPage() {
             Manajemen Kode Promo & Voucher Diskon
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Buat voucher promosi, diskon persentase/nominal, kuota penggunaan, & masa berlaku voucher subskripsi DigiSuite.
+            Buat voucher promosi, diskon persentase/nominal, kuota penggunaan, & masa berlaku voucher subskripsi DigitaSuite.
           </p>
         </div>
 
@@ -337,7 +337,7 @@ export default function SuperAdminPromoCouponsPage() {
                     type="text"
                     required
                     disabled={!!editingCoupon}
-                    placeholder="DIGISUITE2026"
+                    placeholder="DIGITASUITE2026"
                     value={formCode}
                     onChange={(e) => setFormCode(e.target.value.toUpperCase())}
                     className="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-amber-300 font-mono focus:outline-none focus:border-rose-500 disabled:opacity-50"

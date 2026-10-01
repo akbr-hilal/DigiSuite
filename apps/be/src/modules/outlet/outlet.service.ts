@@ -38,7 +38,7 @@ export class OutletService {
 
     if (currentCount >= maxOutlets) {
       throw new BadRequestException(
-        `Gagal menambah cabang. Kuota cabang Anda telah mencapai batas maksimal (${maxOutlets} Outlet). Silakan upgrade paket subskripsi Anda di DigiSuite Store.`
+        `Gagal menambah cabang. Kuota cabang Anda telah mencapai batas maksimal (${maxOutlets} Outlet). Silakan upgrade paket subskripsi Anda di DigitaSuite Store.`
       );
     }
 

@@ -15,8 +15,8 @@ export function WelcomeTrialModal() {
 
   useEffect(() => {
     if (user && user.role === 'OWNER') {
-      const storageKey = `digisuite_trial_modal_seen_${user.id}`;
-      const hasSeen = localStorage.getItem(storageKey);
+      const storageKey = `digitasuite_trial_modal_seen_${user.id}`;
+      const hasSeen = localStorage.getItem(storageKey) || localStorage.getItem(`digisuite_trial_modal_seen_${user.id}`);
       if (!hasSeen) {
         subscriptionApi
           .getCurrentSubscription()
@@ -40,7 +40,7 @@ export function WelcomeTrialModal() {
 
   const handleDismiss = () => {
     if (user) {
-      localStorage.setItem(`digisuite_trial_modal_seen_${user.id}`, 'true');
+      localStorage.setItem(`digitasuite_trial_modal_seen_${user.id}`, 'true');
     }
     setIsOpen(false);
   };
@@ -61,7 +61,7 @@ export function WelcomeTrialModal() {
             🎉 Aktivasi Berhasil
           </span>
           <h2 className="text-xl font-black text-slate-900 dark:text-white">
-            Selamat Datang di DigiSuite!
+            Selamat Datang di DigitaSuite!
           </h2>
           <p className="text-xs text-slate-600 dark:text-slate-400 max-w-sm mx-auto leading-relaxed">
             Paket <strong className="text-slate-900 dark:text-white">Free Trial {trialDays} Hari</strong> Anda telah resmi aktif untuk akun usaha <strong className="text-[#0093E5]">{user.tenantName}</strong>.

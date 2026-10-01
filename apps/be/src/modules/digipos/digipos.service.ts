@@ -1536,7 +1536,7 @@ export class DigiPosService {
 
     const worksheet = XLSX.utils.aoa_to_sheet(headers);
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Template Import DigiSuite');
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Template Import DigitaSuite');
 
     return XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
   }

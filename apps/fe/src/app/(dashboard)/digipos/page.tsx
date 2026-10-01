@@ -165,7 +165,7 @@ export default function DigiPosDashboardPage() {
         <div className="space-y-2">
           <h2 className="text-xl font-black text-slate-900 dark:text-white">Akses Modul Dibatasi (RBAC)</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-md mx-auto">
-            Akun Anda tidak memiliki penugasan izin untuk mengakses modul <strong>DigiPoS (Kasir Cloud)</strong>. Silakan hubungi Owner toko Anda untuk mengatur penugasan modul.
+            Akun Anda tidak memiliki penugasan izin untuk mengakses modul <strong>DigitaPoS (Kasir Cloud)</strong>. Silakan hubungi Owner toko Anda untuk mengatur penugasan modul.
           </p>
         </div>
         <div className="pt-2 flex justify-center gap-3">
@@ -187,7 +187,7 @@ export default function DigiPosDashboardPage() {
         title={
           <span className="flex items-center gap-2">
             <ShoppingBag className="w-6 h-6 text-[#0093E5]" />
-            DigiPoS - Kasir Cloud AI & Point of Sale
+            DigitaPoS - Kasir Cloud AI & Point of Sale
           </span>
         }
         description={

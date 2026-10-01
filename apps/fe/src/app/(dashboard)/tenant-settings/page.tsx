@@ -82,7 +82,7 @@ export default function TenantSettingsPage() {
   const [approvedByTitle, setApprovedByTitle] = useState('Owner / Penanggung Jawab');
   const [approvedByName, setApprovedByName] = useState(user?.name || 'Pemilik Usaha');
   const [footerNotes, setFooterNotes] = useState(
-    'Dokumen ini dicetak otomatis melalui sistem DigiSuite Enterprise Cloud Platform dan sah secara internal operasional.'
+    'Dokumen ini dicetak otomatis melalui sistem DigitaSuite Enterprise Cloud Platform dan sah secara internal operasional.'
   );
 
   // Dynamic Categories from Backend DB
@@ -147,7 +147,7 @@ export default function TenantSettingsPage() {
           setApprovedByName(rs.approvedByName || profileData.ownerName || user?.name || 'Pemilik Usaha');
           setFooterNotes(
             rs.footerNotes ||
-              'Dokumen ini dicetak otomatis melalui sistem DigiSuite Enterprise Cloud Platform dan sah secara internal operasional.'
+              'Dokumen ini dicetak otomatis melalui sistem DigitaSuite Enterprise Cloud Platform dan sah secara internal operasional.'
           );
         } else {
           setCompanyHeaderName(profileData.name || '');
@@ -348,7 +348,7 @@ export default function TenantSettingsPage() {
               <Store className="w-4 h-4 text-amber-500" /> Daftar Cabang / Outlet Operasional Usaha
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Cabang aktif digunakan sebagai konteks data di modul DigiPoS, DigiStock, & CashDigi.
+              Cabang aktif digunakan sebagai konteks data di modul DigitaPoS, DigitaStock, & DigitaCash.
             </p>
           </div>
 

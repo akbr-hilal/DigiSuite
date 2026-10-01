@@ -106,7 +106,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
       <div className="min-h-screen bg-slate-950 flex items-center justify-center text-white font-mono text-xs">
         <div className="flex items-center gap-3">
           <span className="w-3 h-3 rounded-full bg-[#0093E5] animate-ping" />
-          <span>Memverifikasi Sesi Otentikasi DigiSuite...</span>
+          <span>Memverifikasi Sesi Otentikasi DigitaSuite...</span>
         </div>
       </div>
     );

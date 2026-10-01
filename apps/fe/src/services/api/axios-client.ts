@@ -82,7 +82,7 @@ apiClient.interceptors.response.use(
       (Array.isArray(error.response?.data?.message)
         ? error.response?.data?.message.join(', ')
         : error.message) ||
-      'Terjadi kesalahan koneksi ke server DigiSuite.';
+      'Terjadi kesalahan koneksi ke server DigitaSuite.';
 
     return Promise.reject(new Error(Array.isArray(message) ? message.join(', ') : message));
   }

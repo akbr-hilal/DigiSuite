@@ -16,7 +16,7 @@ export interface DigiModuleDefinition {
 export const DIGI_SUITE_MODULES: DigiModuleDefinition[] = [
   {
     code: 'CASHDIGI',
-    name: 'CashDigi',
+    name: 'DigitaCash',
     description: 'Bot Pencatatan Keuangan WhatsApp, Ledger & OCR Nota AI',
     iconName: 'Wallet',
     href: '/cashdigi',
@@ -27,7 +27,7 @@ export const DIGI_SUITE_MODULES: DigiModuleDefinition[] = [
   },
   {
     code: 'DIGIPOS',
-    name: 'DigiPoS',
+    name: 'DigitaPoS',
     description: 'Sistem Kasir & Point of Sale Terintegrasi WhatsApp',
     iconName: 'ShoppingBag',
     href: '/digipos',
@@ -38,7 +38,7 @@ export const DIGI_SUITE_MODULES: DigiModuleDefinition[] = [
   },
   {
     code: 'DIGISTOCK',
-    name: 'DigiStock',
+    name: 'DigitaStock',
     description: 'Manajemen Stok Real-Time, Gudang & Multi-Cabang',
     iconName: 'Warehouse',
     href: '/digistock',
@@ -50,7 +50,7 @@ export const DIGI_SUITE_MODULES: DigiModuleDefinition[] = [
   // Plug-and-Play Future Modules
   {
     code: 'DIGICRM',
-    name: 'DigiCRM',
+    name: 'DigitaCRM',
     description: 'Manajemen Pelanggan, Leads & WhatsApp Automation',
     iconName: 'Users',
     href: '/digicrm',
@@ -61,7 +61,7 @@ export const DIGI_SUITE_MODULES: DigiModuleDefinition[] = [
   },
   {
     code: 'DIGITAX',
-    name: 'DigiTax',
+    name: 'DigitaTax',
     description: 'Perhitungan Pajak Bisnis & Integrasi E-Faktur',
     iconName: 'FileText',
     href: '/digitax',
@@ -72,7 +72,7 @@ export const DIGI_SUITE_MODULES: DigiModuleDefinition[] = [
   },
   {
     code: 'DIGIHR',
-    name: 'DigiHR',
+    name: 'DigitaHR',
     description: 'Manajemen Karyawan, Payroll & Presensi',
     iconName: 'UserCheck',
     href: '/digihr',

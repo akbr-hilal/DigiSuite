@@ -184,7 +184,7 @@ export default function TenantSupportPage() {
 
         <div className="flex items-center gap-3">
           <a
-            href="https://wa.me/6281234567890?text=Halo%20DigiSuite%2C%20saya%20butuh%20bantuan%20untuk%20toko%20saya"
+            href="https://wa.me/6281234567890?text=Halo%20DigitaSuite%2C%20saya%20butuh%20bantuan%20untuk%20toko%20saya"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -340,7 +340,7 @@ export default function TenantSupportPage() {
             <textarea
               rows={4}
               required
-              placeholder="Tuliskan secara jelas kronologi masalah yang dialami di modul DigiSuite..."
+              placeholder="Tuliskan secara jelas kronologi masalah yang dialami di modul DigitaSuite..."
               value={formDescription}
               onChange={(e) => setFormDescription(e.target.value)}
               className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#0093E5] leading-relaxed"

@@ -497,7 +497,7 @@ export class AuthService {
         action: 'USER_LOGIN',
         moduleCode: 'AUTH',
         ipAddress: ipAddress || '127.0.0.1',
-        details: `Pengguna '${user.name || user.email}' (${user.role}) berhasil masuk (login) ke platform DigiSuite.`,
+        details: `Pengguna '${user.name || user.email}' (${user.role}) berhasil masuk (login) ke platform DigitaSuite.`,
       });
       await this.auditLogRepository.save(auditEntry);
     } catch (err: any) {
@@ -707,7 +707,7 @@ export class AuthService {
 
     return {
       success: true,
-      message: 'Email Anda berhasil diverifikasi! Selamat datang di DigiSuite.',
+      message: 'Email Anda berhasil diverifikasi! Selamat datang di DigitaSuite.',
       accessToken,
       refreshToken,
       user: {

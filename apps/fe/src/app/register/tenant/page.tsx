@@ -106,7 +106,7 @@ function TenantSetupContent() {
         router.push('/dashboard');
       }
     } catch (err: any) {
-      setErrorMessage(err.message || 'Gagal terhubung ke server DigiSuite.');
+      setErrorMessage(err.message || 'Gagal terhubung ke server DigitaSuite.');
     } finally {
       setIsLoading(false);
     }
@@ -120,7 +120,7 @@ function TenantSetupContent() {
           <div className="flex justify-center">
             <Image
               src="/logo/logo-digisuite.png"
-              alt="DigiSuite Logo"
+              alt="DigitaSuite Logo"
               width={160}
               height={45}
               className="h-10 w-auto object-contain brightness-0 invert"
@@ -131,7 +131,7 @@ function TenantSetupContent() {
             <Building className="w-3.5 h-3.5" /> Langkah 2: Profil Perusahaan / Usaha Tenant
           </div>
           <p className="text-xs text-slate-400">
-            Lengkapi data usaha & identifier slug URL unik untuk mengaktifkan modul DigiSuite.
+            Lengkapi data usaha & identifier slug URL unik untuk mengaktifkan modul DigitaSuite.
           </p>
         </div>
 

@@ -181,7 +181,7 @@ export class SubscriptionService implements OnModuleInit {
         dto.billingCycle === "YEARLY"
           ? Number(targetModule.priceIdrMonthly) * 10 // 2 months free for yearly
           : Number(targetModule.priceIdrMonthly);
-      itemName = `Add-on Modul DigiSuite ${targetModule.name}`;
+      itemName = `Add-on Modul DigitaSuite ${targetModule.name}`;
       itemCategory = "Module Add-on";
     } else {
       const code = dto.planCode || "STARTER";

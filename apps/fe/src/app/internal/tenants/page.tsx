@@ -819,7 +819,7 @@ export default function SuperAdminTenantsPage() {
           </div>
 
           <p className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
-            Apakah Anda yakin ingin mengosongkan seluruh data tenant di platform DigiSuite?
+            Apakah Anda yakin ingin mengosongkan seluruh data tenant di platform DigitaSuite?
           </p>
 
           <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">

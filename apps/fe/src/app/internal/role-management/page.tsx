@@ -227,7 +227,7 @@ export default function SuperAdminRoleManagementPage() {
             Manajemen Role & Matriks Izin Global (Dynamic RBAC Manifest)
           </span>
         }
-        description="Tata kelola master role terpusat sistem DigiSuite. Matriks izin terhubung secara dinamis dengan Katalog Modul."
+        description="Tata kelola master role terpusat sistem DigitaSuite. Matriks izin terhubung secara dinamis dengan Katalog Modul."
         action={
           <Button
             variant="gradient-tenant"

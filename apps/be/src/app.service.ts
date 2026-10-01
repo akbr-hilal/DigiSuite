@@ -4,7 +4,7 @@ import { Injectable } from '@nestjs/common';
 export class AppService {
   getRoot() {
     return {
-      name: 'DIGISUITE API',
+      name: 'DIGITASUITE API',
       version: '1.0',
       description:
         'Platform Bisnis Moduler Terpadu powered by PT. DigitaLink Global Integration Innovation',

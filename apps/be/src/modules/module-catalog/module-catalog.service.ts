@@ -16,7 +16,7 @@ export class ModuleCatalogService implements OnModuleInit {
     const seedModules = [
       {
         code: 'CASHDIGI',
-        name: 'CashDigi',
+        name: 'DigitaCash',
         subtitle: 'Pembukuan & Keuangan',
         description: 'Pencatatan arus kas, laba rugi otomatis, neraca keuangan, dan invoice supplier.',
         iconName: 'Wallet',
@@ -33,7 +33,7 @@ export class ModuleCatalogService implements OnModuleInit {
       },
       {
         code: 'DIGIPOS',
-        name: 'DigiPoS',
+        name: 'DigitaPoS',
         subtitle: 'Aplikasi Kasir & Penjualan',
         description: 'Mesin kasir digital, cetak struk bluetooth, pembayaran QRIS, & rekap shift harian.',
         iconName: 'ShoppingBag',
@@ -52,7 +52,7 @@ export class ModuleCatalogService implements OnModuleInit {
       },
       {
         code: 'DIGISTOCK',
-        name: 'DigiStock',
+        name: 'DigitaStock',
         subtitle: 'Kontrol Stok & Gudang',
         description: 'Manajemen inventaris produk, multi-gudang, & peringatan otomatis stok menipis.',
         iconName: 'Warehouse',
@@ -69,7 +69,7 @@ export class ModuleCatalogService implements OnModuleInit {
       },
       {
         code: 'DIGICRM',
-        name: 'DigiCRM',
+        name: 'DigitaCRM',
         subtitle: 'Loyalitas Pelanggan & WA Marketing',
         description: 'Database member pelanggan, broadcast promo WhatsApp, & program poin belanja.',
         iconName: 'Users',
@@ -87,7 +87,7 @@ export class ModuleCatalogService implements OnModuleInit {
       },
       {
         code: 'DIGITAX',
-        name: 'DigiTax',
+        name: 'DigitaTax',
         subtitle: 'Perpajakan Usaha & PPN',
         description: 'Kalkulasi otomatis PPh/PPN transaksi usaha & laporan perpajakan terstandar.',
         iconName: 'FileText',
@@ -104,7 +104,7 @@ export class ModuleCatalogService implements OnModuleInit {
       },
       {
         code: 'DIGIHR',
-        name: 'DigiHR',
+        name: 'DigitaHR',
         subtitle: 'Manajemen Karyawan & Payroll',
         description: 'Absensi digital staf toko, pembagian shift kerja, & slip gaji (payroll).',
         iconName: 'HeartHandshake',
@@ -130,6 +130,12 @@ export class ModuleCatalogService implements OnModuleInit {
           this.logger.log(`🌱 [ModuleCatalogSeeder] Modul '${s.name}' (${s.code}) diawali di database.`);
         } else {
           let needsUpdate = false;
+          // Auto-migrate legacy names to Digita prefix if still old
+          const legacyNames = ['CashDigi', 'DigiPoS', 'DigiStock', 'DigiCRM', 'DigiTax', 'DigiHR'];
+          if (legacyNames.includes(existing.name)) {
+            existing.name = s.name;
+            needsUpdate = true;
+          }
           if (existing.sortOrder !== s.sortOrder) {
             existing.sortOrder = s.sortOrder;
             needsUpdate = true;
@@ -144,7 +150,7 @@ export class ModuleCatalogService implements OnModuleInit {
           }
           if (needsUpdate) {
             await this.moduleRepository.save(existing);
-            this.logger.log(`🌱 [ModuleCatalogSeeder] Modul '${s.name}' (${s.code}) diperbarui sortOrder/subtitle/manifest-nya.`);
+            this.logger.log(`🌱 [ModuleCatalogSeeder] Modul '${existing.name}' (${existing.code}) disinkronkan ke versi terbaru.`);
           }
         }
       }

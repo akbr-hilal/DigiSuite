@@ -323,7 +323,7 @@ export function PosThermalReceipt({
               </p>
               <div className="border-t border-dashed border-slate-300 my-1" />
               <p className="text-[7.5px] font-mono text-slate-400 tracking-wider uppercase">
-                DIGISUITE CLOUD POS • POWERED BY DIGITALINK
+                DIGITASUITE CLOUD POS • POWERED BY DIGITALINK
               </p>
             </div>
           </div>
