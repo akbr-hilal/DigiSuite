@@ -12,7 +12,11 @@ export function TableContainer({ children, className = '' }: { children: React.R
 }
 
 export function Table({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <table className={`w-full text-left text-xs ${className}`}>{children}</table>;
+  return (
+    <div className="w-full overflow-x-auto">
+      <table className={`w-full text-left text-xs ${className}`}>{children}</table>
+    </div>
+  );
 }
 
 export function TableHeader({ children, className = '' }: { children: React.ReactNode; className?: string }) {

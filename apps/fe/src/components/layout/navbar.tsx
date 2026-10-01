@@ -9,11 +9,13 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
 import { SelectCombobox, ComboboxOption } from '@/components/ui/select-combobox';
-import { Building, Shield, User } from 'lucide-react';
+import { Building, Shield, User, Menu } from 'lucide-react';
+import { useMobileNavStore } from '@/store/mobile-nav-store';
 
 export function Navbar() {
   const { user } = useAuthStore();
   const { outlets, activeOutlet, setOutlets, setActiveOutlet } = useOutletStore();
+  const { toggleMobileNav } = useMobileNavStore();
 
   const isOwnerOrAdmin = user?.role === 'OWNER' || user?.role === 'ADMIN' || user?.role === 'SUPERADMIN';
   const isBranchLocked = !isOwnerOrAdmin && (user?.role === 'KASIR' || user?.role === 'GUDANG' || !!user?.primaryOutletId);
@@ -92,14 +94,25 @@ export function Navbar() {
   ];
 
   return (
-    <header className="h-16 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur px-6 py-3 flex items-center justify-between sticky top-0 z-20 transition-colors duration-200 shadow-xs">
-      <div className="flex items-center gap-4">
+    <header className="h-16 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur px-3 sm:px-6 py-3 flex items-center justify-between sticky top-0 z-20 transition-colors duration-200 shadow-xs">
+      <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+        {/* Mobile Hamburger Toggle Button */}
+        <button
+          type="button"
+          onClick={toggleMobileNav}
+          className="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:text-[#0093E5] hover:bg-[#0093E5]/10 border border-slate-200 dark:border-slate-800 transition-colors shrink-0"
+          title="Buka Navigasi Menu"
+          aria-label="Buka Navigasi Menu"
+        >
+          <Menu className="w-5 h-5 text-[#0093E5]" />
+        </button>
+
         {/* Tenant Business Name */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 min-w-0 shrink">
           <div className="w-8 h-8 rounded-xl bg-[#0093E5]/10 border border-[#0093E5]/20 flex items-center justify-center shrink-0">
             <Building className="w-4 h-4 text-[#0093E5]" />
           </div>
-          <span className="font-extrabold text-slate-900 dark:text-slate-100 text-sm truncate max-w-[160px] sm:max-w-none">
+          <span className="font-extrabold text-slate-900 dark:text-slate-100 text-xs sm:text-sm truncate max-w-[110px] sm:max-w-[180px] md:max-w-none">
             {user.tenantName}
           </span>
         </div>

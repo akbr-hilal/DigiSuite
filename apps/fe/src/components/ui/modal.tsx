@@ -75,7 +75,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed top-0 left-0 right-0 bottom-0 !mt-0 w-full h-full min-h-screen z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto transition-all animate-fadeIn"
+      className="fixed top-0 left-0 right-0 bottom-0 !mt-0 w-full h-full min-h-screen z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto transition-all animate-fadeIn"
       onMouseDown={(e) => {
         isBackdropMouseDownRef.current = e.target === e.currentTarget;
       }}
@@ -92,7 +92,7 @@ export function Modal({
     >
       <div
         className={cn(
-          'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 w-full text-slate-900 dark:text-white shadow-2xl space-y-6 max-h-[90vh] flex flex-col justify-between transition-all transform animate-scaleUp',
+          'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 w-full text-slate-900 dark:text-white shadow-2xl space-y-4 sm:space-y-6 max-h-[92vh] sm:max-h-[90vh] flex flex-col justify-between transition-all transform animate-scaleUp',
           maxWidthClass,
           className
         )}

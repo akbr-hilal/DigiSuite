@@ -38,7 +38,9 @@ import {
   ArrowUpRight,
   Send,
   ShoppingCart,
+  X,
 } from 'lucide-react';
+import { useMobileNavStore } from '@/store/mobile-nav-store';
 
 const ICON_MAP: Record<string, any> = {
   ShoppingBag,
@@ -56,6 +58,7 @@ export function Sidebar() {
   const pathname = usePathname();
   const { user, refreshToken, logout } = useAuthStore();
   const { activeOutlet } = useOutletStore();
+  const { isOpen, closeMobileNav } = useMobileNavStore();
 
   const [catalogModules, setCatalogModules] = useState(DIGI_SUITE_MODULES);
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -65,6 +68,11 @@ export function Sidebar() {
     CASHDIGI: true,
     DIGISTOCK: true,
   });
+
+  // Auto-close mobile drawer on route navigation
+  useEffect(() => {
+    closeMobileNav();
+  }, [pathname, closeMobileNav]);
 
   // Restore Sidebar Collapsed state from localStorage
   useEffect(() => {
@@ -266,16 +274,28 @@ export function Sidebar() {
   };
 
   return (
-    <aside
-      className={`${
-        isCollapsed ? 'w-20' : 'w-64'
-      } bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col h-screen sticky top-0 transition-all duration-300 ease-in-out shadow-sm z-30 shrink-0 select-none`}
-    >
-      {/* 1. Brand Header with Collapse Toggle */}
-      <div className="p-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0 h-16">
-        {!isCollapsed ? (
-          <>
-            <Link href="/dashboard" className="flex items-center space-x-2 overflow-hidden">
+    <>
+      {/* Mobile Drawer Backdrop Overlay */}
+      {isOpen && (
+        <div
+          className="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 lg:hidden transition-opacity"
+          onClick={closeMobileNav}
+          aria-hidden="true"
+        />
+      )}
+
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 h-full w-72 max-w-[85vw] transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:h-screen lg:shrink-0 ${
+          isOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
+        } ${
+          isCollapsed ? 'lg:w-20' : 'lg:w-64'
+        } bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col select-none`}
+      >
+        {/* 1. Brand Header with Collapse Toggle & Mobile Close */}
+        <div className="p-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0 h-16">
+          {/* Header content: shown on mobile OR on desktop when not collapsed */}
+          <div className={`flex items-center justify-between w-full ${isCollapsed ? 'lg:hidden' : ''}`}>
+            <Link href="/dashboard" onClick={closeMobileNav} className="flex items-center space-x-2 overflow-hidden">
               <Image
                 src="/logo/logo-digisuite.png"
                 alt="DigitaSuite Logo"
@@ -292,31 +312,44 @@ export function Sidebar() {
               <span className="text-[10px] bg-[#0093E5]/10 text-[#0093E5] border border-[#0093E5]/20 px-1.5 py-0.5 rounded font-mono font-bold">
                 v1.0
               </span>
+              {/* Desktop Collapse Button */}
               <button
                 type="button"
                 onClick={toggleCollapse}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                className="hidden lg:flex p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                 title="Ciutkan Sidebar (Collapse)"
                 aria-label="Ciutkan Sidebar"
               >
                 <PanelLeftClose className="w-4 h-4 text-slate-500" />
               </button>
+              {/* Mobile Close Button */}
+              <button
+                type="button"
+                onClick={closeMobileNav}
+                className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                title="Tutup Navigasi"
+                aria-label="Tutup Navigasi"
+              >
+                <X className="w-5 h-5 text-slate-500" />
+              </button>
             </div>
-          </>
-        ) : (
-          <div className="w-full flex items-center justify-center">
-            <button
-              type="button"
-              onClick={toggleCollapse}
-              className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-[#0093E5] hover:bg-[#0093E5]/10 transition-all shadow-sm"
-              title="Bentangkan Sidebar (Expand)"
-              aria-label="Bentangkan Sidebar"
-            >
-              <PanelLeft className="w-5 h-5 text-[#0093E5]" />
-            </button>
           </div>
-        )}
-      </div>
+
+          {/* Desktop Collapsed View Expand Button */}
+          {isCollapsed && (
+            <div className="hidden lg:flex w-full items-center justify-center">
+              <button
+                type="button"
+                onClick={toggleCollapse}
+                className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-[#0093E5] hover:bg-[#0093E5]/10 transition-all shadow-sm"
+                title="Bentangkan Sidebar (Expand)"
+                aria-label="Bentangkan Sidebar"
+              >
+                <PanelLeft className="w-5 h-5 text-[#0093E5]" />
+              </button>
+            </div>
+          )}
+        </div>
 
       {/* 2. Navigation Section (Scrollable Area) */}
       <nav className="flex-1 overflow-y-auto p-3 space-y-4 text-xs">
@@ -622,5 +655,6 @@ export function Sidebar() {
         )}
       </div>
     </aside>
+    </>
   );
 }
