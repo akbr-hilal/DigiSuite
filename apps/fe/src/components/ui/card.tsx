@@ -3,10 +3,13 @@
 import React from 'react';
 
 export function Card({ children, className = '', onClick }: { children: React.ReactNode; className?: string; onClick?: () => void }) {
+  const hasCustomPadding = /\bp-|\bpx-|\bpy-/.test(className);
   return (
     <div
       onClick={onClick}
-      className={`bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4 ${
+      className={`bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm space-y-4 ${
+        hasCustomPadding ? '' : 'p-4 sm:p-6'
+      } ${
         onClick ? 'cursor-pointer hover:border-[#0093E5] transition-all' : ''
       } ${className}`}
     >

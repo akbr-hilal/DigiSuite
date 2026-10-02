@@ -181,7 +181,7 @@ export default function DigiPosDashboardPage() {
   }
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto pb-12">
+    <div className="space-y-4 sm:space-y-6 max-w-7xl mx-auto pb-12 w-full min-w-0">
       {/* Page Header Banner */}
       <PageHeader
         title={

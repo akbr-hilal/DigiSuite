@@ -53,16 +53,16 @@ export function StatCard({
   const trendLabel = typeof trend === 'object' ? trend.value : trend;
 
   return (
-    <Card className={`p-3 sm:p-5 space-y-1.5 sm:space-y-3 relative overflow-hidden ${className}`}>
-      <div className="flex items-center justify-between gap-1">
-        <span className="text-[11px] sm:text-xs font-bold text-slate-500 dark:text-slate-400 truncate">{displayTitle}</span>
+    <Card className={`p-3 sm:p-5 space-y-1.5 sm:space-y-3 relative overflow-hidden w-full min-w-0 ${className}`}>
+      <div className="flex items-center justify-between gap-1 min-w-0">
+        <span className="text-[11px] sm:text-xs font-bold text-slate-500 dark:text-slate-400 truncate min-w-0 flex-1">{displayTitle}</span>
         <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-xl border flex items-center justify-center shrink-0 ${iconBgColor} ${iconTextColor}`}>
           {renderIcon()}
         </div>
       </div>
 
-      <div className="flex items-baseline justify-between gap-1 flex-wrap">
-        <h3 className="text-sm sm:text-xl font-black text-slate-900 dark:text-white tracking-tight truncate">{value}</h3>
+      <div className="flex items-baseline justify-between gap-1 flex-wrap min-w-0">
+        <h3 className="text-xs sm:text-lg lg:text-xl font-black text-slate-900 dark:text-white tracking-tight truncate min-w-0 flex-1">{value}</h3>
         {(trendLabel || change !== undefined) && (
           <span
             className={`text-[9px] sm:text-[10px] font-mono font-bold flex items-center gap-0.5 px-1.5 py-0.5 rounded ${
