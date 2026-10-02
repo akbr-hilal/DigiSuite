@@ -1279,25 +1279,25 @@ export default function PosTerminalPage() {
   if (!user) return null;
 
   return (
-    <div className="space-y-4 max-w-7xl mx-auto pb-12">
+    <div className="space-y-3 sm:space-y-4 max-w-7xl mx-auto pb-20 lg:pb-12">
       {/* Top Navigation & Fast Actions Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-        <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between gap-2 sm:gap-3 p-2.5 sm:p-3 bg-white dark:bg-slate-900 rounded-xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap min-w-0">
           <Link href="/digipos">
             <Button variant="outline" size="xs" leftIcon={<ArrowLeft className="w-3.5 h-3.5" />}>
-              Dashboard POS
+              Dashboard
             </Button>
           </Link>
 
           {isFnB && (
             <Link href="/digipos/tables">
               <Button variant="outline" size="xs" leftIcon={<UtensilsCrossed className="w-3.5 h-3.5 text-[#0093E5]" />}>
-                Meja ({tables.filter((t) => t.status === 'AVAILABLE').length} Kosong)
+                Meja
               </Button>
             </Link>
           )}
 
-          <Link href="/digipos/promos">
+          <Link href="/digipos/promos" className="hidden sm:inline-block">
             <Button variant="outline" size="xs" leftIcon={<Ticket className="w-3.5 h-3.5 text-amber-500" />}>
               Promo
             </Button>
@@ -1311,37 +1311,38 @@ export default function PosTerminalPage() {
             onClick={() => setIsHeldCartsModalOpen(true)}
             className="relative"
           >
-            Antrean Gantung (F7)
+            <span>Antrean</span>
             {heldCarts.length > 0 && (
-              <span className="ml-1.5 px-1.5 py-0.2 text-[10px] font-mono font-bold bg-amber-500 text-white rounded-full">
+              <span className="ml-1 px-1.5 py-0.2 text-[9px] font-mono font-bold bg-amber-500 text-white rounded-full">
                 {heldCarts.length}
               </span>
             )}
           </Button>
 
-          {/* Phase 1: Keyboard Shortcuts Guide Button */}
+          {/* Desktop Only: Keyboard Shortcuts Guide Button */}
           <Button
             variant="ghost"
             size="xs"
             leftIcon={<Keyboard className="w-3.5 h-3.5 text-slate-500" />}
             onClick={() => setIsShortcutsHelpOpen(true)}
+            className="hidden sm:inline-flex"
           >
             Shortcuts (F1)
           </Button>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {isConsolidated ? (
-            <Badge variant="info" icon={<Building className="w-3.5 h-3.5" />}>
-              Mode: Semua Cabang (Konsolidasi)
+            <Badge variant="info" size="sm" icon={<Building className="w-3.5 h-3.5" />}>
+              Semua Cabang
             </Badge>
           ) : activeShift ? (
-            <Badge variant="success" icon={<Clock className="w-3.5 h-3.5" />}>
-              Shift: {activeShift.cashierName || 'Kasir'}
+            <Badge variant="success" size="sm" icon={<Clock className="w-3.5 h-3.5" />}>
+              {activeShift.cashierName || 'Kasir'}
             </Badge>
           ) : (
-            <div className="flex items-center gap-2">
-              <Badge variant="danger" icon={<AlertCircle className="w-3.5 h-3.5" />}>
+            <div className="flex items-center gap-1.5">
+              <Badge variant="danger" size="sm" icon={<AlertCircle className="w-3.5 h-3.5" />}>
                 Shift Terkunci
               </Badge>
               <Link href="/digipos/shifts">
@@ -1395,9 +1396,9 @@ export default function PosTerminalPage() {
         </div>
       ) : (
         /* Regular Single-Outlet POS Terminal Grid Layout */
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-24 lg:pb-0">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 pb-24 lg:pb-0">
         {/* LEFT SECTION: PRODUCT CATALOG & BARCODE SEARCH (8 COLS) */}
-        <div className="lg:col-span-7 xl:col-span-8 space-y-4">
+        <div className="lg:col-span-7 xl:col-span-8 space-y-3 sm:space-y-4">
           {/* Search & Barcode Fast Scanner Input */}
           <div className="relative">
             <SearchInput
@@ -1405,27 +1406,27 @@ export default function PosTerminalPage() {
               ref={searchInputRef}
               value={searchQuery}
               onChange={(val) => setSearchQuery(val)}
-              placeholder="Scan Barcode / Cari nama produk POS / SKU... (Tekan F2)"
+              placeholder="Scan Barcode / Cari nama produk POS / SKU..."
             />
             <div className="absolute right-3 top-2.5 flex items-center gap-1.5 pointer-events-none text-slate-400">
               <Barcode className="w-4 h-4" />
-              <span className="text-[10px] font-mono uppercase bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">
+              <span className="hidden sm:inline-block text-[10px] font-mono uppercase bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">
                 Auto-Scan
               </span>
             </div>
           </div>
 
           {/* Category Filter Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar w-full max-w-full">
+          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 no-scrollbar w-full max-w-full">
             <button
               onClick={() => setSelectedCategory(null)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                 selectedCategory === null
                   ? 'bg-gradient-to-r from-[#00507C] to-[#0093E5] text-white shadow-sm'
                   : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              Semua Kategori ({products.length})
+              Semua ({products.length})
             </button>
             {categories.map((cat) => {
               const catItemCount = products.filter((p) => p.categoryId === cat.id).length;
@@ -1433,7 +1434,7 @@ export default function PosTerminalPage() {
                 <button
                   key={cat.id}
                   onClick={() => setSelectedCategory(cat.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                     selectedCategory === cat.id
                       ? 'bg-gradient-to-r from-[#00507C] to-[#0093E5] text-white shadow-sm'
                       : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -1447,13 +1448,13 @@ export default function PosTerminalPage() {
 
           {/* Product Grid */}
           {isLoading ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4">
               {[...Array(8)].map((_, i) => (
-                <div key={i} className="h-36 rounded-2xl bg-slate-100 dark:bg-slate-900 animate-pulse border border-slate-200 dark:border-slate-800" />
+                <div key={i} className="h-28 sm:h-36 rounded-xl sm:rounded-2xl bg-slate-100 dark:bg-slate-900 animate-pulse border border-slate-200 dark:border-slate-800" />
               ))}
             </div>
           ) : filteredProducts.length > 0 ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4">
               {filteredProducts.map((prod) => {
                 const hasModifiers = prod.modifierGroups && prod.modifierGroups.length > 0;
                 const availableStock = Number(prod.stock || 0);
@@ -1463,7 +1464,7 @@ export default function PosTerminalPage() {
                   <div
                     key={prod.id}
                     onClick={() => handleProductCardClick(prod)}
-                    className={`p-3.5 rounded-2xl border transition-all flex flex-col justify-between group relative overflow-hidden ${
+                    className={`p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border transition-all flex flex-col justify-between group relative overflow-hidden ${
                       isOutOfStock
                         ? 'bg-slate-50/80 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800/80 opacity-60 cursor-pointer hover:border-red-400/50'
                         : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-[#0093E5]/60 dark:hover:border-[#0093E5]/60 hover:shadow-md cursor-pointer'
@@ -1471,21 +1472,21 @@ export default function PosTerminalPage() {
                   >
                     <div className="absolute top-2 right-2 flex items-center gap-1">
                       {isOutOfStock ? (
-                        <span className="inline-flex items-center gap-0.5 text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20 shadow-xs">
+                        <span className="inline-flex items-center gap-0.5 text-[8px] sm:text-[9px] font-bold px-1.5 py-0.5 rounded bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20 shadow-xs">
                           Habis
                         </span>
                       ) : hasModifiers ? (
-                        <span className="inline-flex items-center gap-0.5 text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 shadow-xs">
+                        <span className="inline-flex items-center gap-0.5 text-[8px] sm:text-[9px] font-bold px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 shadow-xs">
                           <Sparkles className="w-2.5 h-2.5" />
                           Varian
                         </span>
                       ) : null}
                     </div>
 
-                    <div className="space-y-1 pr-12">
-                      {prod.sku && <p className="text-[10px] font-mono text-slate-400 truncate">{prod.sku}</p>}
+                    <div className="space-y-0.5 sm:space-y-1 pr-10 sm:pr-12">
+                      {prod.sku && <p className="text-[9px] sm:text-[10px] font-mono text-slate-400 truncate">{prod.sku}</p>}
                       <h4
-                        className={`font-extrabold text-xs transition-colors line-clamp-2 leading-snug ${
+                        className={`font-extrabold text-[11px] sm:text-xs transition-colors line-clamp-2 leading-tight ${
                           isOutOfStock
                             ? 'text-slate-500 dark:text-slate-400'
                             : 'text-slate-900 dark:text-white group-hover:text-[#0093E5]'
@@ -1495,20 +1496,20 @@ export default function PosTerminalPage() {
                       </h4>
                     </div>
 
-                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between mt-2">
+                    <div className="pt-2 sm:pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-baseline justify-between mt-2 gap-1">
                       <span
-                        className={`font-mono font-black text-xs ${
+                        className={`font-mono font-black text-xs sm:text-sm ${
                           isOutOfStock ? 'text-slate-400 line-through' : 'text-[#0093E5]'
                         }`}
                       >
                         Rp {Number(prod.price).toLocaleString('id-ID')}
                       </span>
                       <span
-                        className={`text-[10px] font-mono ${
+                        className={`text-[9px] sm:text-[10px] font-mono shrink-0 ${
                           isOutOfStock ? 'text-red-500 font-bold' : 'text-slate-400'
                         }`}
                       >
-                        Stok: {prod.stock}
+                        {prod.stock} {prod.unit || ''}
                       </span>
                     </div>
                   </div>

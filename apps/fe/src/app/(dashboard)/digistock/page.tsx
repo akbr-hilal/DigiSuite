@@ -68,6 +68,8 @@ import {
   Info,
   ExternalLink,
   TrendingUp,
+  Layers,
+  ChevronDown,
 } from 'lucide-react';
 import { StockAnalyticsView } from '@/components/digistock/stock-analytics-view';
 
@@ -118,6 +120,21 @@ export default function DigiStockModulePage() {
       setActiveTab(queryTab);
     }
   }, [queryTab]);
+
+  // Mobile Tab Dropdown ("Kotak Nyusun") State (< 1280px / xl:hidden)
+  const [isMobileStockMenuOpen, setIsMobileStockMenuOpen] = useState(false);
+  const stockMenuDropdownRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdown on click outside
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (stockMenuDropdownRef.current && !stockMenuDropdownRef.current.contains(e.target as Node)) {
+        setIsMobileStockMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   // ---------------------------------------------------------------------------
   // Tab 1: ITEMS (Persediaan Cabang) State
@@ -1282,67 +1299,161 @@ export default function DigiStockModulePage() {
       </div>
 
       {/* Main Tabs Navigation */}
-      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2 overflow-x-auto no-scrollbar w-full max-w-full text-xs font-bold">
-        <button
-          onClick={() => setActiveTab('ITEMS')}
-          className={`px-4 py-2.5 rounded-2xl flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-            activeTab === 'ITEMS'
-              ? 'bg-purple-600 text-white shadow-md'
-              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-          }`}
-        >
-          <Package className="w-4 h-4" /> Persediaan Stok Cabang
-        </button>
+      {(() => {
+        const pendingTransfersCount = transfers.filter((t) => t.status === 'PENDING' || t.status === 'IN_TRANSIT').length;
 
-        <button
-          onClick={() => setActiveTab('TRANSFERS')}
-          className={`px-4 py-2.5 rounded-2xl flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-            activeTab === 'TRANSFERS'
-              ? 'bg-purple-600 text-white shadow-md'
-              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-          }`}
-        >
-          <ArrowLeftRight className="w-4 h-4" /> Transfer Antar Cabang
-          {transfers.filter((t) => t.status === 'PENDING' || t.status === 'IN_TRANSIT').length > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-500 text-white">
-              {transfers.filter((t) => t.status === 'PENDING' || t.status === 'IN_TRANSIT').length}
-            </span>
-          )}
-        </button>
+        const stockTabs = [
+          {
+            key: 'ITEMS' as const,
+            label: 'Persediaan Stok Cabang',
+            icon: Package,
+          },
+          {
+            key: 'TRANSFERS' as const,
+            label: 'Transfer Antar Cabang',
+            icon: ArrowLeftRight,
+            badge: pendingTransfersCount > 0 ? pendingTransfersCount : undefined,
+          },
+          {
+            key: 'PURCHASE_ORDERS' as const,
+            label: 'Pemasok & Pengadaan PO',
+            icon: Truck,
+          },
+          {
+            key: 'MOVEMENTS' as const,
+            label: 'Riwayat Kartu Stok',
+            icon: History,
+          },
+          {
+            key: 'ANALYTICS' as const,
+            label: 'Analisis Pergerakan & SLA PO',
+            icon: TrendingUp,
+          },
+        ];
 
-        <button
-          onClick={() => setActiveTab('PURCHASE_ORDERS')}
-          className={`px-4 py-2.5 rounded-2xl flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-            activeTab === 'PURCHASE_ORDERS'
-              ? 'bg-purple-600 text-white shadow-md'
-              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-          }`}
-        >
-          <Truck className="w-4 h-4" /> Pemasok & Pengadaan PO
-        </button>
+        const currentActiveTabObj = stockTabs.find((t) => t.key === activeTab) || stockTabs[0];
+        const ActiveTabIcon = currentActiveTabObj.icon;
 
-        <button
-          onClick={() => setActiveTab('MOVEMENTS')}
-          className={`px-4 py-2.5 rounded-2xl flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-            activeTab === 'MOVEMENTS'
-              ? 'bg-purple-600 text-white shadow-md'
-              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-          }`}
-        >
-          <History className="w-4 h-4" /> Riwayat Kartu Stok
-        </button>
+        return (
+          <>
+            {/* 1. DESKTOP VIEW (>= 1280px / xl): Tab Navigasi Lengkap Sejajar seperti semula TANPA tombol kotak nyusun */}
+            <div className="hidden xl:flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2 overflow-x-auto no-scrollbar w-full max-w-full text-xs font-bold">
+              {stockTabs.map((item) => {
+                const TabIcon = item.icon;
+                const isActive = activeTab === item.key;
+                return (
+                  <button
+                    key={item.key}
+                    onClick={() => setActiveTab(item.key)}
+                    className={`px-4 py-2.5 rounded-2xl flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                      isActive
+                        ? 'bg-purple-600 text-white shadow-md'
+                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <TabIcon className="w-4 h-4" /> {item.label}
+                    {item.badge !== undefined && (
+                      <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-500 text-white font-bold">
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
 
-        <button
-          onClick={() => setActiveTab('ANALYTICS')}
-          className={`px-4 py-2.5 rounded-2xl flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-            activeTab === 'ANALYTICS'
-              ? 'bg-purple-600 text-white shadow-md'
-              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-          }`}
-        >
-          <TrendingUp className="w-4 h-4" /> Analisis Pergerakan & SLA PO
-        </button>
-      </div>
+            {/* 2. MOBILE & TABLET VIEW (< 1280px / xl:hidden):
+                Hanya menampilkan tab aktif di sebelah kiri, dan tombol 'kotak nyusun' di sebelah kanan untuk mengganti tab */}
+            <div ref={stockMenuDropdownRef} className="relative xl:hidden w-full">
+              <div className="flex items-center justify-between p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm w-full gap-2">
+                {/* Active Tab Pill (Dapat ditekan langsung untuk membuka pilihan tab) */}
+                <button
+                  type="button"
+                  onClick={() => setIsMobileStockMenuOpen(!isMobileStockMenuOpen)}
+                  className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-purple-600 text-white shadow-sm min-w-0 text-left transition-all hover:opacity-95 cursor-pointer flex-1"
+                >
+                  <ActiveTabIcon className="w-4 h-4 shrink-0 text-white" />
+                  <span className="text-xs font-bold truncate">{currentActiveTabObj.label}</span>
+                  {currentActiveTabObj.badge !== undefined && (
+                    <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-500 text-white font-bold shrink-0">
+                      {currentActiveTabObj.badge}
+                    </span>
+                  )}
+                  <span className="text-[10px] bg-white/20 text-white px-1.5 py-0.5 rounded-full font-semibold ml-auto shrink-0">
+                    Aktif
+                  </span>
+                </button>
+
+                {/* Kotak Nyusun Button */}
+                <button
+                  type="button"
+                  onClick={() => setIsMobileStockMenuOpen(!isMobileStockMenuOpen)}
+                  className={`p-2.5 rounded-xl border transition-all cursor-pointer flex items-center justify-center gap-1 shrink-0 ${
+                    isMobileStockMenuOpen
+                      ? 'bg-purple-600 text-white border-purple-600 shadow-md'
+                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-purple-600 hover:border-purple-600 shadow-sm'
+                  }`}
+                  title="Ganti Tab Menu Stok"
+                  aria-label="Ganti Tab Menu Stok"
+                >
+                  <Layers className="w-4 h-4" />
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isMobileStockMenuOpen ? 'rotate-180' : ''}`} />
+                </button>
+              </div>
+
+              {/* Dropdown Menu when Kotak Nyusun is clicked */}
+              {isMobileStockMenuOpen && (
+                <div className="absolute left-0 right-0 top-full mt-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl z-50 p-2 space-y-1 animate-in fade-in zoom-in-95 duration-150">
+                  <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-slate-100 dark:border-slate-800/80 mb-1">
+                    <span className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                      <Layers className="w-3.5 h-3.5 text-purple-600" /> Pilih Halaman Menu Stok
+                    </span>
+                    <span className="text-[10px] text-slate-400 font-mono">
+                      {stockTabs.length} Tab
+                    </span>
+                  </div>
+                  {stockTabs.map((item) => {
+                    const TabIcon = item.icon;
+                    const isActive = activeTab === item.key;
+                    return (
+                      <button
+                        key={item.key}
+                        type="button"
+                        onClick={() => {
+                          setActiveTab(item.key);
+                          setIsMobileStockMenuOpen(false);
+                        }}
+                        className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                          isActive
+                            ? 'bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 font-bold border border-purple-200 dark:border-purple-500/20'
+                            : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5 truncate mr-2">
+                          <TabIcon className={`w-4 h-4 shrink-0 ${isActive ? 'text-purple-600 dark:text-purple-400' : 'text-slate-500'}`} />
+                          <span className="truncate">{item.label}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {item.badge !== undefined && (
+                            <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-500 text-white font-bold">
+                              {item.badge}
+                            </span>
+                          )}
+                          {isActive && (
+                            <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400 bg-purple-100 dark:bg-purple-900/40 px-2 py-0.5 rounded-full">
+                              Sedang Aktif
+                            </span>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </>
+        );
+      })()}
 
       {/* ========================================================================= */}
       {/* TAB 1: PERSEDIAAN STOK CABANG */}

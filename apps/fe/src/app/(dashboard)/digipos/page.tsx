@@ -255,7 +255,7 @@ export default function DigiPosDashboardPage() {
       ) : (
         <>
           {/* Metric Cards Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
             <StatCard
               title="Total Omset Penjualan"
               value={`Rp ${(metrics.totalOmset || 0).toLocaleString('id-ID')}`}
@@ -265,220 +265,292 @@ export default function DigiPosDashboardPage() {
               subtext="Hari ini"
             />
 
-        <StatCard
-          title="Total Transaksi Kasir"
-          value={`${metrics.totalOrders || 0} Trx`}
-          icon={<Receipt className="w-5 h-5 text-[#0093E5]" />}
-          change={8.2}
-          changeType="increase"
-          subtext="Transaksi completed"
-        />
+            <StatCard
+              title="Total Transaksi Kasir"
+              value={`${metrics.totalOrders || 0} Trx`}
+              icon={<Receipt className="w-5 h-5 text-[#0093E5]" />}
+              change={8.2}
+              changeType="increase"
+              subtext="Transaksi completed"
+            />
 
-        <StatCard
-          title="Katalog Produk POS"
-          value={`${metrics.totalProducts || 0} Item`}
-          icon={<Package className="w-5 h-5 text-amber-500" />}
-          subtext="Produk aktif dijual"
-        />
+            <StatCard
+              title="Katalog Produk POS"
+              value={`${metrics.totalProducts || 0} Item`}
+              icon={<Package className="w-5 h-5 text-amber-500" />}
+              subtext="Produk aktif dijual"
+            />
 
-        <StatCard
-          title="Total Pelanggan"
-          value={`${metrics.totalCustomers || 0} Orang`}
-          icon={<Users className="w-5 h-5 text-purple-500" />}
-          subtext="Pelanggan terdaftar"
-        />
-      </div>
+            <StatCard
+              title="Total Pelanggan"
+              value={`${metrics.totalCustomers || 0} Orang`}
+              icon={<Users className="w-5 h-5 text-purple-500" />}
+              subtext="Pelanggan terdaftar"
+            />
+          </div>
 
-      {/* Quick Action Shortcuts */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <PermissionGuard permission="digipos:checkout">
-          <Card className="p-6 space-y-4 hover:border-[#0093E5]/50 transition-all cursor-pointer">
-            <div className="flex items-center justify-between">
-              <div className="w-10 h-10 rounded-2xl bg-[#0093E5]/10 border border-[#0093E5]/20 text-[#0093E5] flex items-center justify-center font-bold">
-                <ShoppingBag className="w-5 h-5" />
+          {/* Quick Action Shortcuts */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-6">
+            <PermissionGuard permission="digipos:checkout">
+              <Card className="p-4 sm:p-6 space-y-3 sm:space-y-4 hover:border-[#0093E5]/50 transition-all cursor-pointer">
+                <div className="flex items-center justify-between">
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-[#0093E5]/10 border border-[#0093E5]/20 text-[#0093E5] flex items-center justify-center font-bold">
+                    <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
+                  </div>
+                  <Badge variant="info" size="sm">
+                    Real-Time POS
+                  </Badge>
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base">Layar Kasir Terminal</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+                    Buka layar kasir transaksi cepat dengan dukungan pencarian SKU, barcode, dan bayar QRIS.
+                  </p>
+                </div>
+                <Link href="/digipos/terminal" className="inline-block pt-1 sm:pt-2">
+                  <Button variant="outline" size="sm" rightIcon={<ArrowRight className="w-4 h-4" />}>
+                    Buka Kasir Sekarang
+                  </Button>
+                </Link>
+              </Card>
+            </PermissionGuard>
+
+            <PermissionGuard permission="digipos:open_shift">
+              <Card className="p-4 sm:p-6 space-y-3 sm:space-y-4 hover:border-emerald-500/50 transition-all cursor-pointer">
+                <div className="flex items-center justify-between">
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 flex items-center justify-center font-bold">
+                    <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
+                  </div>
+                  <Badge variant="success" size="sm">
+                    Laci Kasir
+                  </Badge>
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base">Manajemen Shift Kasir</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+                    Kelola modal awal laci kasir, rekap selisih uang tunai, dan rekonsiliasi penutupan shift harian.
+                  </p>
+                </div>
+                <Link href="/digipos/shifts" className="inline-block pt-1 sm:pt-2">
+                  <Button variant="outline" size="sm" rightIcon={<ArrowRight className="w-4 h-4" />}>
+                    Kelola Shift Kasir
+                  </Button>
+                </Link>
+              </Card>
+            </PermissionGuard>
+
+            <Card className="p-4 sm:p-6 space-y-3 sm:space-y-4 hover:border-purple-500/50 transition-all cursor-pointer">
+              <div className="flex items-center justify-between">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-500 flex items-center justify-center font-bold">
+                  <Package className="w-4 h-4 sm:w-5 sm:h-5" />
+                </div>
+                <Badge variant="purple" size="sm">
+                  Manajemen Produk
+                </Badge>
               </div>
-              <Badge variant="info" size="sm">
-                Real-Time POS
-              </Badge>
-            </div>
-            <div>
-              <h3 className="font-extrabold text-slate-900 dark:text-white text-base">Layar Kasir Terminal</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Buka layar kasir transaksi cepat dengan dukungan pencarian SKU, barcode, dan bayar QRIS.
-              </p>
-            </div>
-            <Link href="/digipos/terminal" className="inline-block pt-2">
-              <Button variant="outline" size="sm" rightIcon={<ArrowRight className="w-4 h-4" />}>
-                Buka Kasir Sekarang
-              </Button>
-            </Link>
-          </Card>
-        </PermissionGuard>
-
-        <PermissionGuard permission="digipos:open_shift">
-          <Card className="p-6 space-y-4 hover:border-emerald-500/50 transition-all cursor-pointer">
-            <div className="flex items-center justify-between">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 flex items-center justify-center font-bold">
-                <Clock className="w-5 h-5" />
+              <div>
+                <h3 className="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base">Katalog & Stok Kasir</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+                  Atur daftar harga jual, kategori menu, diskon barang, dan variasi opsi rasa/ukuran produk.
+                </p>
               </div>
-              <Badge variant="success" size="sm">
-                Laci Kasir
-              </Badge>
+              <Link href="/digipos/products" className="inline-block pt-1 sm:pt-2">
+                <Button variant="outline" size="sm" rightIcon={<ArrowRight className="w-4 h-4" />}>
+                  Atur Produk POS
+                </Button>
+              </Link>
+            </Card>
+          </div>
+
+          {/* Recent Transactions Table with Status Filter Tabs */}
+          <Card className="p-4 sm:p-6 space-y-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div>
+                <h3 className="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white flex items-center gap-2">
+                  <Receipt className="w-5 h-5 text-[#0093E5]" />
+                  Riwayat & Audit Transaksi Kasir
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Daftar transaksi pesanan completed dan pembatalan void dari laci kasir cabang.
+                </p>
+              </div>
+
+              {/* Status Filter Tabs (Semua, Completed, Void) */}
+              <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs overflow-x-auto no-scrollbar max-w-full">
+                <button
+                  onClick={() => setStatusFilter('ALL')}
+                  className={`px-3 py-1 rounded-lg font-bold transition-all cursor-pointer whitespace-nowrap ${statusFilter === 'ALL'
+                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                      : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                >
+                  Semua ({metrics.recentOrders?.length || 0})
+                </button>
+                <button
+                  onClick={() => setStatusFilter('COMPLETED')}
+                  className={`px-3 py-1 rounded-lg font-bold transition-all cursor-pointer whitespace-nowrap ${statusFilter === 'COMPLETED'
+                      ? 'bg-emerald-500 text-white shadow-xs'
+                      : 'text-slate-500 hover:text-emerald-500'
+                    }`}
+                >
+                  Paid ({(metrics.recentOrders || []).filter((o: any) => o.orderStatus !== 'VOID').length})
+                </button>
+                <button
+                  onClick={() => setStatusFilter('VOID')}
+                  className={`px-3 py-1 rounded-lg font-bold transition-all cursor-pointer whitespace-nowrap ${statusFilter === 'VOID'
+                      ? 'bg-rose-500 text-white shadow-xs'
+                      : 'text-slate-500 hover:text-rose-500'
+                    }`}
+                >
+                  Void ({(metrics.recentOrders || []).filter((o: any) => o.orderStatus === 'VOID').length})
+                </button>
+              </div>
             </div>
-            <div>
-              <h3 className="font-extrabold text-slate-900 dark:text-white text-base">Manajemen Shift Kasir</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Kelola modal awal laci kasir, rekap selisih uang tunai, dan rekonsiliasi penutupan shift harian.
-              </p>
-            </div>
-            <Link href="/digipos/shifts" className="inline-block pt-2">
-              <Button variant="outline" size="sm" rightIcon={<ArrowRight className="w-4 h-4" />}>
-                Kelola Shift Kasir
-              </Button>
-            </Link>
-          </Card>
-        </PermissionGuard>
 
-        <Card className="p-6 space-y-4 hover:border-purple-500/50 transition-all cursor-pointer">
-          <div className="flex items-center justify-between">
-            <div className="w-10 h-10 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-500 flex items-center justify-center font-bold">
-              <Package className="w-5 h-5" />
-            </div>
-            <Badge variant="purple" size="sm">
-              Manajemen Produk
-            </Badge>
-          </div>
-          <div>
-            <h3 className="font-extrabold text-slate-900 dark:text-white text-base">Katalog & Stok Kasir</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Atur daftar harga jual, kategori menu, diskon barang, dan variasi opsi rasa/ukuran produk.
-            </p>
-          </div>
-          <Link href="/digipos/products" className="inline-block pt-2">
-            <Button variant="outline" size="sm" rightIcon={<ArrowRight className="w-4 h-4" />}>
-              Atur Produk POS
-            </Button>
-          </Link>
-        </Card>
-      </div>
-
-      {/* Recent Transactions Table with Status Filter Tabs */}
-      <Card className="p-6 space-y-4">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <div>
-            <h3 className="font-extrabold text-base text-slate-900 dark:text-white flex items-center gap-2">
-              <Receipt className="w-5 h-5 text-[#0093E5]" />
-              Riwayat & Audit Transaksi Kasir
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Daftar transaksi pesanan completed dan pembatalan void dari laci kasir cabang.
-            </p>
-          </div>
-
-          {/* Status Filter Tabs (Semua, Completed, Void) */}
-          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs overflow-x-auto no-scrollbar max-w-full">
-            <button
-              onClick={() => setStatusFilter('ALL')}
-              className={`px-3 py-1 rounded-lg font-bold transition-all cursor-pointer ${statusFilter === 'ALL'
-                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                  : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-                }`}
-            >
-              Semua ({metrics.recentOrders?.length || 0})
-            </button>
-            <button
-              onClick={() => setStatusFilter('COMPLETED')}
-              className={`px-3 py-1 rounded-lg font-bold transition-all cursor-pointer ${statusFilter === 'COMPLETED'
-                  ? 'bg-emerald-500 text-white shadow-xs'
-                  : 'text-slate-500 hover:text-emerald-500'
-                }`}
-            >
-              Paid / Completed ({(metrics.recentOrders || []).filter((o: any) => o.orderStatus !== 'VOID').length})
-            </button>
-            <button
-              onClick={() => setStatusFilter('VOID')}
-              className={`px-3 py-1 rounded-lg font-bold transition-all cursor-pointer ${statusFilter === 'VOID'
-                  ? 'bg-rose-500 text-white shadow-xs'
-                  : 'text-slate-500 hover:text-rose-500'
-                }`}
-            >
-              Void / Dibatalkan ({(metrics.recentOrders || []).filter((o: any) => o.orderStatus === 'VOID').length})
-            </button>
-          </div>
-        </div>
-
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>No. Invoice / Order</TableHead>
-              <TableHead>Waktu Transaksi</TableHead>
-              <TableHead>Kasir Bertugas</TableHead>
-              <TableHead>Metode Pembayaran</TableHead>
-              <TableHead className="text-right">Total Tagihan</TableHead>
-              <TableHead className="text-center">Status</TableHead>
-              <TableHead className="text-center">Aksi</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              <TableRow>
-                <TableCell colSpan={7} className="text-center py-6 text-slate-400 text-xs italic">
+            {/* Mobile View: Clean Touch Cards (No horizontal scroll needed!) */}
+            <div className="sm:hidden space-y-2.5">
+              {isLoading ? (
+                <div className="p-6 text-center text-slate-400 text-xs italic">
                   Memuat riwayat transaksi POS...
-                </TableCell>
-              </TableRow>
-            ) : filteredOrders.length > 0 ? (
-              filteredOrders.map((ord: PosOrder) => (
-                <TableRow key={ord.id}>
-                  <TableCell className="font-mono font-bold text-xs text-[#0093E5]">
-                    {ord.orderNumber || ord.id}
-                  </TableCell>
-                  <TableCell className="text-xs text-slate-500">
-                    {ord.createdAt ? new Date(ord.createdAt).toLocaleString('id-ID') : 'Baru Saja'}
-                  </TableCell>
-                  <TableCell className="text-xs font-semibold text-slate-900 dark:text-white">
-                    {ord.createdByName || ord.cashierName || 'Kasir'}
-                  </TableCell>
-                  <TableCell className="text-xs font-mono font-bold text-emerald-600">
-                    {ord.paymentMethod || 'CASH'}
-                  </TableCell>
-                  <TableCell className="text-right font-extrabold text-xs">
-                    Rp {Number(ord.totalAmount || 0).toLocaleString('id-ID')}
-                  </TableCell>
-                  <TableCell className="text-center">
-                    {ord.orderStatus === 'VOID' ? (
-                      <Badge variant="danger" size="sm">
-                        VOID / CANCELLED
-                      </Badge>
-                    ) : (
-                      <Badge variant="success" size="sm">
-                        PAID / COMPLETED
-                      </Badge>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-center">
-                    <Button
-                      variant="outline"
-                      size="xs"
-                      leftIcon={<Eye className="w-3.5 h-3.5 text-[#0093E5]" />}
-                      onClick={() => handleOpenDetailModal(ord)}
-                    >
-                      Detail Struk
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={7} className="text-center py-6 text-slate-400 text-xs italic">
+                </div>
+              ) : filteredOrders.length > 0 ? (
+                filteredOrders.map((ord: PosOrder) => (
+                  <div
+                    key={ord.id}
+                    className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40 space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono font-bold text-xs text-[#0093E5]">
+                        {ord.orderNumber || ord.id}
+                      </span>
+                      {ord.orderStatus === 'VOID' ? (
+                        <Badge variant="danger" size="sm">
+                          VOID
+                        </Badge>
+                      ) : (
+                        <Badge variant="success" size="sm">
+                          PAID
+                        </Badge>
+                      )}
+                    </div>
+
+                    <div className="flex items-baseline justify-between gap-2">
+                      <div>
+                        <p className="text-[10px] text-slate-400 font-medium">Total Transaksi</p>
+                        <p className="text-base font-black text-slate-900 dark:text-white">
+                          Rp {Number(ord.totalAmount || 0).toLocaleString('id-ID')}
+                        </p>
+                      </div>
+                      <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                        {ord.paymentMethod || 'CASH'}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200/60 dark:border-slate-800/60">
+                      <div className="truncate">
+                        <span>Kasir: </span>
+                        <strong className="text-slate-700 dark:text-slate-300 font-semibold">
+                          {ord.createdByName || ord.cashierName || 'Kasir'}
+                        </strong>
+                        <span className="text-[10px] text-slate-400 block font-mono">
+                          {ord.createdAt ? new Date(ord.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '-'}
+                        </span>
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="xs"
+                        leftIcon={<Eye className="w-3.5 h-3.5 text-[#0093E5]" />}
+                        onClick={() => handleOpenDetailModal(ord)}
+                      >
+                        Detail Struk
+                      </Button>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="p-6 text-center text-slate-400 text-xs italic">
                   {statusFilter === 'VOID'
                     ? 'Tidak ada transaksi yang dibatalkan (VOID).'
                     : 'Belum ada transaksi kasir pada kategori ini.'}
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </Card>
+                </div>
+              )}
+            </div>
+
+            {/* Desktop View: Full Table */}
+            <div className="hidden sm:block">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>No. Invoice / Order</TableHead>
+                    <TableHead>Waktu Transaksi</TableHead>
+                    <TableHead>Kasir Bertugas</TableHead>
+                    <TableHead>Metode Pembayaran</TableHead>
+                    <TableHead className="text-right">Total Tagihan</TableHead>
+                    <TableHead className="text-center">Status</TableHead>
+                    <TableHead className="text-center">Aksi</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {isLoading ? (
+                    <TableRow>
+                      <TableCell colSpan={7} className="text-center py-6 text-slate-400 text-xs italic">
+                        Memuat riwayat transaksi POS...
+                      </TableCell>
+                    </TableRow>
+                  ) : filteredOrders.length > 0 ? (
+                    filteredOrders.map((ord: PosOrder) => (
+                      <TableRow key={ord.id}>
+                        <TableCell className="font-mono font-bold text-xs text-[#0093E5]">
+                          {ord.orderNumber || ord.id}
+                        </TableCell>
+                        <TableCell className="text-xs text-slate-500">
+                          {ord.createdAt ? new Date(ord.createdAt).toLocaleString('id-ID') : 'Baru Saja'}
+                        </TableCell>
+                        <TableCell className="text-xs font-semibold text-slate-900 dark:text-white">
+                          {ord.createdByName || ord.cashierName || 'Kasir'}
+                        </TableCell>
+                        <TableCell className="text-xs font-mono font-bold text-emerald-600">
+                          {ord.paymentMethod || 'CASH'}
+                        </TableCell>
+                        <TableCell className="text-right font-extrabold text-xs">
+                          Rp {Number(ord.totalAmount || 0).toLocaleString('id-ID')}
+                        </TableCell>
+                        <TableCell className="text-center">
+                          {ord.orderStatus === 'VOID' ? (
+                            <Badge variant="danger" size="sm">
+                              VOID / CANCELLED
+                            </Badge>
+                          ) : (
+                            <Badge variant="success" size="sm">
+                              PAID / COMPLETED
+                            </Badge>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-center">
+                          <Button
+                            variant="outline"
+                            size="xs"
+                            leftIcon={<Eye className="w-3.5 h-3.5 text-[#0093E5]" />}
+                            onClick={() => handleOpenDetailModal(ord)}
+                          >
+                            Detail Struk
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell colSpan={7} className="text-center py-6 text-slate-400 text-xs italic">
+                        {statusFilter === 'VOID'
+                          ? 'Tidak ada transaksi yang dibatalkan (VOID).'
+                          : 'Belum ada transaksi kasir pada kategori ini.'}
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+          </Card>
       </>
       )}
 

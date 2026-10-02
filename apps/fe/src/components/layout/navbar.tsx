@@ -112,39 +112,41 @@ export function Navbar() {
           <div className="w-8 h-8 rounded-xl bg-[#0093E5]/10 border border-[#0093E5]/20 flex items-center justify-center shrink-0">
             <Building className="w-4 h-4 text-[#0093E5]" />
           </div>
-          <span className="font-extrabold text-slate-900 dark:text-slate-100 text-xs sm:text-sm truncate max-w-[75px] xs:max-w-[115px] sm:max-w-[180px] md:max-w-none">
+          <span className="font-extrabold text-slate-900 dark:text-slate-100 text-xs sm:text-sm truncate max-w-[140px] sm:max-w-[220px] md:max-w-none">
             {user.tenantName}
           </span>
         </div>
 
-        <Separator orientation="vertical" className="h-6 hidden sm:block" />
+        <Separator orientation="vertical" className="h-6 hidden xl:block" />
 
-        {/* Shadcn UI Searchable Outlet Combobox Dropdown */}
-        <SelectCombobox
-          options={comboboxOptions}
-          value={activeOutlet?.id || (isOwnerOrAdmin ? 'ALL' : '')}
-          onChange={(newId) => {
-            if (newId === 'ALL') {
-              setActiveOutlet({
-                id: 'ALL',
-                tenantId: user.tenantId || '',
-                code: 'ALL',
-                name: 'Semua Cabang (Konsolidasi)',
-                city: 'Konsolidasi Seluruh Outlet',
-                timezone: 'WIB',
-                isMain: false,
-                isActive: true,
-                createdAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString(),
-              });
-            } else {
-              const found = outlets.find((o) => o.id === newId) || null;
-              setActiveOutlet(found);
-            }
-          }}
-          isLocked={isBranchLocked}
-          searchPlaceholder="Cari nama cabang / kota..."
-        />
+        {/* Desktop Only (>= 1280px / xl) Searchable Outlet Combobox Dropdown */}
+        <div className="hidden xl:block">
+          <SelectCombobox
+            options={comboboxOptions}
+            value={activeOutlet?.id || (isOwnerOrAdmin ? 'ALL' : '')}
+            onChange={(newId) => {
+              if (newId === 'ALL') {
+                setActiveOutlet({
+                  id: 'ALL',
+                  tenantId: user.tenantId || '',
+                  code: 'ALL',
+                  name: 'Semua Cabang (Konsolidasi)',
+                  city: 'Konsolidasi Seluruh Outlet',
+                  timezone: 'WIB',
+                  isMain: false,
+                  isActive: true,
+                  createdAt: new Date().toISOString(),
+                  updatedAt: new Date().toISOString(),
+                });
+              } else {
+                const found = outlets.find((o) => o.id === newId) || null;
+                setActiveOutlet(found);
+              }
+            }}
+            isLocked={isBranchLocked}
+            searchPlaceholder="Cari nama cabang / kota..."
+          />
+        </div>
       </div>
 
       <div className="flex items-center gap-3 sm:gap-4">

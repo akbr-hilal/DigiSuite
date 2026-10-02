@@ -53,19 +53,19 @@ export function StatCard({
   const trendLabel = typeof trend === 'object' ? trend.value : trend;
 
   return (
-    <Card className={`p-5 space-y-3 relative overflow-hidden ${className}`}>
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{displayTitle}</span>
-        <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${iconBgColor} ${iconTextColor}`}>
+    <Card className={`p-3 sm:p-5 space-y-1.5 sm:space-y-3 relative overflow-hidden ${className}`}>
+      <div className="flex items-center justify-between gap-1">
+        <span className="text-[11px] sm:text-xs font-bold text-slate-500 dark:text-slate-400 truncate">{displayTitle}</span>
+        <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-xl border flex items-center justify-center shrink-0 ${iconBgColor} ${iconTextColor}`}>
           {renderIcon()}
         </div>
       </div>
 
-      <div className="flex items-baseline justify-between">
-        <h3 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">{value}</h3>
+      <div className="flex items-baseline justify-between gap-1 flex-wrap">
+        <h3 className="text-sm sm:text-xl font-black text-slate-900 dark:text-white tracking-tight truncate">{value}</h3>
         {(trendLabel || change !== undefined) && (
           <span
-            className={`text-[10px] font-mono font-bold flex items-center gap-0.5 px-1.5 py-0.5 rounded ${
+            className={`text-[9px] sm:text-[10px] font-mono font-bold flex items-center gap-0.5 px-1.5 py-0.5 rounded ${
               isTrendUp
                 ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'
                 : 'bg-rose-500/10 text-rose-500 border border-rose-500/20'
@@ -77,7 +77,7 @@ export function StatCard({
         )}
       </div>
 
-      {subtext && <p className="text-[11px] text-slate-400 font-medium">{subtext}</p>}
+      {subtext && <p className="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">{subtext}</p>}
     </Card>
   );
 }

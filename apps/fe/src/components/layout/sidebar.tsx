@@ -41,6 +41,7 @@ import {
   X,
 } from 'lucide-react';
 import { useMobileNavStore } from '@/store/mobile-nav-store';
+import { SelectCombobox, ComboboxOption } from '@/components/ui/select-combobox';
 
 const ICON_MAP: Record<string, any> = {
   ShoppingBag,
@@ -57,8 +58,11 @@ export function Sidebar() {
   const router = useRouter();
   const pathname = usePathname();
   const { user, refreshToken, logout } = useAuthStore();
-  const { activeOutlet } = useOutletStore();
+  const { outlets, activeOutlet, setActiveOutlet } = useOutletStore();
   const { isOpen, closeMobileNav } = useMobileNavStore();
+
+  const isOwnerOrAdmin = user?.role === 'OWNER' || user?.role === 'ADMIN' || user?.role === 'SUPERADMIN';
+  const isBranchLocked = !isOwnerOrAdmin && (user?.role === 'KASIR' || user?.role === 'GUDANG' || !!user?.primaryOutletId);
 
   const [catalogModules, setCatalogModules] = useState(DIGI_SUITE_MODULES);
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -349,6 +353,68 @@ export function Sidebar() {
               </button>
             </div>
           )}
+        </div>
+
+        {/* Mobile & Tablet Cabang Usaha Switcher (< 1280px / xl:hidden) */}
+        <div className="p-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 xl:hidden">
+          <div className="flex items-center justify-between mb-1.5 px-0.5">
+            <span className="text-[10px] font-black uppercase text-slate-500 dark:text-slate-400 tracking-wider flex items-center gap-1.5">
+              <Store className="w-3.5 h-3.5 text-[#0093E5]" /> Cabang Usaha Aktif
+            </span>
+            {isBranchLocked ? (
+              <span className="text-[9px] font-bold text-amber-500 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">
+                Terkunci
+              </span>
+            ) : (
+              <span className="text-[9px] font-bold text-[#0093E5] bg-[#0093E5]/10 px-1.5 py-0.5 rounded border border-[#0093E5]/20">
+                {outlets.length} Cabang
+              </span>
+            )}
+          </div>
+          <SelectCombobox
+            options={[
+              ...(isOwnerOrAdmin
+                ? [
+                    {
+                      value: 'ALL',
+                      label: 'Semua Cabang (Konsolidasi)',
+                      description: `Konsolidasi seluruh (${outlets.length}) cabang toko`,
+                      badge: 'Total',
+                    },
+                  ]
+                : []),
+              ...outlets.map((otl) => ({
+                value: otl.id,
+                label: otl.name,
+                description: `${otl.city || 'Kota'} • Kode: ${otl.code}`,
+                badge: otl.isMain ? 'Pusat' : undefined,
+              })),
+            ]}
+            value={activeOutlet?.id || (isOwnerOrAdmin ? 'ALL' : '')}
+            onChange={(newId) => {
+              if (newId === 'ALL') {
+                setActiveOutlet({
+                  id: 'ALL',
+                  tenantId: user?.tenantId || '',
+                  code: 'ALL',
+                  name: 'Semua Cabang (Konsolidasi)',
+                  city: 'Konsolidasi Seluruh Outlet',
+                  timezone: 'WIB',
+                  isMain: false,
+                  isActive: true,
+                  createdAt: new Date().toISOString(),
+                  updatedAt: new Date().toISOString(),
+                });
+              } else {
+                const found = outlets.find((o) => o.id === newId) || null;
+                setActiveOutlet(found);
+              }
+              closeMobileNav();
+            }}
+            isLocked={isBranchLocked}
+            className="w-full"
+            searchPlaceholder="Pilih / cari cabang toko..."
+          />
         </div>
 
       {/* 2. Navigation Section (Scrollable Area) */}

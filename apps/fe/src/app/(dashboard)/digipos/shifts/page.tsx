@@ -201,7 +201,7 @@ export default function PosShiftPage() {
           </div>
 
           {/* Metric Cards Grid for Active Shift Breakdown */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-3">
             <StatCard
               title="Modal Kas Awal"
               value={`Rp ${Number(activeShift.startingCash || 0).toLocaleString('id-ID')}`}
@@ -235,7 +235,7 @@ export default function PosShiftPage() {
           </div>
         </Card>
       ) : (
-        <Card className="p-8 text-center space-y-4">
+        <Card className="p-6 sm:p-8 text-center space-y-4">
           <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center mx-auto">
             <AlertCircle className="w-6 h-6" />
           </div>
@@ -259,10 +259,10 @@ export default function PosShiftPage() {
       )}
 
       {/* Tabel Audit Riwayat Shift Kasir */}
-      <Card className="p-6 space-y-4">
-        <div className="flex items-center justify-between">
+      <Card className="p-4 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 className="font-extrabold text-base text-slate-900 dark:text-white flex items-center gap-2">
+            <h3 className="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white flex items-center gap-2">
               <History className="w-5 h-5 text-[#0093E5]" />
               Tabel Audit Riwayat Shift Kasir & Rekonsiliasi Kas
             </h3>
@@ -271,97 +271,60 @@ export default function PosShiftPage() {
             </p>
           </div>
 
-          <Badge variant="info" size="sm">
+          <Badge variant="info" size="sm" className="self-start sm:self-auto">
             {shiftHistory.length} Log Terdaftar
           </Badge>
         </div>
 
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Waktu Sesi (Buka / Tutup)</TableHead>
-              <TableHead>Kasir Bertugas</TableHead>
-              <TableHead className="text-right">Modal Awal</TableHead>
-              <TableHead className="text-right">Penjualan Tunai</TableHead>
-              <TableHead>Rincian Omset Pembayaran</TableHead>
-              <TableHead className="text-right">Perkiraan Kas</TableHead>
-              <TableHead className="text-right">Kas Fisik (Ending)</TableHead>
-              <TableHead className="text-center">Selisih Kas</TableHead>
-              <TableHead className="text-center">Status / Aksi</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              <TableRow>
-                <TableCell colSpan={9} className="text-center py-6 text-slate-400 text-xs italic">
-                  Memuat riwayat sesi shift kasir...
-                </TableCell>
-              </TableRow>
-            ) : shiftHistory.length > 0 ? (
-              shiftHistory.map((s) => {
-                const diff = Number(s.difference || 0);
+        {/* Mobile View: Clean Touch Cards (No horizontal scroll!) */}
+        <div className="lg:hidden space-y-3">
+          {isLoading ? (
+            <div className="p-6 text-center text-slate-400 text-xs italic">
+              Memuat riwayat sesi shift kasir...
+            </div>
+          ) : shiftHistory.length > 0 ? (
+            shiftHistory.map((s) => {
+              const diff = Number(s.difference || 0);
 
-                return (
-                  <TableRow key={s.id}>
-                    <TableCell className="space-y-0.5">
-                      <p className="font-mono font-bold text-xs text-slate-900 dark:text-white">
-                        {new Date(s.openedAt).toLocaleString('id-ID')}
-                      </p>
-                      <p className="text-[10px] text-slate-400 font-mono">
-                        {s.closedAt ? `Tutup: ${new Date(s.closedAt).toLocaleTimeString('id-ID')}` : 'Masih Berlangsung'}
-                      </p>
-                    </TableCell>
-
-                    <TableCell className="text-xs font-semibold text-slate-900 dark:text-white">
-                      {s.cashierName || 'Kasir'}
-                    </TableCell>
-
-                    <TableCell className="text-right font-mono text-xs">
-                      Rp {Number(s.startingCash || 0).toLocaleString('id-ID')}
-                    </TableCell>
-
-                    <TableCell className="text-right font-mono text-xs text-[#0093E5] font-bold">
-                      Rp {Number(s.totalCashSales || 0).toLocaleString('id-ID')}
-                    </TableCell>
-
-                    <TableCell className="space-y-1">
-                      <div className="flex flex-wrap gap-1 text-[10px] font-mono">
-                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 font-bold">
-                          Cash: Rp {Number(s.totalCashSales || 0).toLocaleString('id-ID')}
+              return (
+                <div
+                  key={s.id}
+                  className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40 space-y-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-xs text-slate-900 dark:text-white">
+                          {s.cashierName || 'Kasir'}
                         </span>
-                        <span className="px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-600 font-bold">
-                          QRIS: Rp {Number(s.totalQrisSales || 0).toLocaleString('id-ID')}
-                        </span>
-                        {Number(s.totalBankSales || 0) > 0 && (
-                          <span className="px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600 font-bold">
-                            Bank: Rp {Number(s.totalBankSales || 0).toLocaleString('id-ID')}
-                          </span>
-                        )}
-                        {Number(s.totalDebtSales || 0) > 0 && (
-                          <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 font-bold">
-                            Kasbon: Rp {Number(s.totalDebtSales || 0).toLocaleString('id-ID')}
-                          </span>
+                        {s.status === 'OPEN' ? (
+                          <Badge variant="success" size="sm">
+                            OPEN
+                          </Badge>
+                        ) : (
+                          <Badge variant="neutral" size="sm">
+                            CLOSED
+                          </Badge>
                         )}
                       </div>
-                      <p className="text-[10px] text-slate-400 font-mono">
-                        Total Omset: <strong>Rp {Number(s.totalSales || 0).toLocaleString('id-ID')}</strong> ({s.totalOrdersCount || 0} Trx)
+                      <p className="text-[10px] text-slate-400 font-mono mt-0.5">
+                        Buka: {new Date(s.openedAt).toLocaleString('id-ID')}
                       </p>
-                    </TableCell>
+                      {s.closedAt && (
+                        <p className="text-[10px] text-slate-400 font-mono">
+                          Tutup: {new Date(s.closedAt).toLocaleString('id-ID')}
+                        </p>
+                      )}
+                    </div>
 
-                    <TableCell className="text-right font-mono text-xs">
-                      Rp {Number(s.expectedCash || 0).toLocaleString('id-ID')}
-                    </TableCell>
-
-                    <TableCell className="text-right font-mono text-xs font-extrabold text-slate-900 dark:text-white">
-                      {s.status === 'CLOSED' ? `Rp ${Number(s.endingCash || 0).toLocaleString('id-ID')}` : '-'}
-                    </TableCell>
-
-                    <TableCell className="text-center font-mono text-xs font-bold">
+                    <div>
                       {s.status === 'OPEN' ? (
-                        <span className="text-slate-400">-</span>
+                        <span className="text-[10px] font-bold text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
+                          Aktif
+                        </span>
                       ) : diff === 0 ? (
                         <Badge variant="success" size="sm">
-                          PAS (Rp 0)
+                          PAS
                         </Badge>
                       ) : diff < 0 ? (
                         <Badge variant="danger" size="sm">
@@ -372,38 +335,193 @@ export default function PosShiftPage() {
                           LEBIH (+Rp {diff.toLocaleString('id-ID')})
                         </Badge>
                       )}
-                    </TableCell>
+                    </div>
+                  </div>
 
-                    <TableCell className="text-center">
-                      {s.status === 'OPEN' ? (
-                        <PermissionGuard permission="digipos:open_shift">
-                          <Button
-                            variant="danger"
-                            size="xs"
-                            leftIcon={<Square className="w-3.5 h-3.5" />}
-                            onClick={() => openCloseShiftModal(s)}
-                          >
-                            Tutup Shift
-                          </Button>
-                        </PermissionGuard>
-                      ) : (
-                        <Badge variant="neutral" size="sm">
-                          CLOSED
-                        </Badge>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                );
-              })
-            ) : (
+                  {/* Shift Numbers Grid */}
+                  <div className="grid grid-cols-2 gap-2 p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-[11px]">
+                    <div>
+                      <span className="text-[10px] text-slate-400 block">Modal Awal</span>
+                      <strong className="font-mono font-bold text-slate-700 dark:text-slate-300">
+                        Rp {Number(s.startingCash || 0).toLocaleString('id-ID')}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-slate-400 block">Penjualan Tunai</span>
+                      <strong className="font-mono font-bold text-[#0093E5]">
+                        Rp {Number(s.totalCashSales || 0).toLocaleString('id-ID')}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-slate-400 block">Total Omset</span>
+                      <strong className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                        Rp {Number(s.totalSales || 0).toLocaleString('id-ID')}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-slate-400 block">Kas Fisik Ending</span>
+                      <strong className="font-mono font-bold text-slate-900 dark:text-white">
+                        {s.status === 'CLOSED' ? `Rp ${Number(s.endingCash || 0).toLocaleString('id-ID')}` : '-'}
+                      </strong>
+                    </div>
+                  </div>
+
+                  {s.status === 'OPEN' && (
+                    <div className="pt-1">
+                      <PermissionGuard permission="digipos:open_shift">
+                        <Button
+                          variant="danger"
+                          size="sm"
+                          className="w-full"
+                          leftIcon={<Square className="w-3.5 h-3.5" />}
+                          onClick={() => openCloseShiftModal(s)}
+                        >
+                          Tutup Shift Kasir Sekarang
+                        </Button>
+                      </PermissionGuard>
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          ) : (
+            <div className="p-6 text-center text-slate-400 text-xs italic">
+              Belum ada riwayat sesi shift kasir.
+            </div>
+          )}
+        </div>
+
+        {/* Desktop View: Full Table */}
+        <div className="hidden lg:block">
+          <Table>
+            <TableHeader>
               <TableRow>
-                <TableCell colSpan={9} className="text-center py-6 text-slate-400 text-xs italic">
-                  Belum ada log riwayat sesi shift kasir.
-                </TableCell>
+                <TableHead>Waktu Sesi (Buka / Tutup)</TableHead>
+                <TableHead>Kasir Bertugas</TableHead>
+                <TableHead className="text-right">Modal Awal</TableHead>
+                <TableHead className="text-right">Penjualan Tunai</TableHead>
+                <TableHead>Rincian Omset Pembayaran</TableHead>
+                <TableHead className="text-right">Perkiraan Kas</TableHead>
+                <TableHead className="text-right">Kas Fisik (Ending)</TableHead>
+                <TableHead className="text-center">Selisih Kas</TableHead>
+                <TableHead className="text-center">Status / Aksi</TableHead>
               </TableRow>
-            )}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                <TableRow>
+                  <TableCell colSpan={9} className="text-center py-6 text-slate-400 text-xs italic">
+                    Memuat riwayat sesi shift kasir...
+                  </TableCell>
+                </TableRow>
+              ) : shiftHistory.length > 0 ? (
+                shiftHistory.map((s) => {
+                  const diff = Number(s.difference || 0);
+
+                  return (
+                    <TableRow key={s.id}>
+                      <TableCell className="space-y-0.5">
+                        <p className="font-mono font-bold text-xs text-slate-900 dark:text-white">
+                          {new Date(s.openedAt).toLocaleString('id-ID')}
+                        </p>
+                        <p className="text-[10px] text-slate-400 font-mono">
+                          {s.closedAt ? `Tutup: ${new Date(s.closedAt).toLocaleTimeString('id-ID')}` : 'Masih Berlangsung'}
+                        </p>
+                      </TableCell>
+
+                      <TableCell className="text-xs font-semibold text-slate-900 dark:text-white">
+                        {s.cashierName || 'Kasir'}
+                      </TableCell>
+
+                      <TableCell className="text-right font-mono text-xs">
+                        Rp {Number(s.startingCash || 0).toLocaleString('id-ID')}
+                      </TableCell>
+
+                      <TableCell className="text-right font-mono text-xs text-[#0093E5] font-bold">
+                        Rp {Number(s.totalCashSales || 0).toLocaleString('id-ID')}
+                      </TableCell>
+
+                      <TableCell className="space-y-1">
+                        <div className="flex flex-wrap gap-1 text-[10px] font-mono">
+                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 font-bold">
+                            Cash: Rp {Number(s.totalCashSales || 0).toLocaleString('id-ID')}
+                          </span>
+                          <span className="px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-600 font-bold">
+                            QRIS: Rp {Number(s.totalQrisSales || 0).toLocaleString('id-ID')}
+                          </span>
+                          {Number(s.totalBankSales || 0) > 0 && (
+                            <span className="px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600 font-bold">
+                              Bank: Rp {Number(s.totalBankSales || 0).toLocaleString('id-ID')}
+                            </span>
+                          )}
+                          {Number(s.totalDebtSales || 0) > 0 && (
+                            <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 font-bold">
+                              Kasbon: Rp {Number(s.totalDebtSales || 0).toLocaleString('id-ID')}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[10px] text-slate-400 font-mono">
+                          Total Omset: <strong>Rp {Number(s.totalSales || 0).toLocaleString('id-ID')}</strong> ({s.totalOrdersCount || 0} Trx)
+                        </p>
+                      </TableCell>
+
+                      <TableCell className="text-right font-mono text-xs">
+                        Rp {Number(s.expectedCash || 0).toLocaleString('id-ID')}
+                      </TableCell>
+
+                      <TableCell className="text-right font-mono text-xs font-extrabold text-slate-900 dark:text-white">
+                        {s.status === 'CLOSED' ? `Rp ${Number(s.endingCash || 0).toLocaleString('id-ID')}` : '-'}
+                      </TableCell>
+
+                      <TableCell className="text-center font-mono text-xs font-bold">
+                        {s.status === 'OPEN' ? (
+                          <span className="text-slate-400">-</span>
+                        ) : diff === 0 ? (
+                          <Badge variant="success" size="sm">
+                            PAS (Rp 0)
+                          </Badge>
+                        ) : diff < 0 ? (
+                          <Badge variant="danger" size="sm">
+                            MINUS (Rp {Math.abs(diff).toLocaleString('id-ID')})
+                          </Badge>
+                        ) : (
+                          <Badge variant="warning" size="sm">
+                            LEBIH (+Rp {diff.toLocaleString('id-ID')})
+                          </Badge>
+                        )}
+                      </TableCell>
+
+                      <TableCell className="text-center">
+                        {s.status === 'OPEN' ? (
+                          <PermissionGuard permission="digipos:open_shift">
+                            <Button
+                              variant="danger"
+                              size="xs"
+                              leftIcon={<Square className="w-3.5 h-3.5" />}
+                              onClick={() => openCloseShiftModal(s)}
+                            >
+                              Tutup Shift
+                            </Button>
+                          </PermissionGuard>
+                        ) : (
+                          <Badge variant="neutral" size="sm">
+                            CLOSED
+                          </Badge>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={9} className="text-center py-6 text-slate-400 text-xs italic">
+                    Belum ada riwayat sesi shift kasir.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </Card>
 
       {/* Modal Buka Shift */}

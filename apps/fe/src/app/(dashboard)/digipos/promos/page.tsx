@@ -201,10 +201,10 @@ export default function PosPromosPage() {
       </div> */}
 
       {/* Promos Table Card */}
-      <Card className="p-6 space-y-4">
-        <div className="flex items-center justify-between">
+      <Card className="p-4 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 className="font-extrabold text-base text-slate-900 dark:text-white flex items-center gap-2">
+            <h3 className="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white flex items-center gap-2">
               <Ticket className="w-5 h-5 text-amber-500" />
               Daftar Promo & Kode Voucher Aktif
             </h3>
@@ -213,127 +213,231 @@ export default function PosPromosPage() {
             </p>
           </div>
 
-          <Badge variant="info" size="sm">
+          <Badge variant="info" size="sm" className="self-start sm:self-auto">
             {promos.length} Promo Terdaftar
           </Badge>
         </div>
 
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Nama Promo / Program</TableHead>
-              <TableHead>Kode Voucher</TableHead>
-              <TableHead>Tipe Diskon</TableHead>
-              <TableHead className="text-right">Nilai Diskon / Hadiah</TableHead>
-              <TableHead className="text-right">Min. Belanja</TableHead>
-              <TableHead className="text-center">Penerapan</TableHead>
-              <TableHead className="text-center">Status</TableHead>
-              <TableHead className="text-center">Aksi</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              <TableRow>
-                <TableCell colSpan={8} className="text-center py-6 text-slate-400 text-xs italic">
-                  Memuat daftar promo kasir...
-                </TableCell>
-              </TableRow>
-            ) : promos.length > 0 ? (
-              promos.map((p) => {
-                const buyProd = products.find((pr) => pr.id === p.buyProductId);
-                const getProd = products.find((pr) => pr.id === p.getProductId);
+        {/* Mobile View: Promo Cards */}
+        <div className="md:hidden space-y-2.5">
+          {isLoading ? (
+            <div className="p-6 text-center text-slate-400 text-xs italic">
+              Memuat daftar promo kasir...
+            </div>
+          ) : promos.length > 0 ? (
+            promos.map((p) => {
+              const buyProd = products.find((pr) => pr.id === p.buyProductId);
+              const getProd = products.find((pr) => pr.id === p.getProductId);
 
-                return (
-                  <TableRow key={p.id}>
-                    <TableCell className="space-y-0.5">
-                      <p className="font-extrabold text-xs text-slate-900 dark:text-white">{p.name}</p>
+              return (
+                <div
+                  key={p.id}
+                  className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40 space-y-2.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h4 className="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white">{p.name}</h4>
                       {p.discountType === 'BOGO' && (
-                        <p className="text-[10px] text-amber-600 font-bold flex items-center gap-1">
+                        <p className="text-[10px] text-amber-600 font-bold flex items-center gap-1 mt-0.5">
                           <Gift className="w-3 h-3" />
                           Beli {p.buyQuantity} {buyProd ? buyProd.name : 'Produk'} ➔ Gratis {p.getQuantity} {getProd ? getProd.name : 'Item'}
                         </p>
                       )}
-                    </TableCell>
-                    <TableCell className="font-mono font-bold text-xs text-[#0093E5]">
-                      {p.code ? (
-                        <span className="px-2 py-0.5 rounded bg-[#0093E5]/10 border border-[#0093E5]/20">
-                          {p.code}
-                        </span>
-                      ) : (
-                        <span className="text-slate-400 text-[11px] italic">Tanpa Kode</span>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-xs">
+                    </div>
+                    {p.isActive ? (
+                      <Badge variant="success" size="sm">
+                        AKTIF
+                      </Badge>
+                    ) : (
+                      <Badge variant="neutral" size="sm">
+                        NONAKTIF
+                      </Badge>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {p.code ? (
+                      <span className="px-2 py-0.5 rounded font-mono font-bold text-xs bg-[#0093E5]/10 text-[#0093E5] border border-[#0093E5]/20">
+                        {p.code}
+                      </span>
+                    ) : (
+                      <span className="text-slate-400 text-[10px] italic">Tanpa Kode</span>
+                    )}
+
+                    <span className="font-mono font-bold text-xs text-emerald-600 dark:text-emerald-400">
                       {p.discountType === 'PERCENTAGE'
-                        ? 'Persentase (%)'
+                        ? `Diskon ${Number(p.discountValue)}%`
                         : p.discountType === 'FIXED'
-                          ? 'Nominal Tetap (Rp)'
-                          : 'Buy 1 Get 1 (BOGO)'}
-                    </TableCell>
-                    <TableCell className="text-right font-mono font-bold text-xs text-emerald-600">
-                      {p.discountType === 'PERCENTAGE'
-                        ? `${Number(p.discountValue)}%`
-                        : p.discountType === 'FIXED'
-                          ? `Rp ${Number(p.discountValue).toLocaleString('id-ID')}`
-                          : `Potong Rp ${Number(p.discountValue).toLocaleString('id-ID')}`}
-                    </TableCell>
-                    <TableCell className="text-right font-mono text-xs">
-                      Rp {Number(p.minSubtotal || 0).toLocaleString('id-ID')}
-                    </TableCell>
-                    <TableCell className="text-center">
-                      {p.promoType === 'AUTOMATIC' ? (
-                        <Badge variant="purple" size="sm">
-                          OTOMATIS
-                        </Badge>
-                      ) : (
-                        <Badge variant="info" size="sm">
-                          INPUT KODE
-                        </Badge>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-center">
-                      {p.isActive ? (
-                        <Badge variant="success" size="sm">
-                          AKTIF
-                        </Badge>
-                      ) : (
-                        <Badge variant="neutral" size="sm">
-                          NONAKTIF
-                        </Badge>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-center space-x-1">
-                      <PermissionGuard permission="digipos:apply_discount">
-                        <Button
-                          variant="outline"
-                          size="xs"
-                          leftIcon={<Edit2 className="w-3.5 h-3.5" />}
-                          onClick={() => handleOpenEditModal(p)}
-                        >
-                          Edit
-                        </Button>
-                        <Button
-                          variant="danger"
-                          size="xs"
-                          leftIcon={<Trash2 className="w-3.5 h-3.5" />}
-                          onClick={() => handleDeletePromo(p.id)}
-                        >
-                          Hapus
-                        </Button>
-                      </PermissionGuard>
-                    </TableCell>
-                  </TableRow>
-                );
-              })
-            ) : (
+                          ? `Potongan Rp ${Number(p.discountValue).toLocaleString('id-ID')}`
+                          : `Hemat Rp ${Number(p.discountValue).toLocaleString('id-ID')}`}
+                    </span>
+
+                    {p.promoType === 'AUTOMATIC' ? (
+                      <Badge variant="purple" size="sm">
+                        OTOMATIS
+                      </Badge>
+                    ) : (
+                      <Badge variant="info" size="sm">
+                        KUPON
+                      </Badge>
+                    )}
+                  </div>
+
+                  {Number(p.minSubtotal || 0) > 0 && (
+                    <p className="text-[10px] text-slate-400 font-mono">
+                      Min. Belanja: <strong>Rp {Number(p.minSubtotal).toLocaleString('id-ID')}</strong>
+                    </p>
+                  )}
+
+                  <div className="flex justify-end gap-1.5 pt-1.5 border-t border-slate-200/60 dark:border-slate-800/60">
+                    <PermissionGuard permission="digipos:apply_discount">
+                      <Button
+                        variant="outline"
+                        size="xs"
+                        leftIcon={<Edit2 className="w-3.5 h-3.5" />}
+                        onClick={() => handleOpenEditModal(p)}
+                      >
+                        Edit
+                      </Button>
+                      <Button
+                        variant="danger"
+                        size="xs"
+                        leftIcon={<Trash2 className="w-3.5 h-3.5" />}
+                        onClick={() => handleDeletePromo(p.id)}
+                      >
+                        Hapus
+                      </Button>
+                    </PermissionGuard>
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            <div className="p-6 text-center text-slate-400 text-xs italic">
+              Belum ada promo toko / voucher kupon yang dibuat.
+            </div>
+          )}
+        </div>
+
+        {/* Desktop View: Full Table */}
+        <div className="hidden md:block">
+          <Table>
+            <TableHeader>
               <TableRow>
-                <TableCell colSpan={8} className="text-center py-6 text-slate-400 text-xs italic">
-                  Belum ada promo toko / voucher kupon yang dibuat.
-                </TableCell>
+                <TableHead>Nama Promo / Program</TableHead>
+                <TableHead>Kode Voucher</TableHead>
+                <TableHead>Tipe Diskon</TableHead>
+                <TableHead className="text-right">Nilai Diskon / Hadiah</TableHead>
+                <TableHead className="text-right">Min. Belanja</TableHead>
+                <TableHead className="text-center">Penerapan</TableHead>
+                <TableHead className="text-center">Status</TableHead>
+                <TableHead className="text-center">Aksi</TableHead>
               </TableRow>
-            )}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                <TableRow>
+                  <TableCell colSpan={8} className="text-center py-6 text-slate-400 text-xs italic">
+                    Memuat daftar promo kasir...
+                  </TableCell>
+                </TableRow>
+              ) : promos.length > 0 ? (
+                promos.map((p) => {
+                  const buyProd = products.find((pr) => pr.id === p.buyProductId);
+                  const getProd = products.find((pr) => pr.id === p.getProductId);
+
+                  return (
+                    <TableRow key={p.id}>
+                      <TableCell className="space-y-0.5">
+                        <p className="font-extrabold text-xs text-slate-900 dark:text-white">{p.name}</p>
+                        {p.discountType === 'BOGO' && (
+                          <p className="text-[10px] text-amber-600 font-bold flex items-center gap-1">
+                            <Gift className="w-3 h-3" />
+                            Beli {p.buyQuantity} {buyProd ? buyProd.name : 'Produk'} ➔ Gratis {p.getQuantity} {getProd ? getProd.name : 'Item'}
+                          </p>
+                        )}
+                      </TableCell>
+                      <TableCell className="font-mono font-bold text-xs text-[#0093E5]">
+                        {p.code ? (
+                          <span className="px-2 py-0.5 rounded bg-[#0093E5]/10 border border-[#0093E5]/20">
+                            {p.code}
+                          </span>
+                        ) : (
+                          <span className="text-slate-400 text-[11px] italic">Tanpa Kode</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-xs">
+                        {p.discountType === 'PERCENTAGE'
+                          ? 'Persentase (%)'
+                          : p.discountType === 'FIXED'
+                            ? 'Nominal Tetap (Rp)'
+                            : 'Buy 1 Get 1 (BOGO)'}
+                      </TableCell>
+                      <TableCell className="text-right font-mono font-bold text-xs text-emerald-600">
+                        {p.discountType === 'PERCENTAGE'
+                          ? `${Number(p.discountValue)}%`
+                          : p.discountType === 'FIXED'
+                            ? `Rp ${Number(p.discountValue).toLocaleString('id-ID')}`
+                            : `Potong Rp ${Number(p.discountValue).toLocaleString('id-ID')}`}
+                      </TableCell>
+                      <TableCell className="text-right font-mono text-xs">
+                        Rp {Number(p.minSubtotal || 0).toLocaleString('id-ID')}
+                      </TableCell>
+                      <TableCell className="text-center">
+                        {p.promoType === 'AUTOMATIC' ? (
+                          <Badge variant="purple" size="sm">
+                            OTOMATIS
+                          </Badge>
+                        ) : (
+                          <Badge variant="info" size="sm">
+                            INPUT KODE
+                          </Badge>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-center">
+                        {p.isActive ? (
+                          <Badge variant="success" size="sm">
+                            AKTIF
+                          </Badge>
+                        ) : (
+                          <Badge variant="neutral" size="sm">
+                            NONAKTIF
+                          </Badge>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-center space-x-1">
+                        <PermissionGuard permission="digipos:apply_discount">
+                          <Button
+                            variant="outline"
+                            size="xs"
+                            leftIcon={<Edit2 className="w-3.5 h-3.5" />}
+                            onClick={() => handleOpenEditModal(p)}
+                          >
+                            Edit
+                          </Button>
+                          <Button
+                            variant="danger"
+                            size="xs"
+                            leftIcon={<Trash2 className="w-3.5 h-3.5" />}
+                            onClick={() => handleDeletePromo(p.id)}
+                          >
+                            Hapus
+                          </Button>
+                        </PermissionGuard>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={8} className="text-center py-6 text-slate-400 text-xs italic">
+                    Belum ada promo toko / voucher kupon yang dibuat.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </Card>
 
       {/* Modal Create / Edit Promo */}

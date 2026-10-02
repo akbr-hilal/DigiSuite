@@ -219,6 +219,9 @@ export function PosSubNav({
     }
   };
 
+  const activeItem = navItems.find((item) => item.active) || navItems[0];
+  const ActiveIcon = activeItem?.icon || LayoutDashboard;
+
   if (!user) return null;
 
   return (
@@ -268,121 +271,109 @@ export function PosSubNav({
         </div>
       </div>
 
-      {/* Sub-Navigation Pills Tabs with Scroll Controls & Quick Jump Dropdown */}
-      <div className="relative flex items-center gap-1.5 w-full max-w-full">
-        {/* Left Arrow Scroll Button */}
-        {canScrollLeft && (
-          <button
-            type="button"
-            onClick={() => scrollHorizontally(-180)}
-            className="shrink-0 p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer z-10"
-            title="Geser Tab ke Kiri"
-            aria-label="Geser Tab ke Kiri"
-          >
-            <ChevronLeft className="w-4 h-4 text-[#0093E5]" />
-          </button>
-        )}
+      {/* 1. DESKTOP VIEW (>= 1280px / xl): Tab Navigasi Lengkap Sejajar TANPA tombol kotak nyusun */}
+      <div className="hidden xl:flex items-center gap-1.5 p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm w-full">
+        {navItems.map((item) => {
+          const IconComp = item.icon;
+          const linkElement = (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all select-none ${
+                item.active
+                  ? 'bg-gradient-to-r from-[#00507C] to-[#0093E5] text-white shadow-md font-bold'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+              }`}
+            >
+              <IconComp className={`w-4 h-4 shrink-0 ${item.active ? 'text-white' : 'text-slate-500'}`} />
+              <span>{item.label}</span>
+            </Link>
+          );
 
-        {/* Scrollable Nav Container */}
-        <div
-          ref={scrollContainerRef}
-          onMouseDown={handleMouseDown}
-          onMouseMove={handleMouseMove}
-          onMouseUp={handleMouseUp}
-          onMouseLeave={handleMouseUp}
-          className="flex-1 flex items-center gap-1.5 p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-x-auto no-scrollbar scroll-smooth cursor-grab active:cursor-grabbing w-full min-w-0"
-        >
-          {navItems.map((item) => {
-            const IconComp = item.icon;
-            const linkElement = (
-              <Link
-                key={item.href}
-                href={item.href}
-                data-active={item.active ? 'true' : 'false'}
-                onClick={(e) => {
-                  if (hasDraggedRef.current) {
-                    e.preventDefault();
-                  }
-                }}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all shrink-0 select-none ${
-                  item.active
-                    ? 'bg-gradient-to-r from-[#00507C] to-[#0093E5] text-white shadow-md font-bold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
-                }`}
-              >
-                <IconComp className={`w-4 h-4 shrink-0 ${item.active ? 'text-white' : 'text-slate-500'}`} />
-                <span>{item.label}</span>
-              </Link>
+          if (item.permission) {
+            return (
+              <PermissionGuard key={item.href} permission={item.permission}>
+                {linkElement}
+              </PermissionGuard>
             );
+          }
 
-            if (item.permission) {
-              return (
-                <PermissionGuard key={item.href} permission={item.permission}>
-                  {linkElement}
-                </PermissionGuard>
-              );
-            }
+          return linkElement;
+        })}
+      </div>
 
-            return linkElement;
-          })}
-        </div>
-
-        {/* Right Arrow Scroll Button */}
-        {canScrollRight && (
-          <button
-            type="button"
-            onClick={() => scrollHorizontally(180)}
-            className="shrink-0 p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer z-10 animate-pulse sm:animate-none"
-            title="Geser Tab ke Kanan (Lihat Shift & Voucher)"
-            aria-label="Geser Tab ke Kanan"
-          >
-            <ChevronRight className="w-4 h-4 text-[#0093E5]" />
-          </button>
-        )}
-
-        {/* Quick Jump Dropdown Menu (Accessible on all screen sizes) */}
-        <div ref={menuDropdownRef} className="relative shrink-0">
+      {/* 2. MOBILE & TABLET VIEW (< 1280px / xl:hidden):
+          Hanya menampilkan tab aktif di sebelah kiri, dan tombol 'kotak nyusun' di sebelah kanan untuk mengganti tab */}
+      <div ref={menuDropdownRef} className="relative xl:hidden w-full">
+        <div className="flex items-center justify-between p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm w-full gap-2">
+          {/* Active Tab Pill (Dapat ditekan langsung untuk membuka pilihan tab) */}
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className={`p-2 rounded-xl border transition-all cursor-pointer flex items-center gap-1 ${
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#00507C] to-[#0093E5] text-white shadow-sm min-w-0 text-left transition-all hover:opacity-95 cursor-pointer flex-1"
+          >
+            <ActiveIcon className="w-4 h-4 shrink-0 text-white" />
+            <span className="text-xs font-bold truncate">{activeItem?.label || 'Menu Kasir'}</span>
+            <span className="text-[10px] bg-white/20 text-white px-1.5 py-0.5 rounded-full font-semibold ml-auto shrink-0">
+              Aktif
+            </span>
+          </button>
+
+          {/* Kotak Nyusun Button (Dropdown Selector seperti gambar screenshot 2) */}
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className={`p-2.5 rounded-xl border transition-all cursor-pointer flex items-center justify-center gap-1 shrink-0 ${
               isMobileMenuOpen
                 ? 'bg-[#0093E5] text-white border-[#0093E5] shadow-md'
                 : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-[#0093E5] hover:border-[#0093E5] shadow-sm'
             }`}
-            title="Daftar Lengkap Tab Menu POS"
-            aria-label="Daftar Lengkap Tab Menu POS"
+            title="Ganti Tab Menu POS"
+            aria-label="Ganti Tab Menu POS"
           >
             <Layers className="w-4 h-4" />
-            <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isMobileMenuOpen ? 'rotate-180' : ''}`} />
+            <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isMobileMenuOpen ? 'rotate-180' : ''}`} />
           </button>
+        </div>
 
-          {isMobileMenuOpen && (
-            <div className="absolute right-0 top-full mt-2 w-60 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl z-50 p-2 space-y-1 animate-in fade-in zoom-in-95 duration-150">
-              <p className="px-2.5 py-1 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-                Navigasi Cepat DigitaPoS
-              </p>
-              {navItems.map((item) => {
-                const IconC = item.icon;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
-                      item.active
-                        ? 'bg-[#0093E5]/10 text-[#0093E5] font-bold'
-                        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                    }`}
-                  >
+        {/* Dropdown Menu when Kotak Nyusun is clicked */}
+        {isMobileMenuOpen && (
+          <div className="absolute left-0 right-0 top-full mt-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl z-50 p-2 space-y-1 animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-slate-100 dark:border-slate-800/80 mb-1">
+              <span className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-[#0093E5]" /> Pilih Halaman Menu POS
+              </span>
+              <span className="text-[10px] text-slate-400 font-mono">
+                {navItems.length} Tab
+              </span>
+            </div>
+            {navItems.map((item) => {
+              const IconC = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                    item.active
+                      ? 'bg-[#0093E5]/10 text-[#0093E5] font-bold border border-[#0093E5]/20'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
                     <IconC className={`w-4 h-4 shrink-0 ${item.active ? 'text-[#0093E5]' : 'text-slate-500'}`} />
                     <span>{item.label}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          )}
-        </div>
+                  </div>
+                  {item.active && (
+                    <span className="text-[10px] font-bold text-[#0093E5] bg-[#0093E5]/10 px-2 py-0.5 rounded-full">
+                      Sedang Aktif
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );
