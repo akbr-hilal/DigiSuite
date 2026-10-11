@@ -12,6 +12,7 @@ import { Subscription } from '../../core/database/entities/tenant/subscription.e
 import { SubscriptionPlan } from '../../core/database/entities/tenant/subscription-plan.entity';
 import { ModuleRegistry } from '../../core/database/entities/module/module-registry.entity';
 import { VaultService } from '../../core/security/vault.service';
+import { SystemSetting, MaintenanceConfig } from '../../core/database/entities/iam/system-setting.entity';
 
 const slugify = (text: string): string => {
   return text
@@ -46,6 +47,8 @@ export class SuperAdminService {
     private readonly auditLogRepository: Repository<AuditLog>,
     @InjectRepository(ModuleRegistry)
     private readonly moduleRepository: Repository<ModuleRegistry>,
+    @InjectRepository(SystemSetting)
+    private readonly systemSettingRepository: Repository<SystemSetting>,
     private readonly vaultService: VaultService,
   ) {}
 
@@ -882,5 +885,90 @@ export class SuperAdminService {
    */
   async syncTenantExpiryWithXendit(tenantId: string) {
     return this.syncTenantExpiryWithGateway(tenantId);
+  }
+
+  /**
+   * Get current Multi-Tier Maintenance Mode configuration (Public)
+   */
+  async getMaintenanceStatus(): Promise<MaintenanceConfig> {
+    const setting = await this.systemSettingRepository.findOne({
+      where: { key: 'MAINTENANCE_MODE' },
+    });
+
+    if (!setting || !setting.value) {
+      return {
+        isActive: false,
+        mode: 'BANNER_ONLY',
+        title: 'Pemeliharaan Sistem Berkala DigitaSuite',
+        message: 'Kami sedang melakukan peningkatan performa infrastruktur server untuk kenyamanan Anda.',
+        estimatedEndTime: '',
+        allowedIps: [],
+      };
+    }
+
+    return setting.value as MaintenanceConfig;
+  }
+
+  /**
+   * Update Multi-Tier Maintenance Mode configuration (SuperAdmin Only)
+   */
+  async updateMaintenanceStatus(
+    dto: {
+      isActive: boolean;
+      mode: 'BANNER_ONLY' | 'GRACEFUL' | 'HARD_LOCKDOWN';
+      title?: string;
+      message?: string;
+      estimatedEndTime?: string;
+      allowedIps?: string[];
+    },
+    user?: any,
+  ): Promise<MaintenanceConfig> {
+    const current = await this.getMaintenanceStatus();
+
+    const updatedConfig: MaintenanceConfig = {
+      isActive: Boolean(dto.isActive),
+      mode: dto.mode || current.mode || 'BANNER_ONLY',
+      title: dto.title?.trim() || current.title || 'Pemeliharaan Sistem Berkala DigitaSuite',
+      message: dto.message?.trim() || current.message || 'Kami sedang melakukan peningkatan performa infrastruktur server untuk kenyamanan Anda.',
+      estimatedEndTime: dto.estimatedEndTime !== undefined ? dto.estimatedEndTime.trim() : (current.estimatedEndTime || ''),
+      allowedIps: dto.allowedIps || current.allowedIps || [],
+    };
+
+    let setting = await this.systemSettingRepository.findOne({
+      where: { key: 'MAINTENANCE_MODE' },
+    });
+
+    if (!setting) {
+      setting = this.systemSettingRepository.create({
+        key: 'MAINTENANCE_MODE',
+        value: updatedConfig,
+        description: 'Global Multi-Tier Maintenance Mode Configuration',
+        updatedById: user?.id,
+        updatedByName: user?.name || 'SuperAdmin',
+      });
+    } else {
+      setting.value = updatedConfig;
+      setting.updatedById = user?.id;
+      setting.updatedByName = user?.name || 'SuperAdmin';
+    }
+
+    await this.systemSettingRepository.save(setting);
+
+    await this.recordAuditLog({
+      userId: user?.id,
+      userName: user?.name,
+      userRole: user?.role,
+      action: updatedConfig.isActive ? 'ACTIVATE_MAINTENANCE_MODE' : 'DEACTIVATE_MAINTENANCE_MODE',
+      moduleCode: 'SYSTEM',
+      details: updatedConfig.isActive
+        ? `Mengaktifkan mode pemeliharaan [Level: ${updatedConfig.mode}] dengan judul '${updatedConfig.title}'.`
+        : `Menonaktifkan mode pemeliharaan. Seluruh sistem DigitaSuite kembali LIVE normal.`,
+    });
+
+    this.logger.log(
+      `🛠️ [Maintenance Mode] Status updated: isActive=${updatedConfig.isActive}, mode=${updatedConfig.mode}`
+    );
+
+    return updatedConfig;
   }
 }
