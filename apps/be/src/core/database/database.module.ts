@@ -12,6 +12,7 @@ import { AuditLog } from './entities/iam/audit-log.entity';
 import { SecurityThreatLog } from './entities/iam/security-threat-log.entity';
 import { Role } from './entities/iam/role.entity';
 import { RolePermission } from './entities/iam/role-permission.entity';
+import { SystemSetting } from './entities/iam/system-setting.entity';
 import { Tenant } from './entities/tenant/tenant.entity';
 import { TenantSubscription } from './entities/tenant/tenant-subscription.entity';
 import { Subscription } from './entities/tenant/subscription.entity';
@@ -47,6 +48,7 @@ const entities = [
   SecurityThreatLog,
   Role,
   RolePermission,
+  SystemSetting,
   Tenant,
   TenantSubscription,
   Subscription,

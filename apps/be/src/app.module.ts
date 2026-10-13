@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { APP_GUARD, APP_INTERCEPTOR, APP_FILTER } from '@nestjs/core';
 import { ModuleEntitlementGuard } from './core/auth/guards/module-entitlement.guard';
+import { MaintenanceGuard } from './core/security/guards/maintenance.guard';
 import { OwaspInspectorInterceptor } from './core/security/owasp-inspector.interceptor';
 import { SystemErrorFilter } from './core/common/filters/system-error.filter';
 
@@ -84,6 +85,11 @@ import { AppController } from './app.controller';
     {
       provide: APP_GUARD,
       useClass: ModuleEntitlementGuard,
+    },
+    // Global Multi-Tier Maintenance Guard (Enforces Hard & Graceful Lockdown with SuperAdmin & Webhook bypasses)
+    {
+      provide: APP_GUARD,
+      useClass: MaintenanceGuard,
     },
     // Global OWASP Threat Inspector (SQLi & XSS Prevention)
     {

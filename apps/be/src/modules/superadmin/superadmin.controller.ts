@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Patch, Delete, Param, Body, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Param, Body, UseGuards, Request } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { SuperAdminService } from './superadmin.service';
 import { Roles } from '../../core/auth/decorators/roles.decorator';
@@ -95,5 +95,17 @@ export class SuperAdminController {
   @ApiOperation({ summary: 'Mengubah metode pembayaran & menyimpan Secret Key terenkripsi' })
   updatePaymentConfig(@Body() dto: any) {
     return this.superAdminService.updatePaymentConfig(dto);
+  }
+
+  @Get('system/maintenance')
+  @ApiOperation({ summary: 'Mendapatkan konfigurasi status pemeliharaan sistem (SuperAdmin)' })
+  getMaintenanceStatus() {
+    return this.superAdminService.getMaintenanceStatus();
+  }
+
+  @Post('system/maintenance')
+  @ApiOperation({ summary: 'Mengubah status & level mode pemeliharaan sistem (SuperAdmin)' })
+  updateMaintenanceStatus(@Body() dto: any, @Request() req: any) {
+    return this.superAdminService.updateMaintenanceStatus(dto, req?.user);
   }
 }

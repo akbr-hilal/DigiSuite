@@ -208,6 +208,8 @@ export default function DigiStockModulePage() {
   const [transferLines, setTransferLines] = useState<Array<{ productId: string; quantity: number; notes: string }>>([
     { productId: '', quantity: 1, notes: '' },
   ]);
+  const [transferSourceItems, setTransferSourceItems] = useState<DigiStockItem[]>([]);
+  const [isLoadingTransferItems, setIsLoadingTransferItems] = useState(false);
   const [isSubmittingTransfer, setIsSubmittingTransfer] = useState(false);
   const [createTransferError, setCreateTransferError] = useState('');
 
@@ -436,9 +438,11 @@ export default function DigiStockModulePage() {
       }
     } else if (activeTab === 'TRANSFERS') {
       fetchTransfers();
+      fetchStockItems();
     } else if (activeTab === 'PURCHASE_ORDERS') {
       fetchSuppliers();
       fetchPurchaseOrders();
+      fetchStockItems();
     } else if (activeTab === 'MOVEMENTS') {
       fetchMovements();
     }
@@ -455,6 +459,42 @@ export default function DigiStockModulePage() {
     isAllSelected,
     isOwner,
   ]);
+
+  // Dynamically load stock catalog for the selected sender branch in Transfer Modal
+  useEffect(() => {
+    if (!isCreateTransferOpen) return;
+    const targetOutletId =
+      transferFromOutlet || (effectiveOutletId !== 'ALL' ? effectiveOutletId : (outlets[0]?.id || ''));
+    if (!targetOutletId) return;
+
+    let isMounted = true;
+    setIsLoadingTransferItems(true);
+
+    digiStockApi
+      .getItems({ outletId: targetOutletId })
+      .then((items) => {
+        if (!isMounted) return;
+        const availableItems = items || [];
+        setTransferSourceItems(availableItems);
+        // Bind first product to empty transfer lines
+        setTransferLines((prev) =>
+          prev.map((line) => ({
+            ...line,
+            productId: line.productId || availableItems[0]?.id || '',
+          }))
+        );
+      })
+      .catch((err) => {
+        console.error('Failed to load transfer source items:', err);
+      })
+      .finally(() => {
+        if (isMounted) setIsLoadingTransferItems(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [isCreateTransferOpen, transferFromOutlet, effectiveOutletId, outlets]);
 
   // ---------------------------------------------------------------------------
   // Handlers: Owner Multi-Branch Consolidation & Quick Disparity Transfer
@@ -1007,13 +1047,14 @@ export default function DigiStockModulePage() {
     const otherOutlet = outlets.find((o) => o.id !== fromId) || outlets[1] || outlets[0];
     setTransferToOutlet(otherOutlet?.id || '');
     setTransferNotes('');
-    setTransferLines([{ productId: stockItems[0]?.id || '', quantity: 1, notes: '' }]);
+    setTransferLines([{ productId: transferSourceItems[0]?.id || stockItems[0]?.id || '', quantity: 1, notes: '' }]);
     setCreateTransferError('');
     setIsCreateTransferOpen(true);
   };
 
   const handleAddTransferLine = () => {
-    setTransferLines([...transferLines, { productId: stockItems[0]?.id || '', quantity: 1, notes: '' }]);
+    const defaultProdId = transferSourceItems[0]?.id || stockItems[0]?.id || '';
+    setTransferLines([...transferLines, { productId: defaultProdId, quantity: 1, notes: '' }]);
   };
 
   const handleRemoveTransferLine = (index: number) => {
@@ -2677,7 +2718,10 @@ export default function DigiStockModulePage() {
             <Select
               label="Cabang Asal (Pengirim)"
               value={transferFromOutlet}
-              onChange={(e) => setTransferFromOutlet(e.target.value)}
+              onChange={(e) => {
+                setTransferFromOutlet(e.target.value);
+                setTransferLines([{ productId: '', quantity: 1, notes: '' }]);
+              }}
               options={outlets.map((o) => ({ value: o.id, label: `${o.name} (${o.code})` }))}
             />
             <Select
@@ -2697,25 +2741,34 @@ export default function DigiStockModulePage() {
             </div>
 
             <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
-              {transferLines.map((line, idx) => (
-                <div key={idx} className="flex items-center gap-2 p-2.5 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800">
-                  <div className="flex-1">
-                    <select
-                      value={line.productId}
-                      onChange={(e) => {
-                        const updated = [...transferLines];
-                        updated[idx].productId = e.target.value;
-                        setTransferLines(updated);
-                      }}
-                      className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-xs font-bold text-slate-900 dark:text-white"
-                    >
-                      {stockItems.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name} ({p.sku}) - Sisa: {p.stock} {p.unit}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+              {transferLines.map((line, idx) => {
+                const availableItems = transferSourceItems.length > 0 ? transferSourceItems : stockItems;
+                return (
+                  <div key={idx} className="flex items-center gap-2 p-2.5 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <div className="flex-1">
+                      <select
+                        value={line.productId}
+                        disabled={isLoadingTransferItems}
+                        onChange={(e) => {
+                          const updated = [...transferLines];
+                          updated[idx].productId = e.target.value;
+                          setTransferLines(updated);
+                        }}
+                        className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-xs font-bold text-slate-900 dark:text-white disabled:opacity-60"
+                      >
+                        {isLoadingTransferItems ? (
+                          <option value="">Memuat produk cabang...</option>
+                        ) : availableItems.length === 0 ? (
+                          <option value="">Belum ada stok produk di cabang ini</option>
+                        ) : (
+                          availableItems.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.name} ({p.sku}) - Sisa: {p.stock} {p.unit}
+                            </option>
+                          ))
+                        )}
+                      </select>
+                    </div>
                   <div className="w-24">
                     <input
                       type="number"
@@ -2731,17 +2784,18 @@ export default function DigiStockModulePage() {
                       className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-xs font-mono font-bold text-slate-900 dark:text-white text-center"
                     />
                   </div>
-                  {transferLines.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveTransferLine(idx)}
-                      className="p-2 text-rose-500 hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  )}
-                </div>
-              ))}
+                    {transferLines.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveTransferLine(idx)}
+                        className="p-2 text-rose-500 hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
 
