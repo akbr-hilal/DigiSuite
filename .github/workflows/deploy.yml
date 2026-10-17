@@ -3,8 +3,8 @@ name: CI/CD Zero-Burden Pipeline - DigitaSuite
 on:
   push:
     branches:
-      - main     # Production
-      - develop  # Staging
+      - main # Production
+      - develop # Staging
   workflow_dispatch:
 
 env:
@@ -75,7 +75,7 @@ jobs:
           push: true
           build-args: |
             NEXT_PUBLIC_APP_ENV=${{ steps.set-tag.outputs.target_env }}
-            NEXT_PUBLIC_API_URL=${{ steps.set-tag.outputs.target_env == 'production' && 'https://app.digitalinkglobal.id/api/v1' || 'https://staging.app.digitalinkglobal.id/api/v1' }}
+            NEXT_PUBLIC_API_URL=${{ steps.set-tag.outputs.target_env == 'production' && 'https://digisuite-api.digitalinkglobal.id/api/v1' || 'https://digisuite-api-staging.digitalinkglobal.id/api/v1' }}
             NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY=0x4AAAAAAEDBu3ZF2TtG4L2U
           tags: ${{ env.IMAGE_FE }}:${{ steps.set-tag.outputs.image_tag }}
           cache-from: type=gha
