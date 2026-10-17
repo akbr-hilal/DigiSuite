@@ -11,7 +11,7 @@ export interface CashDigiTransactionItem {
   paymentMethod: string;
   description: string;
   referenceId?: string;
-  source: 'POS_ORDER' | 'POS_DEBT_PAYMENT' | 'POS_VOID' | 'PURCHASE_ORDER' | 'MANUAL' | 'OCR_SCAN';
+  source: 'POS_ORDER' | 'POS_DEBT_PAYMENT' | 'POS_VOID' | 'PURCHASE_ORDER' | 'MANUAL' | 'OCR_SCAN' | 'STOCK_INITIAL' | 'DIGIPAY_VAULT' | string;
   createdById?: string;
   createdByName?: string;
   transactionDate: string;
@@ -24,6 +24,12 @@ export interface CashDigiOverviewResponse {
   tenantId: string;
   outletId?: string;
   status: string;
+  currentBalance?: number;
+  netCashFlow?: number;
+  todayIn?: number;
+  todayOut?: number;
+  monthIn?: number;
+  monthOut?: number;
   stats: {
     totalIncome: number;
     totalExpense: number;
