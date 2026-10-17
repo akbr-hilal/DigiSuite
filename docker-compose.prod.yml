@@ -1,0 +1,94 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: digisuite-postgres-prod
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - postgres_data_prod:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - digisuite-prod-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: digisuite-redis-prod
+    restart: always
+    command: redis-server --save 60 1 --loglevel notice
+    volumes:
+      - redis_data_prod:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - digisuite-prod-net
+
+  backend:
+    image: ghcr.io/akbr-hilal/digisuite/backend:prod
+    container_name: digisuite-backend-prod
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS}
+      WESELAJA_BASE_URL: ${WESELAJA_BASE_URL}
+      WESELAJA_ACCESS_KEY: ${WESELAJA_ACCESS_KEY}
+      WESELAJA_SECRET_KEY: ${WESELAJA_SECRET_KEY}
+      WESELAJA_WEBHOOK_SECRET: ${WESELAJA_WEBHOOK_SECRET}
+      WESELAJA_SUCCESS_REDIRECT_URL: ${WESELAJA_SUCCESS_REDIRECT_URL}
+      WESELAJA_FAILURE_REDIRECT_URL: ${WESELAJA_FAILURE_REDIRECT_URL}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - digisuite-prod-net
+
+  frontend:
+    image: ghcr.io/akbr-hilal/digisuite/frontend:prod
+    container_name: digisuite-frontend-prod
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+      NEXT_PUBLIC_APP_ENV: ${NEXT_PUBLIC_APP_ENV}
+      NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY}
+    depends_on:
+      - backend
+    networks:
+      - digisuite-prod-net
+
+volumes:
+  postgres_data_prod:
+    driver: local
+  redis_data_prod:
+    driver: local
+
+networks:
+  digisuite-prod-net:
+    driver: bridge
