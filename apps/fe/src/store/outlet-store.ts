@@ -19,13 +19,13 @@ export const useOutletStore = create<OutletState>()(
 
       setOutlets: (outlets, maxOutlets = 5) => {
         set((state) => {
-          // If activeOutlet is 'ALL' or valid outlet in list, keep it. Otherwise default to main
+          // If activeOutlet is 'ALL' or valid active outlet in list, keep it. Otherwise default to main active
           let nextActive = state.activeOutlet;
           if (nextActive?.id === 'ALL') {
             return { outlets, maxOutlets, activeOutlet: nextActive };
           }
-          if (!nextActive || !outlets.some((o) => o.id === nextActive?.id)) {
-            nextActive = outlets.find((o) => o.isMain) || outlets[0] || null;
+          if (!nextActive || !outlets.some((o) => o.id === nextActive?.id && o.isActive)) {
+            nextActive = outlets.find((o) => o.isMain && o.isActive) || outlets.find((o) => o.isActive) || outlets[0] || null;
           }
           return { outlets, maxOutlets, activeOutlet: nextActive };
         });

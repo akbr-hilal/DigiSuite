@@ -252,6 +252,7 @@ export class ProfileService {
     return {
       id: tenant.id,
       name: tenant.name,
+      code: tenant.code || '',
       slug: tenant.slug || slugify(tenant.name),
       businessCategory: tenant.businessCategory || "Retail & Perdagangan",
       whatsappNumber: tenant.whatsappNumber || "",

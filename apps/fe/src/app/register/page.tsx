@@ -60,8 +60,8 @@ export default function RegisterOwnerPage() {
         setAuthSession(data.user, data.accessToken, data.refreshToken);
       }
 
-      // Redirect to Tenant Profile setup form with Owner ID
-      router.push(`/register/tenant?ownerId=${data.user.id}`);
+      // Redirect to Email Verification first before Tenant Profile setup (Step 2 of 3)
+      router.push(`/verify-email?email=${encodeURIComponent(data.user.email)}&ownerId=${data.user.id}&next=tenant_setup`);
     } catch (err: any) {
       setErrorMessage(err.message || 'Gagal terhubung ke server auth DigitaSuite.');
       setTurnstileToken('');
@@ -90,7 +90,7 @@ export default function RegisterOwnerPage() {
             <Building className="w-3.5 h-3.5" /> Pendaftaran Akun Pemilik Usaha (Owner)
           </div>
           <p className="text-xs text-slate-400">
-            Langkah 1 dari 2: Buat akun Owner resmi PT DigitaLink untuk mengaktifkan DigitaSuite.
+            Langkah 1 dari 3: Buat akun Owner resmi PT DigitaLink untuk mengaktifkan DigitaSuite.
           </p>
         </div>
 

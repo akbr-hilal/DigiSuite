@@ -199,7 +199,7 @@ export class AuthService {
       throw new BadRequestException(`User owner dengan ID '${targetUserId}' tidak ditemukan.`);
     }
 
-    const businessCat = dto.businessCategory || 'FNB';
+    const businessCat = dto.businessCategory || dto.businessType || 'Retail & Perdagangan';
     const targetSlug = slugify(dto.slug || dto.tenantName);
 
     const existingSlug = await this.tenantRepository.findOne({ where: { slug: targetSlug } });
@@ -209,9 +209,45 @@ export class AuthService {
       );
     }
 
+    // Determine & Validate Tenant Code (Max 4 chars Alphanumeric, e.g. 'KKSA', 'ATKB')
+    let targetCode = dto.code ? dto.code.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4) : '';
+    if (!targetCode) {
+      const words = dto.tenantName.trim().split(/\s+/).filter(Boolean);
+      if (words.length >= 2) {
+        targetCode = words.map((w) => w[0]).join('').slice(0, 4).toUpperCase();
+      } else {
+        targetCode = dto.tenantName.replace(/[^a-zA-Z0-9]/g, '').slice(0, 4).toUpperCase();
+      }
+      if (!targetCode || targetCode.length < 2) {
+        targetCode = 'TEN';
+      }
+    }
+
+    const existingCode = await this.tenantRepository.findOne({ where: { code: targetCode } });
+    if (existingCode) {
+      if (dto.code) {
+        throw new BadRequestException(
+          `Kode Tenant '${targetCode}' sudah digunakan oleh usaha lain. Silakan gunakan kode unik lain (maksimal 4 huruf).`
+        );
+      } else {
+        let candidate = targetCode;
+        let counter = 1;
+        while (await this.tenantRepository.findOne({ where: { code: candidate } })) {
+          candidate = `${targetCode.slice(0, 3)}${counter}`;
+          counter++;
+          if (counter > 99) {
+            candidate = `T${Date.now().toString().slice(-3)}`;
+            break;
+          }
+        }
+        targetCode = candidate;
+      }
+    }
+
     const tenant = this.tenantRepository.create({
       name: dto.tenantName,
       slug: targetSlug,
+      code: targetCode,
       businessCategory: businessCat,
       whatsappNumber: dto.waNumber,
       ownerName: user.name,
@@ -271,17 +307,10 @@ export class AuthService {
       });
     }
 
-    // Smart auto-generate outlet code if initialStoreCode is empty (e.g. "Kopi Kenangan" -> "KPN-001")
+    // Smart auto-generate outlet code if initialStoreCode is empty (e.g. 'KKSA-001')
     let storeCode = dto.initialStoreCode?.trim();
     if (!storeCode) {
-      const words = savedTenant.name.trim().split(/\s+/);
-      let initials = '';
-      if (words.length >= 2) {
-        initials = (words[0][0] + words[1][0] + (words[2]?.[0] || '')).toUpperCase();
-      } else {
-        initials = savedTenant.name.substring(0, 3).toUpperCase();
-      }
-      storeCode = `${initials.replace(/[^A-Z0-9]/g, 'OTL')}-001`;
+      storeCode = `${savedTenant.code || 'OUT'}-001`;
     }
 
     // Automatically create and save the First Main Outlet for this tenant
@@ -289,6 +318,8 @@ export class AuthService {
       tenantId: savedTenant.id,
       code: storeCode,
       name: dto.initialStoreName || `${savedTenant.name} - Cabang Utama`,
+      address: dto.initialStoreAddress || null,
+      city: dto.initialStoreCity || null,
       isMain: true,
       timezone: 'WIB',
       isActive: true,

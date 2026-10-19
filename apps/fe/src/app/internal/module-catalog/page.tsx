@@ -19,6 +19,8 @@ import {
   FileText,
   HeartHandshake,
   Store,
+  Banknote,
+  CreditCard,
 } from 'lucide-react';
 import { moduleCatalogApi, ModuleCatalogItem, ModulePermissionItem } from '@/services/api/module-catalog-api';
 import { PageHeader } from '@/components/ui/page-header';
@@ -40,6 +42,8 @@ const ICON_MAP: Record<string, any> = {
   FileText,
   HeartHandshake,
   Store,
+  Banknote,
+  CreditCard,
 };
 
 export default function SuperAdminModuleCatalogPage() {
@@ -477,6 +481,22 @@ export default function SuperAdminModuleCatalogPage() {
               <option value="COMING_SOON">COMING_SOON (Segera Hadir / In Dev)</option>
               <option value="MAINTENANCE">MAINTENANCE (Pemeliharaan Sistem)</option>
               <option value="INACTIVE">INACTIVE (Nonaktifkan Modul)</option>
+            </Select>
+
+            <Select
+              label="Ikon Modul Visual"
+              value={formIconName}
+              onChange={(e: any) => setFormIconName(e.target.value)}
+            >
+              <option value="Banknote">Banknote (Uang/Payroll/Keuangan)</option>
+              <option value="CreditCard">CreditCard (Kartu/Pembayaran)</option>
+              <option value="ShoppingBag">ShoppingBag (Kasir/Penjualan)</option>
+              <option value="Warehouse">Warehouse (Gudang/Inventaris)</option>
+              <option value="Wallet">Wallet (Dompet/Arus Kas)</option>
+              <option value="Users">Users (Karyawan/Pelanggan)</option>
+              <option value="FileText">FileText (Laporan/Pajak)</option>
+              <option value="HeartHandshake">HeartHandshake (HR/Kemitraan)</option>
+              <option value="Store">Store (Toko/Outlet)</option>
             </Select>
 
             <Input

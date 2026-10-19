@@ -526,6 +526,19 @@ export class DigiPosService {
       }
     }
 
+    // Auto-Sync to DigitaCash: Emit stock.initial_valued if product has initial stock and cost price
+    const costPrice = Number(dto.costPrice || 0);
+    if (initialStock > 0 && costPrice > 0) {
+      this.eventEmitter.emit('stock.initial_valued', {
+        tenantId,
+        outletId: dto.outletId || undefined,
+        totalAssetValue: initialStock * costPrice,
+        productCount: 1,
+        createdById: (dto as any).createdById,
+        createdByName: (dto as any).createdByName,
+      });
+    }
+
     return savedProduct;
   }
 
@@ -762,31 +775,78 @@ export class DigiPosService {
       take: 50,
     });
 
-    const enrichedShifts = await Promise.all(
-      shifts.map(async (shift) => {
-        const orders = await this.orderRepo.find({
-          where: { tenantId, shiftId: shift.id, orderStatus: 'COMPLETED' },
-        });
+    if (shifts.length === 0) {
+      return [];
+    }
 
-        const { totalCashSales, totalQrisSales, totalBankSales, totalDebtSales, totalSales } =
-          this.calculateShiftOrdersSales(orders);
+    const shiftIds = shifts.map((s) => s.id);
 
-        const expectedCash = Number(shift.startingCash || 0) + totalCashSales;
-        const formattedCashierName = await this.formatCashierName(shift.cashierId, shift.cashierName);
+    // 1. Batch fetch all completed orders for these 50 shifts in ONE single query
+    const orders = await this.orderRepo.find({
+      where: {
+        tenantId,
+        shiftId: In(shiftIds),
+        orderStatus: 'COMPLETED',
+      },
+    });
 
-        return {
-          ...shift,
-          cashierName: formattedCashierName,
-          totalCashSales,
-          totalQrisSales,
-          totalBankSales,
-          totalDebtSales,
-          totalSales,
-          totalOrdersCount: orders.length,
-          expectedCash: shift.status === 'CLOSED' ? Number(shift.expectedCash || expectedCash) : expectedCash,
-        };
-      })
+    // Group orders by shiftId in memory
+    const ordersByShift = new Map<string, PosOrder[]>();
+    for (const ord of orders) {
+      if (ord.shiftId) {
+        const list = ordersByShift.get(ord.shiftId) || [];
+        list.push(ord);
+        ordersByShift.set(ord.shiftId, list);
+      }
+    }
+
+    // 2. Batch fetch cashier user names in ONE query to avoid N+1 userRepo lookups
+    const cashierUserIds = Array.from(
+      new Set(shifts.map((s) => s.cashierId).filter((id): id is string => Boolean(id)))
     );
+
+    const cashierMap = new Map<string, string>();
+    if (cashierUserIds.length > 0) {
+      const users = await this.userRepo.find({
+        where: { id: In(cashierUserIds) },
+        select: ['id', 'name'],
+      });
+      for (const u of users) {
+        if (u.name && !u.name.includes('@')) {
+          cashierMap.set(u.id, u.name);
+        }
+      }
+    }
+
+    const enrichedShifts = shifts.map((shift) => {
+      const shiftOrders = ordersByShift.get(shift.id) || [];
+      const { totalCashSales, totalQrisSales, totalBankSales, totalDebtSales, totalSales } =
+        this.calculateShiftOrdersSales(shiftOrders);
+
+      const expectedCash = Number(shift.startingCash || 0) + totalCashSales;
+
+      // Resolve formatted cashier name efficiently from cache
+      let formattedCashierName = cashierMap.get(shift.cashierId) || shift.cashierName;
+      if (formattedCashierName && formattedCashierName.includes('@')) {
+        const prefix = formattedCashierName.split('@')[0].replace(/[._-]/g, ' ');
+        formattedCashierName = prefix
+          .split(' ')
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+          .join(' ');
+      }
+
+      return {
+        ...shift,
+        cashierName: formattedCashierName || 'Akbar',
+        totalCashSales,
+        totalQrisSales,
+        totalBankSales,
+        totalDebtSales,
+        totalSales,
+        totalOrdersCount: shiftOrders.length,
+        expectedCash: shift.status === 'CLOSED' ? Number(shift.expectedCash || expectedCash) : expectedCash,
+      };
+    });
 
     return enrichedShifts;
   }

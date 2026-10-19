@@ -32,6 +32,7 @@ import {
   Check,
   ArrowRight,
   Shield,
+  Sparkles,
 } from 'lucide-react';
 
 interface ModuleOption {
@@ -77,6 +78,7 @@ const AVAILABLE_MODULES: ModuleOption[] = [
 export default function TenantTeamManagementPage() {
   const { user } = useAuthStore();
   const [members, setMembers] = useState<TeamMemberItem[]>([]);
+  const [maxUsers, setMaxUsers] = useState<number>(3);
   const [outlets, setOutlets] = useState<OutletItem[]>([]);
   const [roles, setRoles] = useState<RoleItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -116,12 +118,15 @@ export default function TenantTeamManagementPage() {
   const fetchData = async () => {
     setIsLoading(true);
     try {
-      const [membersData, outletsRes, rolesData] = await Promise.all([
+      const [membersRes, outletsRes, rolesData] = await Promise.all([
         teamApi.getTeamMembers(),
         outletApi.getTenantOutlets().catch(() => ({ outlets: [] })),
         roleApi.getAllRoles().catch(() => []),
       ]);
-      setMembers(membersData);
+      const membersList = (membersRes as any).members || (Array.isArray(membersRes) ? membersRes : []);
+      const userLimit = (membersRes as any).maxUsers || 3;
+      setMembers(membersList);
+      setMaxUsers(userLimit);
       setOutlets(outletsRes.outlets || []);
       setRoles(rolesData);
       if (outletsRes.outlets && outletsRes.outlets.length > 0) {
@@ -325,19 +330,41 @@ export default function TenantTeamManagementPage() {
         }
         description="Atur staf operasional tenant, mutasi cabang penugasan (Pusat ➔ Cabang A), tentukan hak akses modul yang ditugaskan, dan kelola akun login."
         action={
-          <Button
-            variant="gradient-tenant"
-            size="sm"
-            leftIcon={<UserPlus className="w-4 h-4" />}
-            onClick={() => {
-              setAddError('');
-              setIsAddModalOpen(true);
-            }}
-          >
-            Tambah Staf / Kasir Baru
-          </Button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="text-xs font-mono font-bold bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3 py-1.5 rounded-xl text-slate-700 dark:text-slate-300">
+              Kapasitas: <strong className={members.length >= maxUsers ? "text-rose-500" : "text-amber-500"}>{members.length}</strong> / {maxUsers} Pengguna
+            </span>
+            <Button
+              variant="gradient-tenant"
+              size="sm"
+              leftIcon={<UserPlus className="w-4 h-4" />}
+              onClick={() => {
+                setAddError('');
+                setIsAddModalOpen(true);
+              }}
+            >
+              Tambah Staf / Kasir Baru
+            </Button>
+          </div>
         }
       />
+
+      {/* Quota Limit Reached Alert Banner */}
+      {members.length >= maxUsers && (
+        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-bold flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
+          <div className="flex items-center gap-2.5">
+            <Sparkles className="w-4 h-4 flex-shrink-0 text-amber-500" />
+            <span>
+              Batas kuota akun staf Anda telah tercapai ({members.length}/{maxUsers} Pengguna). Beli Add-On Akun Staf (+Rp 10.000/staf/bln) untuk menambah kasir atau persiapan karyawan DigitaHR.
+            </span>
+          </div>
+          <Link href="/subscriptions">
+            <Button size="xs" variant="gradient-tenant" className="whitespace-nowrap shadow-sm">
+              Beli Add-On Staf (+Rp 10rb)
+            </Button>
+          </Link>
+        </div>
+      )}
 
       {/* Team Members List Table */}
       <Card className="p-0 overflow-hidden">

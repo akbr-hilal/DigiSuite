@@ -1076,6 +1076,22 @@ export default function DigiStockModulePage() {
       return;
     }
 
+    const availableItems = transferSourceItems.length > 0 ? transferSourceItems : stockItems;
+    for (const line of validLines) {
+      const item = availableItems.find((p) => p.id === line.productId);
+      const avail = item ? Math.max(0, Number(item.stock || 0)) : 0;
+      if (avail <= 0) {
+        setCreateTransferError(`Produk "${item?.name || 'Item'}" memiliki stok 0 di cabang asal sehingga tidak dapat ditransfer.`);
+        return;
+      }
+      if (Number(line.quantity) > avail) {
+        setCreateTransferError(
+          `Jumlah transfer untuk "${item?.name}" (${line.quantity}) melebihi stok yang tersedia di cabang pengirim (${avail} ${item?.unit || 'Pcs'}).`
+        );
+        return;
+      }
+    }
+
     setIsSubmittingTransfer(true);
     try {
       await digiStockApi.createTransfer({
@@ -2743,56 +2759,86 @@ export default function DigiStockModulePage() {
             <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
               {transferLines.map((line, idx) => {
                 const availableItems = transferSourceItems.length > 0 ? transferSourceItems : stockItems;
+                const selectedItem = availableItems.find((p) => p.id === line.productId);
+                const availableStock = selectedItem ? Math.max(0, Number(selectedItem.stock || 0)) : 0;
+                const isExceeded = line.quantity > availableStock;
+                const isOutOfStock = availableStock <= 0;
+
                 return (
-                  <div key={idx} className="flex items-center gap-2 p-2.5 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800">
-                    <div className="flex-1">
-                      <select
-                        value={line.productId}
-                        disabled={isLoadingTransferItems}
-                        onChange={(e) => {
-                          const updated = [...transferLines];
-                          updated[idx].productId = e.target.value;
-                          setTransferLines(updated);
-                        }}
-                        className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-xs font-bold text-slate-900 dark:text-white disabled:opacity-60"
-                      >
-                        {isLoadingTransferItems ? (
-                          <option value="">Memuat produk cabang...</option>
-                        ) : availableItems.length === 0 ? (
-                          <option value="">Belum ada stok produk di cabang ini</option>
-                        ) : (
-                          availableItems.map((p) => (
-                            <option key={p.id} value={p.id}>
-                              {p.name} ({p.sku}) - Sisa: {p.stock} {p.unit}
-                            </option>
-                          ))
-                        )}
-                      </select>
+                  <div key={idx} className="p-2.5 bg-slate-50 dark:bg-slate-950 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      <div className="flex-1">
+                        <select
+                          value={line.productId}
+                          disabled={isLoadingTransferItems}
+                          onChange={(e) => {
+                            const updated = [...transferLines];
+                            updated[idx].productId = e.target.value;
+                            setTransferLines(updated);
+                          }}
+                          className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-xs font-bold text-slate-900 dark:text-white disabled:opacity-60"
+                        >
+                          {isLoadingTransferItems ? (
+                            <option value="">Memuat produk cabang...</option>
+                          ) : availableItems.length === 0 ? (
+                            <option value="">Belum ada stok produk di cabang ini</option>
+                          ) : (
+                            availableItems.map((p) => (
+                              <option key={p.id} value={p.id}>
+                                {p.name} ({p.sku}) - Sisa: {p.stock} {p.unit}
+                              </option>
+                            ))
+                          )}
+                        </select>
+                      </div>
+                      <div className="w-24">
+                        <input
+                          type="number"
+                          min={1}
+                          max={availableStock}
+                          required
+                          placeholder="Qty"
+                          value={line.quantity}
+                          onChange={(e) => {
+                            const updated = [...transferLines];
+                            updated[idx].quantity = Number(e.target.value);
+                            setTransferLines(updated);
+                          }}
+                          className={`w-full px-3 py-2 bg-white dark:bg-slate-900 rounded-lg text-xs font-mono font-bold text-slate-900 dark:text-white text-center border transition-colors ${
+                            isExceeded || isOutOfStock
+                              ? 'border-rose-500 bg-rose-500/10 text-rose-600 focus:ring-rose-500'
+                              : 'border-slate-200 dark:border-slate-800'
+                          }`}
+                        />
+                      </div>
+                      {transferLines.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveTransferLine(idx)}
+                          className="p-2 text-rose-500 hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer shrink-0"
+                          title="Hapus Baris"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
                     </div>
-                  <div className="w-24">
-                    <input
-                      type="number"
-                      min={1}
-                      required
-                      placeholder="Qty"
-                      value={line.quantity}
-                      onChange={(e) => {
-                        const updated = [...transferLines];
-                        updated[idx].quantity = Number(e.target.value);
-                        setTransferLines(updated);
-                      }}
-                      className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg text-xs font-mono font-bold text-slate-900 dark:text-white text-center"
-                    />
-                  </div>
-                    {transferLines.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveTransferLine(idx)}
-                        className="p-2 text-rose-500 hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    )}
+                    {/* Helper Badge & Availability Info */}
+                    <div className="flex items-center justify-between text-[11px] px-1 font-mono">
+                      <span className="text-slate-500">
+                        {selectedItem ? (
+                          <>Sisa Cabang Pengirim: <strong className={isOutOfStock ? 'text-rose-500' : 'text-slate-900 dark:text-white'}>{availableStock} {selectedItem.unit || 'Pcs'}</strong></>
+                        ) : (
+                          'Pilih produk transfer'
+                        )}
+                      </span>
+                      {isOutOfStock ? (
+                        <span className="text-rose-500 font-bold">Stok Cabang Habis (0)</span>
+                      ) : isExceeded ? (
+                        <span className="text-rose-500 font-bold">Melebihi Stok! Maks: {availableStock}</span>
+                      ) : (
+                        <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Tersedia Aman</span>
+                      )}
+                    </div>
                   </div>
                 );
               })}

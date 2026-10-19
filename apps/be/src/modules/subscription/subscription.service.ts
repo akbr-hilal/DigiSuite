@@ -9,6 +9,7 @@ import {
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { ConfigService } from "@nestjs/config";
+import { EventEmitter2 } from "@nestjs/event-emitter";
 import axios from "axios";
 import { Subscription } from "../../core/database/entities/tenant/subscription.entity";
 import { SubscriptionInvoice } from "../../core/database/entities/tenant/subscription-invoice.entity";
@@ -45,6 +46,7 @@ export class SubscriptionService implements OnModuleInit {
     private readonly configService: ConfigService,
     private readonly weselajaService: WeselAjaService,
     private readonly promoCouponService: PromoCouponService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   /**
@@ -150,9 +152,10 @@ export class SubscriptionService implements OnModuleInit {
     userEmail: string,
     userName: string,
     dto: {
-      checkoutType?: "TIER_PLAN" | "MODULE_ADDON";
+      checkoutType?: "TIER_PLAN" | "MODULE_ADDON" | "ADDON_OUTLET" | "ADDON_USER";
       planCode?: string;
       moduleCode?: string;
+      quantity?: number;
       billingCycle: "MONTHLY" | "YEARLY";
       voucherCode?: string;
     },
@@ -167,8 +170,17 @@ export class SubscriptionService implements OnModuleInit {
     let itemCategory = "Subscription";
     let targetPlan: SubscriptionPlan | null = null;
     let targetModule: ModuleRegistry | null = null;
+    const quantity = Math.max(1, Number(dto.quantity) || 1);
 
-    if (checkoutType === "MODULE_ADDON" && dto.moduleCode) {
+    if (checkoutType === "ADDON_OUTLET") {
+      basePrice = (dto.billingCycle === "YEARLY" ? 590000 : 59000) * quantity;
+      itemName = `Add-on Kuota Cabang (${quantity} Outlet)`;
+      itemCategory = "Quota Add-on";
+    } else if (checkoutType === "ADDON_USER") {
+      basePrice = (dto.billingCycle === "YEARLY" ? 100000 : 10000) * quantity;
+      itemName = `Add-on Kuota Akun Staf (${quantity} Pengguna)`;
+      itemCategory = "Quota Add-on";
+    } else if (checkoutType === "MODULE_ADDON" && dto.moduleCode) {
       targetModule = await this.moduleRepo.findOne({
         where: { code: dto.moduleCode, isActive: true },
       });
@@ -291,7 +303,15 @@ export class SubscriptionService implements OnModuleInit {
 
     // 2. Create Pending Subscription Invoice Record
     let storedVoucherCode = dto.voucherCode ? dto.voucherCode.trim().toUpperCase() : undefined;
-    if (dto.moduleCode) {
+    if (checkoutType === "ADDON_OUTLET") {
+      storedVoucherCode = storedVoucherCode
+        ? `ADDON_OUTLET:${quantity}|VOUCHER:${storedVoucherCode}`
+        : `ADDON_OUTLET:${quantity}`;
+    } else if (checkoutType === "ADDON_USER") {
+      storedVoucherCode = storedVoucherCode
+        ? `ADDON_USER:${quantity}|VOUCHER:${storedVoucherCode}`
+        : `ADDON_USER:${quantity}`;
+    } else if (dto.moduleCode) {
       storedVoucherCode = storedVoucherCode
         ? `MODULE:${dto.moduleCode}|VOUCHER:${storedVoucherCode}`
         : `MODULE:${dto.moduleCode}`;
@@ -305,6 +325,15 @@ export class SubscriptionService implements OnModuleInit {
       amount: basePrice,
       discountAmount,
       totalAmount: finalPrice,
+      itemType: checkoutType,
+      itemQuantity: quantity,
+      itemMetadata: {
+        checkoutType,
+        quantity,
+        billingCycle: dto.billingCycle,
+        moduleCode: dto.moduleCode,
+        planCode: dto.planCode,
+      },
       status: "PENDING",
       dueDate,
       billingPeriodStart: baseStartDate,
@@ -494,6 +523,19 @@ export class SubscriptionService implements OnModuleInit {
       };
     }
 
+    if (referenceCode && referenceCode.startsWith("INV/DP/")) {
+      this.logger.log(`📥 [WeselAja Webhook] Menerima pembayaran deposit DigitaPay: ${referenceCode}`);
+      this.eventEmitter.emit("digitapay.deposit.webhook", {
+        referenceCode,
+        rawStatus,
+        body,
+      });
+      return {
+        success: true,
+        message: "DigitaPay deposit webhook processed successfully.",
+      };
+    }
+
     const invoice = await this.invoiceRepo.findOne({
       where: [
         ...(referenceCode
@@ -588,10 +630,27 @@ export class SubscriptionService implements OnModuleInit {
     });
 
     const paidTierInvoices = paidInvoices.filter(
-      (inv) => !inv.voucherCode || !inv.voucherCode.startsWith("MODULE:"),
+      (inv) =>
+        (!inv.voucherCode ||
+          (!inv.voucherCode.startsWith("MODULE:") &&
+            !inv.voucherCode.startsWith("ADDON_OUTLET:") &&
+            !inv.voucherCode.startsWith("ADDON_USER:"))) &&
+        (!inv.itemType || inv.itemType === "TIER_PLAN"),
     );
     const paidModuleInvoices = paidInvoices.filter(
-      (inv) => inv.voucherCode && inv.voucherCode.startsWith("MODULE:"),
+      (inv) =>
+        (inv.voucherCode && inv.voucherCode.startsWith("MODULE:")) ||
+        inv.itemType === "MODULE_ADDON",
+    );
+    const paidOutletInvoices = paidInvoices.filter(
+      (inv) =>
+        (inv.voucherCode && inv.voucherCode.startsWith("ADDON_OUTLET:")) ||
+        inv.itemType === "ADDON_OUTLET",
+    );
+    const paidUserInvoices = paidInvoices.filter(
+      (inv) =>
+        (inv.voucherCode && inv.voucherCode.startsWith("ADDON_USER:")) ||
+        inv.itemType === "ADDON_USER",
     );
 
     // 2. Recalculate Tier Plan (Lisensi Paket Utama)
@@ -730,6 +789,39 @@ export class SubscriptionService implements OnModuleInit {
       await this.tenantSubRepo.save(modSub);
     }
 
+    // 4. Calculate Add-On Quotas (Extra Outlets & Extra Users)
+    let totalExtraOutlets = 0;
+    for (const oInv of paidOutletInvoices) {
+      const qty =
+        oInv.itemQuantity ||
+        (oInv.voucherCode
+          ? parseInt(
+              oInv.voucherCode.split("|")[0].replace("ADDON_OUTLET:", ""),
+              10,
+            )
+          : 1) ||
+        1;
+      totalExtraOutlets += Number(qty);
+    }
+
+    let totalExtraUsers = 0;
+    for (const uInv of paidUserInvoices) {
+      const qty =
+        uInv.itemQuantity ||
+        (uInv.voucherCode
+          ? parseInt(
+              uInv.voucherCode.split("|")[0].replace("ADDON_USER:", ""),
+              10,
+            )
+          : 1) ||
+        1;
+      totalExtraUsers += Number(qty);
+    }
+
+    mainSub.extraOutlets = totalExtraOutlets;
+    mainSub.extraUsers = totalExtraUsers;
+    await this.subRepo.save(mainSub);
+
     await this.tenantRepo.update(tenantId, {
       status:
         mainSub.status === "ACTIVE" || mainSub.status === "TRIAL"
@@ -738,7 +830,7 @@ export class SubscriptionService implements OnModuleInit {
     });
 
     this.logger.log(
-      `📊 [Recalculate Subscription] Tenant '${tenant.name}' disinkronkan: Lisensi Paket s/d ${tierPeriodEnd.toISOString().split("T")[0]}, Paid Tier: ${paidTierInvoices.length}, Paid Add-ons: ${paidModuleInvoices.length}`,
+      `📊 [Recalculate Subscription] Tenant '${tenant.name}' disinkronkan: Lisensi Paket s/d ${tierPeriodEnd.toISOString().split("T")[0]}, Extra Outlets: +${totalExtraOutlets}, Extra Users: +${totalExtraUsers}`,
     );
 
     return {

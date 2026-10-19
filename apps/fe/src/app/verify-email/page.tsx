@@ -26,6 +26,8 @@ function VerifyEmailContent() {
 
   const tokenParam = searchParams.get('token') || '';
   const emailParam = searchParams.get('email') || user?.email || '';
+  const ownerIdParam = searchParams.get('ownerId') || user?.id || '';
+  const nextParam = searchParams.get('next') || '';
 
   const [email, setEmail] = useState(emailParam);
   const [code, setCode] = useState('');
@@ -33,6 +35,29 @@ function VerifyEmailContent() {
   const [isSuccess, setIsSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
+
+  // Determine if this user is in the onboarding flow awaiting tenant setup
+  const isPendingTenantSetup =
+    nextParam === 'tenant_setup' ||
+    !user?.tenantId ||
+    user?.tenantId === 'INTERNAL_DIGITALINK' ||
+    user?.tenantId === 'PENDING';
+
+  const navigateAfterSuccess = (verifiedUser?: any) => {
+    const effectiveTenantId = verifiedUser?.tenantId || user?.tenantId;
+    const isPending =
+      nextParam === 'tenant_setup' ||
+      !effectiveTenantId ||
+      effectiveTenantId === 'INTERNAL_DIGITALINK' ||
+      effectiveTenantId === 'PENDING';
+    const targetOwnerId = ownerIdParam || verifiedUser?.id || user?.id || '';
+
+    if (isPending && targetOwnerId) {
+      router.push(`/register/tenant?ownerId=${targetOwnerId}`);
+    } else {
+      router.push('/dashboard');
+    }
+  };
 
   // Resend Countdown State
   const [resendCooldown, setResendCooldown] = useState(0);
@@ -88,7 +113,6 @@ function VerifyEmailContent() {
       });
 
       setIsSuccess(true);
-      setSuccessMessage(res.message || 'Email Anda berhasil diverifikasi!');
       toast.success('🎉 Email Anda berhasil diverifikasi!');
 
       if (res.user) {
@@ -99,9 +123,22 @@ function VerifyEmailContent() {
         }
       }
 
-      // Automatically redirect to dashboard
+      const effectiveTenantId = res.user?.tenantId || user?.tenantId;
+      const isPending =
+        nextParam === 'tenant_setup' ||
+        !effectiveTenantId ||
+        effectiveTenantId === 'INTERNAL_DIGITALINK' ||
+        effectiveTenantId === 'PENDING';
+
+      if (isPending) {
+        setSuccessMessage('Email berhasil diverifikasi! Mengarahkan Anda ke Form Profil Usaha Tenant (Langkah 3)...');
+      } else {
+        setSuccessMessage(res.message || 'Email Anda berhasil diverifikasi! Mengarahkan ke Dashboard...');
+      }
+
+      // Automatically redirect
       setTimeout(() => {
-        router.push('/dashboard');
+        navigateAfterSuccess(res.user);
       }, 1500);
     } catch (err: any) {
       const msg = err.response?.data?.message || err.message || 'Kode verifikasi tidak valid atau telah kadaluwarsa.';
@@ -138,6 +175,7 @@ function VerifyEmailContent() {
   const handleBypassTesting = async () => {
     setIsVerifying(true);
     const targetEmail = email || user?.email;
+    let verifiedUser: any = null;
     try {
       if (targetEmail) {
         const res = await authApi.verifyEmail({
@@ -145,6 +183,7 @@ function VerifyEmailContent() {
           email: targetEmail,
         });
         if (res.user) {
+          verifiedUser = res.user;
           if (res.accessToken) {
             setAuthSession(res.user, res.accessToken, res.refreshToken);
           } else if (user) {
@@ -153,14 +192,15 @@ function VerifyEmailContent() {
         }
       } else if (user) {
         setUser({ ...user, isEmailVerified: true });
+        verifiedUser = { ...user, isEmailVerified: true };
       }
       toast.success('⚡ Mode Pengujian: Email berhasil diverifikasi!');
-      router.push('/dashboard');
+      navigateAfterSuccess(verifiedUser);
     } catch (e: any) {
       if (user) {
         setUser({ ...user, isEmailVerified: true });
       }
-      router.push('/dashboard');
+      navigateAfterSuccess();
     } finally {
       setIsVerifying(false);
     }
@@ -182,10 +222,15 @@ function VerifyEmailContent() {
             />
           </div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0093E5]/10 border border-[#0093E5]/20 text-[#0093E5] text-xs font-bold">
-            <ShieldCheck className="w-3.5 h-3.5" /> Verifikasi Alamat Email Akun Usaha
+            <ShieldCheck className="w-3.5 h-3.5" />{' '}
+            {isPendingTenantSetup
+              ? 'Langkah 2 dari 3: Verifikasi Kode OTP Email Pemilik Usaha'
+              : 'Verifikasi Alamat Email Akun Usaha'}
           </div>
           <p className="text-xs text-slate-400">
-            Pastikan email akun usaha Anda aktif untuk menerima bukti transaksi, laporan keuangan, dan notifikasi penting.
+            {isPendingTenantSetup
+              ? 'Masukkan 6-digit kode verifikasi OTP yang telah dikirimkan ke email Anda sebelum melanjutkan ke pengisian profil usaha tenant.'
+              : 'Pastikan email akun usaha Anda aktif untuk menerima bukti transaksi, laporan keuangan, dan notifikasi penting.'}
           </p>
         </div>
 
@@ -199,15 +244,20 @@ function VerifyEmailContent() {
               <div className="space-y-1">
                 <h3 className="text-lg font-black text-white">Email Berhasil Diverifikasi!</h3>
                 <p className="text-xs text-slate-300 leading-relaxed max-w-sm mx-auto">
-                  {successMessage} Mengarahkan Anda ke Dashboard usaha dalam beberapa detik...
+                  {successMessage || (isPendingTenantSetup
+                    ? 'Mengarahkan Anda ke pengisian Profil Usaha Tenant (Langkah 3)...'
+                    : 'Mengarahkan Anda ke Dashboard usaha dalam beberapa detik...')}
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => router.push('/dashboard')}
+                onClick={() => navigateAfterSuccess()}
                 className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold text-xs shadow-lg cursor-pointer"
               >
-                <span>Buka Dashboard Sekarang</span> <ArrowRight className="w-4 h-4" />
+                <span>
+                  {isPendingTenantSetup ? 'Lanjut ke Profil Usaha (Langkah 3)' : 'Buka Dashboard Sekarang'}
+                </span>{' '}
+                <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           ) : (

@@ -37,6 +37,10 @@ import {
   RefreshCw,
   XCircle,
   RotateCw,
+  Store,
+  Users,
+  Plus,
+  Minus,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 
@@ -58,7 +62,10 @@ export default function SubscriptionsPage() {
 
   // Checkout Modal State
   const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState(false);
-  const [checkoutType, setCheckoutType] = useState<'TIER_PLAN' | 'MODULE_ADDON'>('TIER_PLAN');
+  const [checkoutType, setCheckoutType] = useState<'TIER_PLAN' | 'MODULE_ADDON' | 'ADDON_OUTLET' | 'ADDON_USER'>('TIER_PLAN');
+  const [outletQuotaQty, setOutletQuotaQty] = useState<number>(1);
+  const [userQuotaQty, setUserQuotaQty] = useState<number>(1);
+  const [checkoutQuantity, setCheckoutQuantity] = useState<number>(1);
   const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlanItem | null>(null);
   const [selectedModule, setSelectedModule] = useState<ModuleCatalogItem | null>(null);
   const [voucherCodeInput, setVoucherCodeInput] = useState('');
@@ -139,7 +146,7 @@ export default function SubscriptionsPage() {
       // Sync combined active modules dynamically to auth store for Sidebar navigation
       if (user) {
         const addonCodes = (activeModsData || []).filter((s: any) => s.status === 'ACTIVE').map((s: any) => s.moduleCode);
-        const planCodes = subData?.plan?.includedModules || (subData?.status === 'TRIAL' ? ['DIGIPOS', 'DIGISTOCK', 'CASHDIGI'] : []);
+        const planCodes = subData?.plan?.includedModules || (subData?.status === 'TRIAL' ? ['DIGIPOS', 'DIGISTOCK', 'CASHDIGI', 'DIGIPAY'] : []);
         const combined = Array.from(new Set([...planCodes, ...addonCodes]));
         if (JSON.stringify(combined) !== JSON.stringify(user.activeModules)) {
           setUser({ ...user, activeModules: combined });
@@ -151,6 +158,7 @@ export default function SubscriptionsPage() {
       setIsLoading(false);
     }
   };
+
 
   useEffect(() => {
     const initPage = async () => {
@@ -328,6 +336,39 @@ export default function SubscriptionsPage() {
     setCheckoutType('MODULE_ADDON');
     setSelectedModule(mod);
     setSelectedPlan(null);
+    setCheckoutQuantity(1);
+    setVoucherCodeInput('');
+    setVoucherDiscount(0);
+    setVoucherMessage('');
+    setCheckoutError('');
+    setIsCheckoutModalOpen(true);
+  };
+
+  const handleOpenOutletQuotaCheckout = (qty: number) => {
+    if (isStagingActionDisabled) {
+      toast.info('Transaksi pembelian kuota cabang dinonaktifkan di server staging.');
+      return;
+    }
+    setCheckoutType('ADDON_OUTLET');
+    setCheckoutQuantity(Math.max(1, qty));
+    setSelectedPlan(null);
+    setSelectedModule(null);
+    setVoucherCodeInput('');
+    setVoucherDiscount(0);
+    setVoucherMessage('');
+    setCheckoutError('');
+    setIsCheckoutModalOpen(true);
+  };
+
+  const handleOpenUserQuotaCheckout = (qty: number) => {
+    if (isStagingActionDisabled) {
+      toast.info('Transaksi pembelian kuota staf dinonaktifkan di server staging.');
+      return;
+    }
+    setCheckoutType('ADDON_USER');
+    setCheckoutQuantity(Math.max(1, qty));
+    setSelectedPlan(null);
+    setSelectedModule(null);
     setVoucherCodeInput('');
     setVoucherDiscount(0);
     setVoucherMessage('');
@@ -336,6 +377,12 @@ export default function SubscriptionsPage() {
   };
 
   const getBasePrice = () => {
+    if (checkoutType === 'ADDON_OUTLET') {
+      return (billingCycle === 'YEARLY' ? 590000 : 59000) * checkoutQuantity;
+    }
+    if (checkoutType === 'ADDON_USER') {
+      return (billingCycle === 'YEARLY' ? 100000 : 10000) * checkoutQuantity;
+    }
     if (checkoutType === 'MODULE_ADDON' && selectedModule) {
       return billingCycle === 'YEARLY'
         ? Number(selectedModule.priceIdrMonthly) * 10
@@ -411,6 +458,7 @@ export default function SubscriptionsPage() {
         checkoutType,
         planCode: checkoutType === 'TIER_PLAN' ? selectedPlan?.code : undefined,
         moduleCode: checkoutType === 'MODULE_ADDON' ? selectedModule?.code : undefined,
+        quantity: (checkoutType === 'ADDON_OUTLET' || checkoutType === 'ADDON_USER') ? checkoutQuantity : 1,
         billingCycle,
         voucherCode: voucherCodeInput.trim() || undefined,
       });
@@ -620,7 +668,7 @@ export default function SubscriptionsPage() {
               }`}
           >
             <PackageCheck className="w-4 h-4 text-emerald-400" />
-            Add-On Modul Individual (A-La-Carte)
+            Add-On Modul & Kuota Ekstra
           </button>
 
           <button
@@ -798,14 +846,186 @@ export default function SubscriptionsPage() {
         )
       )}
 
-      {/* TAB 2: ADD-ON MODULES TABLE (A-LA-CARTE) */}
+      {/* TAB 2: ADD-ON MODULES & EXTRA QUOTAS */}
       {activeTab === 'MODULE_ADDON' && (
         isLoading ? (
           <div className="p-12 text-center text-xs text-slate-400 font-mono italic">
-            Memuat daftar modul individual DigitaSuite...
+            Memuat data modul & add-on kuota DigitaSuite...
           </div>
         ) : (
-          <Card className="p-6 space-y-4 border border-slate-200 dark:border-slate-800">
+          <div className="space-y-6">
+            {/* 1. SEKSI ADD-ON KUOTA FLEKSIBEL */}
+            <div>
+              <div className="mb-3">
+                <h3 className="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-[#0093E5]" /> Add-On Kuota Fleksibel (Cabang & Pengguna)
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Perluas kapasitas operasional usaha tanpa perlu berpindah atau upgrade paket lisensi utama.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* KARTU 1: ADD-ON CABANG */}
+                <Card className="p-5 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm relative overflow-hidden flex flex-col justify-between">
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-[#0093E5] flex items-center justify-center font-bold">
+                          <Store className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <h4 className="font-bold text-sm text-slate-900 dark:text-white">Ekstra Cabang / Outlet</h4>
+                          <span className="text-[11px] font-mono font-medium text-slate-500 dark:text-slate-400">
+                            DigitaPoS Multi-Store
+                          </span>
+                        </div>
+                      </div>
+                      <Badge variant="info" size="sm" className="font-mono">
+                        Aktif: +{currentSub?.extraOutlets || 0} Cabang
+                      </Badge>
+                    </div>
+
+                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                      Buka toko cabang atau outlet baru. Setiap cabang mendapatkan sinkronisasi katalog produk, kasir pos mandiri, dan laporan analitik terpusat.
+                    </p>
+
+                    <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-baseline justify-between">
+                      <div>
+                        <span className="text-lg font-black text-slate-900 dark:text-white font-mono">
+                          Rp {billingCycle === 'YEARLY' ? '590.000' : '59.000'}
+                        </span>
+                        <span className="text-[11px] text-slate-400 font-medium ml-1">
+                          / cabang / {billingCycle === 'YEARLY' ? 'tahun' : 'bulan'}
+                        </span>
+                      </div>
+                      {billingCycle === 'YEARLY' && (
+                        <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                          Hemat 2 Bulan
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">Qty:</span>
+                      <div className="flex items-center border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden bg-slate-50 dark:bg-slate-800">
+                        <button
+                          type="button"
+                          onClick={() => setOutletQuotaQty((q) => Math.max(1, q - 1))}
+                          className="px-2 py-1 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors disabled:opacity-40"
+                          disabled={outletQuotaQty <= 1}
+                        >
+                          <Minus className="w-3.5 h-3.5" />
+                        </button>
+                        <span className="px-3 py-1 font-mono text-xs font-bold text-slate-900 dark:text-white min-w-[28px] text-center">
+                          {outletQuotaQty}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setOutletQuotaQty((q) => Math.min(50, q + 1))}
+                          className="px-2 py-1 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <Button
+                      variant="gradient-tenant"
+                      size="xs"
+                      onClick={() => handleOpenOutletQuotaCheckout(outletQuotaQty)}
+                      disabled={isStagingActionDisabled}
+                      className="text-xs font-bold"
+                    >
+                      Beli Cabang (+Rp {(outletQuotaQty * (billingCycle === 'YEARLY' ? 590000 : 59000)).toLocaleString('id-ID')})
+                    </Button>
+                  </div>
+                </Card>
+
+                {/* KARTU 2: ADD-ON USER / STAF */}
+                <Card className="p-5 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm relative overflow-hidden flex flex-col justify-between">
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold">
+                          <Users className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <h4 className="font-bold text-sm text-slate-900 dark:text-white">Ekstra Akun Staf / Pengguna</h4>
+                          <span className="text-[11px] font-mono font-medium text-slate-500 dark:text-slate-400">
+                            Kasir & Persiapan DigitaHR
+                          </span>
+                        </div>
+                      </div>
+                      <Badge variant="purple" size="sm" className="font-mono">
+                        Aktif: +{currentSub?.extraUsers || 0} Akun
+                      </Badge>
+                    </div>
+
+                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                      Tambah hak akses login kasir, supervisor, atau karyawan. Siap terintegrasi penuh dengan modul absensi & HR DigitaHR.
+                    </p>
+
+                    <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-baseline justify-between">
+                      <div>
+                        <span className="text-lg font-black text-slate-900 dark:text-white font-mono">
+                          Rp {billingCycle === 'YEARLY' ? '100.000' : '10.000'}
+                        </span>
+                        <span className="text-[11px] text-slate-400 font-medium ml-1">
+                          / akun / {billingCycle === 'YEARLY' ? 'tahun' : 'bulan'}
+                        </span>
+                      </div>
+                      {billingCycle === 'YEARLY' && (
+                        <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                          Hemat 2 Bulan
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">Qty:</span>
+                      <div className="flex items-center border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden bg-slate-50 dark:bg-slate-800">
+                        <button
+                          type="button"
+                          onClick={() => setUserQuotaQty((q) => Math.max(1, q - 1))}
+                          className="px-2 py-1 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors disabled:opacity-40"
+                          disabled={userQuotaQty <= 1}
+                        >
+                          <Minus className="w-3.5 h-3.5" />
+                        </button>
+                        <span className="px-3 py-1 font-mono text-xs font-bold text-slate-900 dark:text-white min-w-[28px] text-center">
+                          {userQuotaQty}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setUserQuotaQty((q) => Math.min(100, q + 1))}
+                          className="px-2 py-1 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <Button
+                      variant="gradient-tenant"
+                      size="xs"
+                      onClick={() => handleOpenUserQuotaCheckout(userQuotaQty)}
+                      disabled={isStagingActionDisabled}
+                      className="text-xs font-bold"
+                    >
+                      Beli Staf (+Rp {(userQuotaQty * (billingCycle === 'YEARLY' ? 100000 : 10000)).toLocaleString('id-ID')})
+                    </Button>
+                  </div>
+                </Card>
+              </div>
+            </div>
+
+            {/* 2. TABEL KATALOG MODUL INDIVIDUAL */}
+            <Card className="p-6 space-y-4 border border-slate-200 dark:border-slate-800">
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
               <div>
                 <h3 className="font-bold text-slate-900 dark:text-white text-sm flex items-center gap-2">
@@ -847,8 +1067,14 @@ export default function SubscriptionsPage() {
 
                   if (moduleSubInfo && moduleSubInfo.expiresAt) {
                     expiryDateStr = moduleSubInfo.expiresAt;
-                    if (currentSub?.trialEndsAt && new Date(moduleSubInfo.expiresAt).getTime() === new Date(currentSub.trialEndsAt).getTime()) {
-                      isTrialModule = true;
+                    // Check if module is within trial timeframe
+                    if (isTenantTrial && currentSub?.trialEndsAt) {
+                      const modExpTime = new Date(moduleSubInfo.expiresAt).getTime();
+                      const trialExpTime = new Date(currentSub.trialEndsAt).getTime();
+                      // If expires within 1 day of trial end, it's trial-based
+                      if (Math.abs(modExpTime - trialExpTime) < 86400000) {
+                        isTrialModule = true;
+                      }
                     }
                     if (currentSub?.currentPeriodEnd && new Date(moduleSubInfo.expiresAt).getTime() > new Date(currentSub.currentPeriodEnd).getTime()) {
                       hasSeparateAddon = true;
@@ -857,9 +1083,9 @@ export default function SubscriptionsPage() {
                     expiryDateStr = isTenantTrial
                       ? (currentSub?.trialEndsAt || currentSub?.currentPeriodEnd)
                       : currentSub?.currentPeriodEnd;
-                  } else if (isTenantTrial && currentSub?.trialEndsAt) {
-                    expiryDateStr = currentSub.trialEndsAt;
-                    isTrialModule = true;
+                    if (isTenantTrial) {
+                      isTrialModule = true;
+                    }
                   }
 
                   const isActiveSub = Boolean(
@@ -993,6 +1219,7 @@ export default function SubscriptionsPage() {
               </TableBody>
             </Table>
           </Card>
+        </div>
         )
       )}
 
@@ -1072,7 +1299,11 @@ export default function SubscriptionsPage() {
                         {inv.invoiceNumber}
                       </TableCell>
                       <TableCell className="text-xs font-semibold">
-                        {inv.voucherCode && inv.voucherCode.startsWith('MODULE:')
+                        {inv.itemType === 'ADDON_OUTLET' || (inv.voucherCode && inv.voucherCode.startsWith('ADDON_OUTLET:'))
+                          ? `Add-On Ekstra Cabang (+${inv.itemQuantity || (inv.voucherCode ? inv.voucherCode.split(':')[1] : 1)} Outlet)`
+                          : inv.itemType === 'ADDON_USER' || (inv.voucherCode && inv.voucherCode.startsWith('ADDON_USER:'))
+                          ? `Add-On Ekstra Staf (+${inv.itemQuantity || (inv.voucherCode ? inv.voucherCode.split(':')[1] : 1)} Pengguna)`
+                          : inv.voucherCode && inv.voucherCode.startsWith('MODULE:')
                           ? `Add-on Modul ${inv.voucherCode.replace('MODULE:', '')}`
                           : inv.plan?.name || 'Paket Lisensi DigitaSuite'}
                       </TableCell>
@@ -1233,9 +1464,23 @@ export default function SubscriptionsPage() {
             <div className="flex justify-between">
               <span className="text-slate-700 dark:text-slate-300">Item Subskripsi:</span>
               <strong className="text-slate-900 dark:text-white font-bold">
-                {checkoutType === 'MODULE_ADDON' ? `Add-on Modul ${selectedModule?.name}` : selectedPlan?.name}
+                {checkoutType === 'MODULE_ADDON'
+                  ? `Add-on Modul ${selectedModule?.name}`
+                  : checkoutType === 'ADDON_OUTLET'
+                  ? `Add-On Kuota Cabang (+${checkoutQuantity} Outlet)`
+                  : checkoutType === 'ADDON_USER'
+                  ? `Add-On Kuota Staf (+${checkoutQuantity} Pengguna)`
+                  : selectedPlan?.name}
               </strong>
             </div>
+            {(checkoutType === 'ADDON_OUTLET' || checkoutType === 'ADDON_USER') && (
+              <div className="flex justify-between">
+                <span className="text-slate-700 dark:text-slate-300">Jumlah Kuota:</span>
+                <strong className="text-slate-900 dark:text-white font-bold">
+                  {checkoutQuantity} {checkoutType === 'ADDON_OUTLET' ? 'Outlet / Toko' : 'Akun Pengguna'}
+                </strong>
+              </div>
+            )}
             <div className="flex justify-between">
               <span className="text-slate-700 dark:text-slate-300">Siklus Tagihan:</span>
               <strong className="text-slate-900 dark:text-white font-bold">{billingCycle === 'YEARLY' ? 'Tahunan (Yearly)' : 'Bulanan (Monthly)'}</strong>

@@ -12,6 +12,7 @@ import { SubscriptionPlan } from './subscription-plan.entity';
 import { Subscription } from './subscription.entity';
 
 @Entity({ name: 'subscription_invoices', schema: 'tenant' })
+@Index(['tenantId', 'status'])
 export class SubscriptionInvoice {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -39,6 +40,15 @@ export class SubscriptionInvoice {
 
   @Column({ type: 'decimal', precision: 14, scale: 2, default: 0 })
   totalAmount: number;
+
+  @Column({ default: 'TIER_PLAN' }) // 'TIER_PLAN' | 'MODULE_ADDON' | 'ADDON_OUTLET' | 'ADDON_USER'
+  itemType: string;
+
+  @Column({ type: 'int', default: 1 })
+  itemQuantity: number;
+
+  @Column({ type: 'jsonb', nullable: true })
+  itemMetadata?: Record<string, any>;
 
   @Column({ default: 'PENDING' }) // 'PENDING' | 'PAID' | 'EXPIRED' | 'FAILED' | 'CANCELLED'
   status: 'PENDING' | 'PAID' | 'EXPIRED' | 'FAILED' | 'CANCELLED';

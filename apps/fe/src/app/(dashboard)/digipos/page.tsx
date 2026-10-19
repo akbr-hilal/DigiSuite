@@ -53,18 +53,21 @@ export default function DigiPosDashboardPage() {
   const [enableDebtPayment, setEnableDebtPayment] = useState<boolean>(true);
   const [isLoading, setIsLoading] = useState(true);
 
+  const catLower = (tenantCategory || '').toLowerCase();
+  const isExplicitRetail = ['retail', 'perdagangan', 'toko', 'atk', 'fashion', 'minimarket', 'sembako', 'elektronik'].some((r) => catLower.includes(r));
   const isFnB = Boolean(
-    tenantCategory &&
-    (tenantCategory.toLowerCase().includes('f&b') ||
-      tenantCategory.toLowerCase().includes('fnb') ||
-      tenantCategory.toLowerCase().includes('makanan') ||
-      tenantCategory.toLowerCase().includes('minuman') ||
-      tenantCategory.toLowerCase().includes('restoran') ||
-      tenantCategory.toLowerCase().includes('resto') ||
-      tenantCategory.toLowerCase().includes('kafe') ||
-      tenantCategory.toLowerCase().includes('cafe') ||
-      tenantCategory.toLowerCase().includes('kuliner') ||
-      tenantCategory.toLowerCase().includes('warung'))
+    !isExplicitRetail &&
+      catLower &&
+      (catLower.includes('f&b') ||
+        catLower.includes('fnb') ||
+        catLower.includes('makanan') ||
+        catLower.includes('minuman') ||
+        catLower.includes('restoran') ||
+        catLower.includes('resto') ||
+        catLower.includes('kafe') ||
+        catLower.includes('cafe') ||
+        catLower.includes('kuliner') ||
+        catLower.includes('warung'))
   );
 
   // Status Filter State for Transactions Table ('ALL' | 'COMPLETED' | 'VOID')

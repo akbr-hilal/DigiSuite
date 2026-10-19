@@ -105,6 +105,9 @@ export function Sidebar() {
       .then((profile) => {
         if (profile?.businessCategory) {
           const cat = profile.businessCategory.toLowerCase();
+          const retailKeywords = ['retail', 'perdagangan', 'toko', 'atk', 'fashion', 'minimarket', 'sembako', 'elektronik'];
+          const isExplicitRetail = retailKeywords.some((r) => cat.includes(r));
+
           const fnbKeywords = [
             'f&b',
             'fnb',
@@ -118,7 +121,7 @@ export function Sidebar() {
             'warung',
             'kopi',
           ];
-          setIsFnB(fnbKeywords.some((k) => cat.includes(k)));
+          setIsFnB(!isExplicitRetail && fnbKeywords.some((k) => cat.includes(k)));
         }
       })
       .catch(() => {});

@@ -216,18 +216,22 @@ export default function PosTerminalPage() {
   // Tenant Category & F&B Feature Guard
   const [tenantCategory, setTenantCategory] = useState<string>('');
 
+  const catLower = (tenantCategory || '').toLowerCase();
+  const isExplicitRetail = ['retail', 'perdagangan', 'toko', 'atk', 'fashion', 'minimarket', 'sembako', 'elektronik'].some((r) => catLower.includes(r));
   const isFnB = Boolean(
-    tenantCategory &&
-      (tenantCategory.toLowerCase().includes('f&b') ||
-        tenantCategory.toLowerCase().includes('fnb') ||
-        tenantCategory.toLowerCase().includes('makanan') ||
-        tenantCategory.toLowerCase().includes('minuman') ||
-        tenantCategory.toLowerCase().includes('restoran') ||
-        tenantCategory.toLowerCase().includes('resto') ||
-        tenantCategory.toLowerCase().includes('kafe') ||
-        tenantCategory.toLowerCase().includes('cafe') ||
-        tenantCategory.toLowerCase().includes('kuliner') ||
-        tenantCategory.toLowerCase().includes('warung'))
+    !isExplicitRetail &&
+      catLower &&
+      (catLower.includes('f&b') ||
+        catLower.includes('fnb') ||
+        catLower.includes('makanan') ||
+        catLower.includes('minuman') ||
+        catLower.includes('restoran') ||
+        catLower.includes('resto') ||
+        catLower.includes('kafe') ||
+        catLower.includes('cafe') ||
+        catLower.includes('kuliner') ||
+        catLower.includes('warung') ||
+        catLower.includes('kopi'))
   );
 
   const [enableDebtPayment, setEnableDebtPayment] = useState<boolean>(true);
@@ -283,6 +287,26 @@ export default function PosTerminalPage() {
           serviceChargePercentage: Number(profile.serviceChargePercentage) || 0,
           taxInclusive: profile.taxInclusive ?? false,
         });
+
+        const pCat = (profile.businessCategory || '').toLowerCase();
+        const pIsRetail = ['retail', 'perdagangan', 'toko', 'atk', 'fashion', 'minimarket', 'sembako', 'elektronik'].some((r) => pCat.includes(r));
+        const pIsFnB = !pIsRetail && (
+          pCat.includes('f&b') ||
+          pCat.includes('fnb') ||
+          pCat.includes('makanan') ||
+          pCat.includes('minuman') ||
+          pCat.includes('restoran') ||
+          pCat.includes('resto') ||
+          pCat.includes('kafe') ||
+          pCat.includes('cafe') ||
+          pCat.includes('kuliner') ||
+          pCat.includes('warung') ||
+          pCat.includes('kopi')
+        );
+        if (!pIsFnB) {
+          setOrderType('TAKEAWAY');
+          setSelectedTable(null);
+        }
       }
 
       if (activeOutlet?.id && activeOutlet.id !== 'ALL') {
@@ -829,9 +853,9 @@ export default function PosTerminalPage() {
         shiftId: activeShift.id,
         customerId: selectedCustomer?.id,
         customerName: selectedCustomer?.name || 'Pelanggan Umum',
-        tableId: orderType === 'DINE_IN' ? selectedTable?.id : undefined,
-        tableName: orderType === 'DINE_IN' ? selectedTable?.tableNumber : undefined,
-        orderType,
+        tableId: (isFnB && orderType === 'DINE_IN') ? selectedTable?.id : undefined,
+        tableName: (isFnB && orderType === 'DINE_IN') ? selectedTable?.tableNumber : undefined,
+        orderType: isFnB ? orderType : 'TAKEAWAY',
         dueDate: !isSplit && paymentMethod === 'DEBT' ? dueDateInput : undefined,
         dpAmount: !isSplit && paymentMethod === 'DEBT' ? (Number(dpAmountInput) || 0) : undefined,
         discountAmount,

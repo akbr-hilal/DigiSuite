@@ -12,6 +12,11 @@ export class SetupTenantDto {
   @IsString()
   slug?: string;
 
+  @ApiProperty({ example: 'KKSA', description: 'Kode Singkat Tenant (3-4 huruf kapital)', required: false })
+  @IsOptional()
+  @IsString()
+  code?: string;
+
   @ApiProperty({ example: 'Retail', description: 'Tipe / sektor bisnis usaha', required: false })
   @IsOptional()
   @IsString()
@@ -36,6 +41,16 @@ export class SetupTenantDto {
   @IsOptional()
   @IsString()
   initialStoreCode?: string;
+
+  @ApiProperty({ example: 'Jl. Ahmad Yani No. 12', description: 'Alamat Cabang Utama Pertama', required: false })
+  @IsOptional()
+  @IsString()
+  initialStoreAddress?: string;
+
+  @ApiProperty({ example: 'Banjar', description: 'Kota / Kabupaten Cabang Utama Pertama', required: false })
+  @IsOptional()
+  @IsString()
+  initialStoreCity?: string;
 
   @ApiProperty({ example: 'usr-owner-uuid-123', description: 'ID User Owner dari registrasi awal' })
   @IsNotEmpty({ message: 'ID Owner wajib disertakan.' })

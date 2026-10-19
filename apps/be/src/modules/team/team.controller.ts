@@ -23,6 +23,14 @@ export class TeamController {
     return this.teamService.getTeamMembers(tenantId);
   }
 
+  @Get('capacity')
+  @ApiOperation({ summary: 'Mendapatkan kapasitas dan sisa kuota staf tenant' })
+  @ApiResponse({ status: 200, description: 'Informasi kuota staf berhasil diambil.' })
+  getTeamCapacity(@Request() req: any) {
+    const tenantId = req.user.tenantId || 'TNT-KOPI-01';
+    return this.teamService.getTeamCapacity(tenantId);
+  }
+
   @Post()
   @ApiOperation({ summary: 'Menambahkan anggota tim baru & buat password random sementara' })
   @ApiResponse({ status: 201, description: 'Anggota tim berhasil ditambahkan dan password sementara dibuat.' })

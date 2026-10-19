@@ -10,6 +10,8 @@ import {
 import { PosOrderItem } from './pos-order-item.entity';
 
 @Entity('tenant_pos_orders', { schema: 'tenant' })
+@Index(['tenantId', 'outletId', 'createdAt'])
+@Index(['tenantId', 'shiftId', 'orderStatus'])
 export class PosOrder {
   @PrimaryGeneratedColumn('uuid')
   id: string;
