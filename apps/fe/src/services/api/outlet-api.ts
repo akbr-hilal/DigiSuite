@@ -36,8 +36,14 @@ export interface UpdateOutletPayload {
   isActive?: boolean;
 }
 
+export interface DeleteOutletResponse {
+  success: boolean;
+  mode: 'HARD_DELETE' | 'SOFT_DELETE';
+  message: string;
+}
+
 export const outletApi = {
-  getTenantOutlets: async (): Promise<{ outlets: OutletItem[]; maxOutlets: number }> => {
+  getTenantOutlets: async (): Promise<{ outlets: OutletItem[]; maxOutlets: number; activeOutlets?: number }> => {
     const response = await apiClient.get('/outlets');
     return response.data;
   },
@@ -57,8 +63,13 @@ export const outletApi = {
     return response.data;
   },
 
-  deleteOutlet: async (id: string): Promise<{ success: boolean; message: string }> => {
+  deleteOutlet: async (id: string): Promise<DeleteOutletResponse> => {
     const response = await apiClient.delete(`/outlets/${id}`);
+    return response.data;
+  },
+
+  restoreOutlet: async (id: string): Promise<{ success: boolean; message: string; outlet: OutletItem }> => {
+    const response = await apiClient.patch(`/outlets/${id}/restore`);
     return response.data;
   },
 };

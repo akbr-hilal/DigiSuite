@@ -10,6 +10,8 @@ export interface SubscriptionData {
   trialEndsAt?: string;
   currentPeriodStart?: string;
   currentPeriodEnd?: string;
+  extraOutlets?: number;
+  extraUsers?: number;
   plan?: {
     id: string;
     code: string;
@@ -43,6 +45,9 @@ export interface SubscriptionInvoiceData {
   paymentLinkUrl?: string;
   paymentReferenceCode?: string;
   voucherCode?: string;
+  itemType?: 'TIER_PLAN' | 'MODULE_ADDON' | 'ADDON_OUTLET' | 'ADDON_USER';
+  itemQuantity?: number;
+  itemMetadata?: Record<string, any>;
   paidAt?: string;
   createdAt: string;
   plan?: {
@@ -51,9 +56,10 @@ export interface SubscriptionInvoiceData {
 }
 
 export interface CheckoutSubscriptionPayload {
-  checkoutType?: 'TIER_PLAN' | 'MODULE_ADDON';
+  checkoutType?: 'TIER_PLAN' | 'MODULE_ADDON' | 'ADDON_OUTLET' | 'ADDON_USER';
   planCode?: string;
   moduleCode?: string;
+  quantity?: number;
   billingCycle: 'MONTHLY' | 'YEARLY';
   voucherCode?: string;
 }

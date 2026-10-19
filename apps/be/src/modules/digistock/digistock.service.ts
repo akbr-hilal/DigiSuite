@@ -157,10 +157,12 @@ export class DigiStockService {
    * Helper: Synchronize total aggregate stock in PosProduct table
    */
   private async syncAggregateProductStock(tenantId: string, productId: string) {
-    const outletStocks = await this.outletStockRepo.find({
-      where: { tenantId, productId },
-    });
-    const totalStock = outletStocks.reduce((sum, os) => sum + Number(os.stock || 0), 0);
+    const totalStockRes = await this.outletStockRepo
+      .createQueryBuilder('os')
+      .select('COALESCE(SUM(os.stock), 0)', 'totalStock')
+      .where('os.tenantId = :tenantId AND os.productId = :productId', { tenantId, productId })
+      .getRawOne();
+    const totalStock = parseInt(totalStockRes?.totalStock || '0', 10);
     await this.productRepo.update({ id: productId, tenantId }, { stock: totalStock });
   }
 
@@ -179,11 +181,27 @@ export class DigiStockService {
         let currentStock = 0;
 
         if (event.outletId) {
-          const outletStock = await this.getOrCreateOutletStock(event.tenantId, event.outletId, item.productId);
-          previousStock = Number(outletStock.stock || 0);
-          currentStock = Math.max(0, previousStock - Number(item.quantity));
-          outletStock.stock = currentStock;
-          await this.outletStockRepo.save(outletStock);
+          await this.getOrCreateOutletStock(event.tenantId, event.outletId, item.productId);
+
+          // Atomic SQL Decrement to prevent concurrency lost updates
+          await this.outletStockRepo
+            .createQueryBuilder()
+            .update(OutletStock)
+            .set({
+              stock: () => `GREATEST(0, stock - ${Number(item.quantity)})`,
+            })
+            .where('tenantId = :tenantId AND outletId = :outletId AND productId = :productId', {
+              tenantId: event.tenantId,
+              outletId: event.outletId,
+              productId: item.productId,
+            })
+            .execute();
+
+          const updatedStock = await this.outletStockRepo.findOne({
+            where: { tenantId: event.tenantId, outletId: event.outletId, productId: item.productId },
+          });
+          currentStock = updatedStock ? Number(updatedStock.stock) : 0;
+          previousStock = currentStock + Number(item.quantity);
           await this.syncAggregateProductStock(event.tenantId, item.productId);
         } else {
           const prod = await this.productRepo.findOne({ where: { id: item.productId, tenantId: event.tenantId } });
@@ -231,11 +249,27 @@ export class DigiStockService {
         let currentStock = 0;
 
         if (event.outletId) {
-          const outletStock = await this.getOrCreateOutletStock(event.tenantId, event.outletId, item.productId);
-          previousStock = Number(outletStock.stock || 0);
-          currentStock = previousStock + Number(item.quantity);
-          outletStock.stock = currentStock;
-          await this.outletStockRepo.save(outletStock);
+          await this.getOrCreateOutletStock(event.tenantId, event.outletId, item.productId);
+
+          // Atomic SQL Increment on Void Restore
+          await this.outletStockRepo
+            .createQueryBuilder()
+            .update(OutletStock)
+            .set({
+              stock: () => `stock + ${Number(item.quantity)}`,
+            })
+            .where('tenantId = :tenantId AND outletId = :outletId AND productId = :productId', {
+              tenantId: event.tenantId,
+              outletId: event.outletId,
+              productId: item.productId,
+            })
+            .execute();
+
+          const updatedStock = await this.outletStockRepo.findOne({
+            where: { tenantId: event.tenantId, outletId: event.outletId, productId: item.productId },
+          });
+          currentStock = updatedStock ? Number(updatedStock.stock) : 0;
+          previousStock = Math.max(0, currentStock - Number(item.quantity));
           await this.syncAggregateProductStock(event.tenantId, item.productId);
         } else {
           const prod = await this.productRepo.findOne({ where: { id: item.productId, tenantId: event.tenantId } });
@@ -506,6 +540,26 @@ export class DigiStockService {
     });
 
     await this.movementRepo.save(movement);
+
+    // Cross-Module Auto-Sync: Record initial stock setup (from 0 stock) as business inventory equity in CashDigi
+    if (prevStock === 0 && newStock > 0) {
+      try {
+        const unitVal = Number(prod.costPrice || prod.price || 0);
+        const addedVal = newStock * unitVal;
+        if (addedVal > 0) {
+          this.eventEmitter.emit('stock.initial_valued', {
+            tenantId,
+            outletId: dto.outletId,
+            totalAssetValue: addedVal,
+            productCount: 1,
+            createdById: userId,
+            createdByName: userName,
+          });
+        }
+      } catch (evtErr: any) {
+        this.logger.warn(`Failed to emit stock.initial_valued after adjustStock: ${evtErr.message}`);
+      }
+    }
 
     return {
       success: true,
@@ -1454,6 +1508,35 @@ export class DigiStockService {
         }
       } catch (rowErr: any) {
         errors.push(`Baris ${rowNumber} (${row.name}): Gagal diproses (${rowErr.message})`);
+      }
+    }
+
+    // Cross-Module Auto-Sync: Record total imported initial asset stock into CashDigi ledger
+    if (createdCount > 0 || updatedCount > 0) {
+      try {
+        let totalAssetImported = 0;
+        let countImported = 0;
+        for (const row of dto.items) {
+          const qty = Math.max(0, Number(row.stock || 0));
+          const unitCost = Number(row.costPrice || row.price || 0);
+          if (qty > 0 && unitCost > 0) {
+            totalAssetImported += qty * unitCost;
+            countImported++;
+          }
+        }
+
+        if (totalAssetImported > 0) {
+          this.eventEmitter.emit('stock.initial_valued', {
+            tenantId,
+            outletId: dto.outletId,
+            totalAssetValue: totalAssetImported,
+            productCount: countImported,
+            createdById: userId,
+            createdByName: userName,
+          });
+        }
+      } catch (evtErr: any) {
+        this.logger.warn(`Failed to emit stock.initial_valued after excel import: ${evtErr.message}`);
       }
     }
 

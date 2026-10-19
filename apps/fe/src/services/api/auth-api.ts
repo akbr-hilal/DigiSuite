@@ -22,11 +22,15 @@ export interface RegisterOwnerPayload {
 export interface SetupTenantPayload {
   ownerId: string;
   tenantName: string;
+  code?: string;
   slug?: string;
   businessType?: string;
+  businessCategory?: string;
   waNumber: string;
   initialStoreName: string;
   initialStoreCode?: string;
+  initialStoreAddress?: string;
+  initialStoreCity?: string;
 }
 
 export const authApi = {

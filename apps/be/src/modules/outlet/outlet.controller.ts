@@ -3,6 +3,7 @@ import {
   Get,
   Post,
   Put,
+  Patch,
   Delete,
   Body,
   Param,
@@ -69,10 +70,23 @@ export class OutletController {
   @Delete(':id')
   @ApiOperation({ summary: 'Hapus / Nonaktifkan Cabang' })
   @ApiParam({ name: 'id', description: 'ID Cabang' })
-  @ApiResponse({ status: 200, description: 'Cabang berhasil dihapus.' })
+  @ApiResponse({ status: 200, description: 'Cabang berhasil dihapus atau dinonaktifkan.' })
   async deleteOutlet(@Request() req: any, @Param('id') id: string) {
     const tenantId = req.user.tenantId || 'TNT-KOPI-01';
-    await this.outletService.deleteOutlet(tenantId, id);
-    return { success: true, message: 'Cabang berhasil dihapus.' };
+    return this.outletService.deleteOutlet(tenantId, id);
+  }
+
+  @Patch(':id/restore')
+  @ApiOperation({ summary: 'Aktifkan Kembali Cabang Nonaktif' })
+  @ApiParam({ name: 'id', description: 'ID Cabang' })
+  @ApiResponse({ status: 200, description: 'Cabang berhasil diaktifkan kembali.' })
+  async restoreOutlet(@Request() req: any, @Param('id') id: string) {
+    const tenantId = req.user.tenantId || 'TNT-KOPI-01';
+    const outlet = await this.outletService.restoreOutlet(tenantId, id);
+    return {
+      success: true,
+      message: `Cabang '${outlet.name}' berhasil diaktifkan kembali.`,
+      outlet,
+    };
   }
 }

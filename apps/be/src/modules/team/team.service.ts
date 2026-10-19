@@ -1,8 +1,9 @@
 import { Injectable, BadRequestException, NotFoundException, Logger } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { InjectRepository, InjectDataSource } from '@nestjs/typeorm';
+import { Repository, DataSource } from 'typeorm';
 import * as bcrypt from 'bcryptjs';
 import { User } from '../../core/database/entities/iam/user.entity';
+import { Subscription } from '../../core/database/entities/tenant/subscription.entity';
 import { MailService } from '../../core/mail/mail.service';
 import { CreateTeamMemberDto } from './dto/create-team-member.dto';
 import { UpdateTeamMemberDto } from './dto/update-team-member.dto';
@@ -21,10 +22,37 @@ export class TeamService {
   private readonly logger = new Logger('TeamService');
 
   constructor(
+    @InjectDataSource()
+    private readonly dataSource: DataSource,
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
+    @InjectRepository(Subscription)
+    private readonly subRepo: Repository<Subscription>,
     private readonly mailService: MailService,
   ) {}
+
+  async getTenantAllowedUsers(tenantId: string): Promise<number> {
+    const sub = await this.subRepo.findOne({
+      where: { tenantId },
+      relations: ['plan'],
+    });
+
+    // Default kuota staf dasar: Trial = 3 akun (Starter), atau Plan.maxEmployees
+    const baseQuota = sub?.plan?.maxEmployees ? Number(sub.plan.maxEmployees) : 3;
+    const extraUsers = Number(sub?.extraUsers || 0);
+    return Math.max(1, baseQuota + extraUsers);
+  }
+
+  async getTeamCapacity(tenantId: string) {
+    const currentCount = await this.userRepository.count({ where: { tenantId } });
+    const maxUsers = await this.getTenantAllowedUsers(tenantId);
+    return {
+      currentCount,
+      maxUsers,
+      remaining: Math.max(0, maxUsers - currentCount),
+      isLimitReached: currentCount >= maxUsers,
+    };
+  }
 
   async getTeamMembers(tenantId: string) {
     const members = await this.userRepository.find({
@@ -32,43 +60,64 @@ export class TeamService {
       order: { createdAt: 'DESC' },
     });
 
-    return members.map((m) => ({
-      id: m.id,
-      name: m.name,
-      email: m.email,
-      phoneNumber: m.phoneNumber,
-      role: m.role,
-      primaryOutletId: m.primaryOutletId,
-      assignedOutletIds: m.assignedOutletIds || (m.primaryOutletId ? [m.primaryOutletId] : []),
-      assignedModules: m.assignedModules || ['DIGIPOS'],
-      mustChangePassword: m.mustChangePassword,
-      createdAt: m.createdAt,
-    }));
+    const maxUsers = await this.getTenantAllowedUsers(tenantId);
+
+    return {
+      members: members.map((m) => ({
+        id: m.id,
+        name: m.name,
+        email: m.email,
+        phoneNumber: m.phoneNumber,
+        role: m.role,
+        primaryOutletId: m.primaryOutletId,
+        assignedOutletIds: m.assignedOutletIds || (m.primaryOutletId ? [m.primaryOutletId] : []),
+        assignedModules: m.assignedModules || ['DIGIPOS'],
+        mustChangePassword: m.mustChangePassword,
+        createdAt: m.createdAt,
+      })),
+      totalCount: members.length,
+      maxUsers,
+    };
   }
 
   async addTeamMember(tenantId: string, dto: CreateTeamMemberDto) {
-    const existing = await this.userRepository.findOne({ where: { email: dto.email } });
-    if (existing) {
-      throw new BadRequestException(`Email '${dto.email}' sudah terdaftar di sistem. Gunakan email lain.`);
-    }
+    const { savedMember, randomPassword } = await this.dataSource.transaction(async (manager) => {
+      // 1. Concurrency Hardening: PostgreSQL Advisory Lock per tenant
+      await manager.query('SELECT pg_advisory_xact_lock(hashtext($1))', [tenantId]);
 
-    const randomPassword = generateRandomPassword(8);
-    const hashedPassword = await bcrypt.hash(randomPassword, 12);
+      const currentCount = await manager.count(User, { where: { tenantId } });
+      const maxUsers = await this.getTenantAllowedUsers(tenantId);
 
-    const newMember = this.userRepository.create({
-      tenantId,
-      name: dto.name,
-      email: dto.email,
-      password: hashedPassword,
-      phoneNumber: dto.phoneNumber || '',
-      role: dto.role,
-      primaryOutletId: dto.primaryOutletId,
-      assignedOutletIds: dto.assignedOutletIds || (dto.primaryOutletId ? [dto.primaryOutletId] : []),
-      assignedModules: dto.assignedModules || ['DIGIPOS'],
-      mustChangePassword: true, // 🚨 User MUST change password upon first login
+      if (currentCount >= maxUsers) {
+        throw new BadRequestException(
+          `Gagal menambah staf. Batas kuota akun pengguna telah mencapai batas maksimal (${currentCount}/${maxUsers} Pengguna). Silakan beli Add-On Kuota Staf atau upgrade paket lisensi Anda di DigitaSuite Store.`
+        );
+      }
+
+      const existing = await manager.findOne(User, { where: { email: dto.email } });
+      if (existing) {
+        throw new BadRequestException(`Email '${dto.email}' sudah terdaftar di sistem. Gunakan email lain.`);
+      }
+
+      const generatedPassword = generateRandomPassword(8);
+      const hashedPassword = await bcrypt.hash(generatedPassword, 12);
+
+      const newMember = manager.create(User, {
+        tenantId,
+        name: dto.name,
+        email: dto.email,
+        password: hashedPassword,
+        phoneNumber: dto.phoneNumber || '',
+        role: dto.role,
+        primaryOutletId: dto.primaryOutletId,
+        assignedOutletIds: dto.assignedOutletIds || (dto.primaryOutletId ? [dto.primaryOutletId] : []),
+        assignedModules: dto.assignedModules || ['DIGIPOS'],
+        mustChangePassword: true, // 🚨 User MUST change password upon first login
+      });
+
+      const member = await manager.save(newMember);
+      return { savedMember: member, randomPassword: generatedPassword };
     });
-
-    const savedMember = await this.userRepository.save(newMember);
 
     // Send Welcome Email with Temporary Password directly to newly added Staff
     await this.mailService.sendStaffWelcomeEmail(

@@ -480,6 +480,16 @@ export default function CashDigiModulePage() {
                             Scan Nota OCR
                           </span>
                         )}
+                        {tx.source === 'STOCK_INITIAL' && (
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800">
+                            Modal Stok Awal
+                          </span>
+                        )}
+                        {tx.source === 'DIGIPAY_VAULT' && (
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                            Deposit DigitaPay
+                          </span>
+                        )}
                       </div>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                         {tx.description} • <span className="font-mono text-[10px] text-slate-400">{formattedDate}</span>

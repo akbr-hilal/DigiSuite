@@ -13,7 +13,8 @@ export enum ModuleCode {
   DIGICRM = 'DIGICRM',
   DIGITAX = 'DIGITAX',
   DIGIHR = 'DIGIHR',
-  DIGILEGAL = 'DIGILEGAL'
+  DIGILEGAL = 'DIGILEGAL',
+  DIGIPAY = 'DIGIPAY',
 }
 
 @Entity({ schema: 'tenant', name: 'tenant_module_subscriptions' })

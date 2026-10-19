@@ -159,47 +159,114 @@ export class CashDigiService {
   }
 
   /**
-   * 5. Get Finance Overview (100% Dynamic calculation from real transactions)
+   * 4.1 Cross-Module Listener: When Initial Stock Valuation is set/adjusted in DigiStock
+   */
+  @OnEvent('stock.initial_valued')
+  async handleInitialStockValued(event: {
+    tenantId: string;
+    outletId?: string;
+    totalAssetValue: number;
+    productCount: number;
+    createdById?: string;
+    createdByName?: string;
+  }) {
+    try {
+      if (!event.totalAssetValue || event.totalAssetValue <= 0) return;
+
+      const tx = this.txRepo.create({
+        tenantId: event.tenantId,
+        outletId: event.outletId,
+        type: 'IN',
+        category: 'Modal Awal (Aset Persediaan Stok)',
+        amount: Number(event.totalAssetValue),
+        paymentMethod: 'INVENTORY_EQUITY',
+        description: `Modal Awal Aset Persediaan Stok (${event.productCount} Produk)`,
+        referenceId: `STOCK-INIT-${Date.now()}`,
+        source: 'STOCK_INITIAL',
+        createdById: event.createdById,
+        createdByName: event.createdByName || 'Owner Usaha',
+        transactionDate: new Date(),
+      });
+
+      await this.txRepo.save(tx);
+      this.logger.log(
+        `[CashDigi Auto-Sync] Modal Awal Aset Persediaan Rp ${Number(event.totalAssetValue).toLocaleString('id-ID')} (${event.productCount} Produk) berhasil dicatat.`
+      );
+    } catch (err: any) {
+      this.logger.error(`[CashDigi Auto-Sync Error] Gagal mencatat stock.initial_valued: ${err.message}`);
+    }
+  }
+
+  /**
+   * 4.2 Cross-Module Listener: When DigitaPay Vault Deposit is confirmed
+   */
+  @OnEvent('digitapay.deposit.recorded')
+  async handleDepositRecorded(event: {
+    tenantId: string;
+    amount: number;
+    referenceCode: string;
+    paymentMethod: string;
+    description: string;
+  }) {
+    try {
+      if (!event.amount || event.amount <= 0) return;
+
+      const tx = this.txRepo.create({
+        tenantId: event.tenantId,
+        type: 'IN',
+        category: 'Deposit Payroll via DigitaPay',
+        amount: Number(event.amount),
+        paymentMethod: event.paymentMethod || 'TRANSFER',
+        description: event.description || `Deposit Payroll via DigitaPay (${event.referenceCode})`,
+        referenceId: event.referenceCode,
+        source: 'DIGIPAY_VAULT',
+        transactionDate: new Date(),
+      });
+
+      await this.txRepo.save(tx);
+      this.logger.log(
+        `[CashDigi Auto-Sync] Pemasukan Deposit Payroll via DigitaPay ${event.referenceCode} Rp ${Number(event.amount).toLocaleString('id-ID')} berhasil dicatat.`
+      );
+    } catch (err: any) {
+      this.logger.error(`[CashDigi Auto-Sync Error] Gagal mencatat digitapay.deposit.recorded: ${err.message}`);
+    }
+  }
+
+  /**
+   * 5. Get Finance Overview (100% Dynamic calculation from real transactions via pure SQL Aggregation)
    */
   async getFinanceOverview(tenantId: string, outletId?: string) {
-    const qb = this.txRepo.createQueryBuilder('t').where('t.tenantId = :tenantId', { tenantId });
+    const now = new Date();
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    const qb = this.txRepo
+      .createQueryBuilder('t')
+      .select([
+        "COALESCE(SUM(CASE WHEN t.type = 'IN' THEN t.amount ELSE 0 END), 0) AS total_income",
+        "COALESCE(SUM(CASE WHEN t.type = 'OUT' THEN t.amount ELSE 0 END), 0) AS total_expense",
+        "COALESCE(SUM(CASE WHEN t.type = 'IN' AND COALESCE(t.transaction_date, t.created_at) >= :startOfMonth THEN t.amount ELSE 0 END), 0) AS month_income",
+        "COALESCE(SUM(CASE WHEN t.type = 'OUT' AND COALESCE(t.transaction_date, t.created_at) >= :startOfMonth THEN t.amount ELSE 0 END), 0) AS month_expense",
+        "COALESCE(SUM(CASE WHEN t.type = 'IN' AND COALESCE(t.transaction_date, t.created_at) >= :startOfToday THEN t.amount ELSE 0 END), 0) AS today_income",
+        "COALESCE(SUM(CASE WHEN t.type = 'OUT' AND COALESCE(t.transaction_date, t.created_at) >= :startOfToday THEN t.amount ELSE 0 END), 0) AS today_expense",
+        "COUNT(t.id) AS tx_count",
+      ])
+      .where('t.tenantId = :tenantId', { tenantId })
+      .setParameters({ startOfMonth, startOfToday });
 
     if (outletId && outletId !== 'ALL') {
-      qb.andWhere('t.outletId = :outletId', { outletId });
+      qb.andWhere('(t.outletId = :outletId OR t.outletId IS NULL)', { outletId });
     }
 
-    const allTx = await qb.getMany();
+    const row = await qb.getRawOne();
 
-    // Calculate All-Time & This Month
-    const now = new Date();
-    const currentMonth = now.getMonth();
-    const currentYear = now.getFullYear();
-
-    let totalIncome = 0;
-    let totalExpense = 0;
-    let monthIncome = 0;
-    let monthExpense = 0;
-    let todayIncome = 0;
-    let todayExpense = 0;
-
-    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-
-    allTx.forEach((tx) => {
-      const amt = Number(tx.amount || 0);
-      const txDate = new Date(tx.transactionDate || tx.createdAt);
-      const isThisMonth = txDate.getMonth() === currentMonth && txDate.getFullYear() === currentYear;
-      const isToday = txDate.getTime() >= startOfToday;
-
-      if (tx.type === 'IN') {
-        totalIncome += amt;
-        if (isThisMonth) monthIncome += amt;
-        if (isToday) todayIncome += amt;
-      } else {
-        totalExpense += amt;
-        if (isThisMonth) monthExpense += amt;
-        if (isToday) todayExpense += amt;
-      }
-    });
+    const totalIncome = Number(row?.total_income || 0);
+    const totalExpense = Number(row?.total_expense || 0);
+    const monthIncome = Number(row?.month_income || 0);
+    const monthExpense = Number(row?.month_expense || 0);
+    const todayIncome = Number(row?.today_income || 0);
+    const todayExpense = Number(row?.today_expense || 0);
+    const transactionCount = parseInt(row?.tx_count || '0', 10);
 
     const netProfit = monthIncome - monthExpense;
     const allTimeProfit = totalIncome - totalExpense;
@@ -218,7 +285,7 @@ export class CashDigiService {
         allTimeProfit,
         todayIncome,
         todayExpense,
-        transactionCount: allTx.length,
+        transactionCount,
       },
     };
   }
@@ -250,7 +317,7 @@ export class CashDigiService {
       .addOrderBy('t.createdAt', 'DESC');
 
     if (query?.outletId && query.outletId !== 'ALL') {
-      qb.andWhere('t.outletId = :outletId', { outletId: query.outletId });
+      qb.andWhere('(t.outletId = :outletId OR t.outletId IS NULL)', { outletId: query.outletId });
     }
 
     if (query?.type && (query.type === 'IN' || query.type === 'OUT')) {

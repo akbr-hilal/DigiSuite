@@ -38,18 +38,22 @@ export default function PosTablesPage() {
   const [tenantCategory, setTenantCategory] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
 
+  const catLower = (tenantCategory || '').toLowerCase();
+  const isExplicitRetail = ['retail', 'perdagangan', 'toko', 'atk', 'fashion', 'minimarket', 'sembako', 'elektronik'].some((r) => catLower.includes(r));
   const isFnB = Boolean(
-    tenantCategory &&
-    (tenantCategory.toLowerCase().includes('f&b') ||
-      tenantCategory.toLowerCase().includes('fnb') ||
-      tenantCategory.toLowerCase().includes('makanan') ||
-      tenantCategory.toLowerCase().includes('minuman') ||
-      tenantCategory.toLowerCase().includes('restoran') ||
-      tenantCategory.toLowerCase().includes('resto') ||
-      tenantCategory.toLowerCase().includes('kafe') ||
-      tenantCategory.toLowerCase().includes('cafe') ||
-      tenantCategory.toLowerCase().includes('kuliner') ||
-      tenantCategory.toLowerCase().includes('warung'))
+    !isExplicitRetail &&
+      catLower &&
+      (catLower.includes('f&b') ||
+        catLower.includes('fnb') ||
+        catLower.includes('makanan') ||
+        catLower.includes('minuman') ||
+        catLower.includes('restoran') ||
+        catLower.includes('resto') ||
+        catLower.includes('kafe') ||
+        catLower.includes('cafe') ||
+        catLower.includes('kuliner') ||
+        catLower.includes('warung') ||
+        catLower.includes('kopi'))
   );
 
   // Modal Create / Edit Table State
@@ -190,39 +194,56 @@ export default function PosTablesPage() {
         }
         description="Kelola denah meja restoran, status terisi (Open Tab), pindah meja (Move Table), dan kapasitas tempat duduk."
         action={
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              leftIcon={<ArrowRightLeft className="w-4 h-4 text-[#0093E5]" />}
-              onClick={() => setIsMoveModalOpen(true)}
-            >
-              Pindah Meja (Move Table)
-            </Button>
-            <PermissionGuard permission="digipos:checkout">
+          isFnB ? (
+            <div className="flex flex-wrap items-center gap-2">
               <Button
-                variant="gradient-tenant"
+                variant="outline"
                 size="sm"
-                leftIcon={<Plus className="w-4 h-4" />}
-                onClick={handleOpenCreateModal}
+                leftIcon={<ArrowRightLeft className="w-4 h-4 text-[#0093E5]" />}
+                onClick={() => setIsMoveModalOpen(true)}
               >
-                Buat Meja Baru
+                Pindah Meja (Move Table)
               </Button>
-            </PermissionGuard>
-          </div>
+              <PermissionGuard permission="digipos:checkout">
+                <Button
+                  variant="gradient-tenant"
+                  size="sm"
+                  leftIcon={<Plus className="w-4 h-4" />}
+                  onClick={handleOpenCreateModal}
+                >
+                  Buat Meja Baru
+                </Button>
+              </PermissionGuard>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <Link href="/digipos/terminal">
+                <Button variant="gradient-tenant" size="sm" leftIcon={<Terminal className="w-4 h-4" />}>
+                  Buka Layar Kasir Terminal
+                </Button>
+              </Link>
+            </div>
+          )
         }
       />
 
       {/* Non-F&B Notice Banner */}
       {!isFnB && tenantCategory && (
-        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-semibold flex items-center gap-3">
-          <AlertCircle className="w-5 h-5 shrink-0 text-amber-500" />
-          <div>
-            <p className="font-bold">Informasi Kategori Bisnis Tenant</p>
-            <p className="mt-0.5">
-              Fitur Manajemen Meja & Denah Layout ini dikhususkan untuk Tenant berkategori <strong>Food & Beverage (Restoran, Kafe, Bistro)</strong>. Kategori bisnis toko Anda saat ini diset sebagai: <strong>&quot;{tenantCategory}&quot;</strong>. Anda dapat memperbarui kategori di menu <Link href="/tenant-settings" className="underline font-bold">Pengaturan Tenant</Link>.
-            </p>
+        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-semibold flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-3">
+            <AlertCircle className="w-5 h-5 shrink-0 text-amber-500" />
+            <div>
+              <p className="font-bold">Informasi Kategori Bisnis Tenant</p>
+              <p className="mt-0.5">
+                Fitur Manajemen Meja & Denah Layout dikhususkan untuk Tenant bertipe <strong>Food & Beverage (Restoran, Kafe, Bistro)</strong>. Kategori bisnis toko Anda saat ini: <strong>&quot;{tenantCategory}&quot;</strong>. Anda dapat memperbarui kategori di menu <Link href="/tenant-settings" className="underline font-bold">Pengaturan Tenant</Link>.
+              </p>
+            </div>
           </div>
+          <Link href="/digipos/terminal">
+            <Button variant="outline" size="xs" leftIcon={<Terminal className="w-3.5 h-3.5 text-[#0093E5]" />}>
+              Ke Layar Kasir
+            </Button>
+          </Link>
         </div>
       )}
 

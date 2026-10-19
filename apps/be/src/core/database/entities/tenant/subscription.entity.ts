@@ -38,6 +38,12 @@ export class Subscription {
   @Column({ type: 'timestamp', nullable: true })
   currentPeriodEnd?: Date;
 
+  @Column({ type: 'int', default: 0 })
+  extraOutlets: number; // Slot kuota cabang tambahan dari Add-On Cabang
+
+  @Column({ type: 'int', default: 0 })
+  extraUsers: number; // Slot kuota pengguna/staf tambahan dari Add-On Staf
+
   @ManyToOne(() => SubscriptionPlan, { eager: true, onDelete: 'SET NULL', nullable: true })
   @JoinColumn({ name: 'planId' })
   plan?: SubscriptionPlan;

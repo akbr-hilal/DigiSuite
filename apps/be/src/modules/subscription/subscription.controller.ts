@@ -47,14 +47,15 @@ export class SubscriptionController {
   @Post('checkout')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Checkout Subskripsi Dual (Tier Plan / Module Add-on) & Generate Payment Link' })
+  @ApiOperation({ summary: 'Checkout Subskripsi Dual (Tier Plan / Module Add-on / Quota Add-on) & Generate Payment Link' })
   checkout(
     @Request() req: any,
     @Body()
     dto: {
-      checkoutType?: 'TIER_PLAN' | 'MODULE_ADDON';
+      checkoutType?: 'TIER_PLAN' | 'MODULE_ADDON' | 'ADDON_OUTLET' | 'ADDON_USER';
       planCode?: string;
       moduleCode?: string;
+      quantity?: number;
       billingCycle: 'MONTHLY' | 'YEARLY';
       voucherCode?: string;
     },

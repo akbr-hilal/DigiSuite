@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import {
   Building,
   Store,
@@ -24,6 +25,10 @@ import {
   Printer,
   Eye,
   Settings2,
+  Trash2,
+  RotateCw,
+  AlertTriangle,
+  Tag,
 } from 'lucide-react';
 import { useAuthStore } from '@/store/auth-store';
 import { useOutletStore } from '@/store/outlet-store';
@@ -54,6 +59,7 @@ export default function TenantSettingsPage() {
 
   const [name, setName] = useState(user?.tenantName || '');
   const [slug, setSlug] = useState('');
+  const [tenantCode, setTenantCode] = useState('');
   const [isSlugEditable, setIsSlugEditable] = useState(false);
   const [businessCategory, setBusinessCategory] = useState('Retail & Perdagangan');
   const [whatsappNumber, setWhatsappNumber] = useState('');
@@ -106,6 +112,18 @@ export default function TenantSettingsPage() {
   const [isSavingOutlet, setIsSavingOutlet] = useState(false);
   const [outletModalError, setOutletModalError] = useState('');
 
+  // Delete & Restore Outlet Modal State
+  const [isDeleteOutletModalOpen, setIsDeleteOutletModalOpen] = useState(false);
+  const [outletToDelete, setOutletToDelete] = useState<OutletItem | null>(null);
+  const [isDeletingOutlet, setIsDeletingOutlet] = useState(false);
+  const [deleteOutletError, setDeleteOutletError] = useState('');
+
+  // Reactivate Outlet Modal State
+  const [isReactivateOutletModalOpen, setIsReactivateOutletModalOpen] = useState(false);
+  const [outletToReactivate, setOutletToReactivate] = useState<OutletItem | null>(null);
+  const [isReactivatingOutlet, setIsReactivatingOutlet] = useState(false);
+  const [reactivateOutletError, setReactivateOutletError] = useState('');
+
   const fetchTenantData = async () => {
     setIsFetching(true);
     try {
@@ -120,6 +138,7 @@ export default function TenantSettingsPage() {
       if (profileData) {
         setName(profileData.name || '');
         setSlug(profileData.slug || slugify(profileData.name || ''));
+        setTenantCode(profileData.code || '');
         setBusinessCategory(profileData.businessCategory || 'Retail & Perdagangan');
         setWhatsappNumber(profileData.whatsappNumber || '');
         setOwnerName(profileData.ownerName || user?.name || '');
@@ -303,6 +322,60 @@ export default function TenantSettingsPage() {
     }
   };
 
+  const handleOpenDeleteOutletModal = (otl: OutletItem) => {
+    setOutletToDelete(otl);
+    setDeleteOutletError('');
+    setIsDeleteOutletModalOpen(true);
+  };
+
+  const handleConfirmDeleteOutlet = async () => {
+    if (!outletToDelete) return;
+    setIsDeletingOutlet(true);
+    setDeleteOutletError('');
+
+    try {
+      const res = await outletApi.deleteOutlet(outletToDelete.id);
+      if (res.mode === 'HARD_DELETE') {
+        toast.success(res.message || 'Cabang berhasil dihapus secara permanen.');
+      } else {
+        toast.info(res.message || 'Cabang berhasil dinonaktifkan (arsip).');
+      }
+      setIsDeleteOutletModalOpen(false);
+      await fetchTenantData();
+    } catch (err: any) {
+      const msg = err.response?.data?.message || err.message || 'Gagal menghapus cabang.';
+      setDeleteOutletError(msg);
+      toast.error(msg);
+    } finally {
+      setIsDeletingOutlet(false);
+    }
+  };
+
+  const handleOpenReactivateOutletModal = (otl: OutletItem) => {
+    setOutletToReactivate(otl);
+    setReactivateOutletError('');
+    setIsReactivateOutletModalOpen(true);
+  };
+
+  const handleConfirmReactivateOutlet = async () => {
+    if (!outletToReactivate) return;
+    setIsReactivatingOutlet(true);
+    setReactivateOutletError('');
+
+    try {
+      const res = await outletApi.restoreOutlet(outletToReactivate.id);
+      toast.success(res.message || `Cabang '${outletToReactivate.name}' berhasil diaktifkan kembali!`);
+      setIsReactivateOutletModalOpen(false);
+      await fetchTenantData();
+    } catch (err: any) {
+      const msg = err.response?.data?.message || err.message || 'Gagal mengaktifkan cabang.';
+      setReactivateOutletError(msg);
+      toast.error(msg);
+    } finally {
+      setIsReactivatingOutlet(false);
+    }
+  };
+
   return (
     <div className="space-y-8 max-w-4xl pb-12">
       <div>
@@ -354,7 +427,7 @@ export default function TenantSettingsPage() {
 
           <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
             <span className="text-xs font-bold font-mono text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800">
-              Kuota: <strong className="text-amber-500">{outlets.length}</strong> / {maxOutlets} Cabang
+              Kuota: <strong className="text-amber-500">{outlets.filter((o) => o.isActive).length}</strong> / {maxOutlets} Cabang
             </span>
 
             <Button
@@ -368,66 +441,119 @@ export default function TenantSettingsPage() {
           </div>
         </div>
 
-        {outlets.length >= maxOutlets && (
-          <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-bold flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
+        {outlets.filter((o) => o.isActive).length >= maxOutlets && (
+          <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-bold flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
+            <div className="flex items-center gap-2.5">
               <Sparkles className="w-4 h-4 flex-shrink-0 text-amber-500" />
-              <span>Kuota cabang Anda telah terpakai maksimal ({outlets.length}/{maxOutlets} Outlet). Upgrade paket subskripsi untuk menambah lebih banyak cabang.</span>
+              <span>
+                Kuota cabang aktif Anda telah terpakai maksimal ({outlets.filter((o) => o.isActive).length}/{maxOutlets} Outlet). Beli Add-On Kuota Cabang (+Rp 59.000/bln) untuk menambah cabang baru.
+              </span>
             </div>
+            <Link href="/subscriptions">
+              <Button size="xs" variant="gradient-tenant" className="whitespace-nowrap shadow-sm">
+                Beli Add-On Cabang (+Rp 59rb)
+              </Button>
+            </Link>
           </div>
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {outlets.map((otl) => (
-            <div
-              key={otl.id}
-              className={`p-5 rounded-2xl border transition-all space-y-3 relative overflow-hidden flex flex-col justify-between ${
-                otl.isMain
-                  ? 'bg-[#0093E5]/5 border-[#0093E5]/40 shadow-sm'
-                  : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800'
-              }`}
-            >
-              <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-mono font-bold text-amber-500">{otl.code}</span>
-                  {otl.isMain ? (
-                    <Badge variant="info" size="sm">
-                      Cabang Utama (Pusat)
-                    </Badge>
-                  ) : (
-                    <Badge variant="neutral" size="sm">
-                      Cabang Cabang
-                    </Badge>
-                  )}
+          {outlets.map((otl) => {
+            const isActive = otl.isActive ?? true;
+            const activeOutletsCount = outlets.filter((o) => o.isActive).length;
+
+            return (
+              <div
+                key={otl.id}
+                className={`p-5 rounded-2xl border transition-all space-y-3 relative overflow-hidden flex flex-col justify-between ${
+                  otl.isMain
+                    ? 'bg-[#0093E5]/5 border-[#0093E5]/40 shadow-sm'
+                    : !isActive
+                    ? 'opacity-70 bg-slate-100/50 dark:bg-slate-900/50 border-dashed border-slate-300 dark:border-slate-700'
+                    : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800'
+                }`}
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-mono font-bold text-amber-500">{otl.code}</span>
+                    {otl.isMain ? (
+                      <Badge variant="info" size="sm">
+                        Cabang Utama (Pusat)
+                      </Badge>
+                    ) : !isActive ? (
+                      <Badge variant="danger" size="sm">
+                        🔴 Nonaktif / Ditutup
+                      </Badge>
+                    ) : (
+                      <Badge variant="neutral" size="sm">
+                        Cabang Cabang
+                      </Badge>
+                    )}
+                  </div>
+
+                  <h4 className="font-extrabold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+                    {otl.name}
+                    {!isActive && (
+                      <span className="text-[10px] font-normal text-rose-500 bg-rose-500/10 px-2 py-0.5 rounded-full border border-rose-500/20">
+                        Diarsipkan
+                      </span>
+                    )}
+                  </h4>
+
+                  <div className="space-y-1 text-xs text-slate-500 dark:text-slate-400">
+                    <p className="flex items-center gap-1">
+                      <MapPin className="w-3.5 h-3.5 text-rose-500 flex-shrink-0" />
+                      <span>{otl.city || 'Kota belum diisi'}</span>
+                    </p>
+                    {otl.address && <p className="text-[11px] line-clamp-1">{otl.address}</p>}
+                  </div>
                 </div>
 
-                <h4 className="font-extrabold text-sm text-slate-900 dark:text-white">{otl.name}</h4>
+                <div className="pt-3 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-mono text-slate-400 flex items-center gap-1">
+                    <Clock className="w-3 h-3 text-amber-400" /> Zona Waktu: {otl.timezone}
+                  </span>
 
-                <div className="space-y-1 text-xs text-slate-500 dark:text-slate-400">
-                  <p className="flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-rose-500 flex-shrink-0" />
-                    <span>{otl.city || 'Kota belum diisi'}</span>
-                  </p>
-                  {otl.address && <p className="text-[11px] line-clamp-1">{otl.address}</p>}
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      variant="outline"
+                      size="xs"
+                      leftIcon={<Edit2 className="w-3.5 h-3.5 text-amber-500" />}
+                      onClick={() => handleOpenEditOutletModal(otl)}
+                    >
+                      Edit
+                    </Button>
+
+                    {!otl.isMain && (
+                      isActive ? (
+                        <Button
+                          variant="outline"
+                          size="xs"
+                          leftIcon={<Trash2 className="w-3.5 h-3.5 text-rose-500" />}
+                          className="text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/50 hover:bg-rose-500/10"
+                          onClick={() => handleOpenDeleteOutletModal(otl)}
+                          title="Hapus atau nonaktifkan cabang"
+                        >
+                          Hapus
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="outline"
+                          size="xs"
+                          leftIcon={<RotateCw className="w-3.5 h-3.5 text-emerald-500" />}
+                          className="text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900/50 hover:bg-emerald-500/10"
+                          onClick={() => handleOpenReactivateOutletModal(otl)}
+                          title="Aktifkan kembali cabang ini"
+                        >
+                          Aktifkan
+                        </Button>
+                      )
+                    )}
+                  </div>
                 </div>
               </div>
-
-              <div className="pt-3 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between">
-                <span className="text-[10px] font-mono text-slate-400 flex items-center gap-1">
-                  <Clock className="w-3 h-3 text-amber-400" /> Zona Waktu: {otl.timezone}
-                </span>
-
-                <Button
-                  variant="outline"
-                  size="xs"
-                  leftIcon={<Edit2 className="w-3.5 h-3.5 text-amber-500" />}
-                  onClick={() => handleOpenEditOutletModal(otl)}
-                >
-                  Edit Cabang
-                </Button>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
@@ -470,53 +596,72 @@ export default function TenantSettingsPage() {
                 )}
               </Select>
 
-              {/* Dedicated Slug Unik Field with Toggle Switch */}
-              <div className="md:col-span-2 space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                    <Link2 className="w-3.5 h-3.5 text-amber-500" /> Slug Unik Tenant (URL Identifier)
-                  </label>
+              {/* Dedicated Slug Unik & Kode Singkatan Tenant Fields */}
+              <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="sm:col-span-2 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1">
+                      <Link2 className="w-3.5 h-3.5 text-amber-500" /> Slug Unik Tenant (URL Identifier)
+                    </label>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const nextState = !isSlugEditable;
-                      setIsSlugEditable(nextState);
-                      if (!nextState) {
-                        setSlug(slugify(name));
-                      }
-                    }}
-                    className={`px-3 py-1 rounded-xl text-[11px] font-bold transition-all flex items-center gap-1.5 border shadow-sm cursor-pointer ${
-                      isSlugEditable
-                        ? 'bg-amber-500/20 text-amber-600 dark:text-amber-300 border-amber-500/40'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700'
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nextState = !isSlugEditable;
+                        setIsSlugEditable(nextState);
+                        if (!nextState) {
+                          setSlug(slugify(name));
+                        }
+                      }}
+                      className={`px-3 py-1 rounded-xl text-[11px] font-bold transition-all flex items-center gap-1.5 border shadow-sm cursor-pointer ${
+                        isSlugEditable
+                          ? 'bg-amber-500/20 text-amber-600 dark:text-amber-300 border-amber-500/40'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700'
+                      }`}
+                    >
+                      {isSlugEditable ? (
+                        <>
+                          <Unlock className="w-3.5 h-3.5 text-amber-500" /> Mode Edit Manual (Kustom)
+                        </>
+                      ) : (
+                        <>
+                          <Lock className="w-3.5 h-3.5 text-slate-400" /> Mode Terkunci (Auto-Sync)
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  <input
+                    type="text"
+                    required
+                    readOnly={!isSlugEditable}
+                    value={slug}
+                    onChange={(e) => setSlug(slugify(e.target.value))}
+                    placeholder="kopi-kenangan"
+                    className={`w-full px-4 py-2.5 rounded-xl text-xs font-mono font-bold transition-all ${
+                      !isSlugEditable
+                        ? 'bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed'
+                        : 'bg-amber-500/10 border border-amber-500/50 text-amber-600 dark:text-amber-300 focus:outline-none focus:border-amber-500'
                     }`}
-                  >
-                    {isSlugEditable ? (
-                      <>
-                        <Unlock className="w-3.5 h-3.5 text-amber-500" /> Mode Edit Manual (Kustom)
-                      </>
-                    ) : (
-                      <>
-                        <Lock className="w-3.5 h-3.5 text-slate-400" /> Mode Terkunci (Auto-Sync)
-                      </>
-                    )}
-                  </button>
+                  />
                 </div>
 
-                <input
-                  type="text"
-                  required
-                  readOnly={!isSlugEditable}
-                  value={slug}
-                  onChange={(e) => setSlug(slugify(e.target.value))}
-                  placeholder="kopi-kenangan"
-                  className={`w-full px-4 py-2.5 rounded-xl text-xs font-mono font-bold transition-all ${
-                    !isSlugEditable
-                      ? 'bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed'
-                      : 'bg-amber-500/10 border border-amber-500/50 text-amber-600 dark:text-amber-300 focus:outline-none focus:border-amber-500'
-                  }`}
-                />
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1">
+                      <Tag className="w-3.5 h-3.5 text-cyan-500" /> Kode Tenant
+                    </label>
+                    <span className="text-[10px] text-slate-400 font-mono">Invoice Prefix</span>
+                  </div>
+                  <div>
+                    <input
+                      type="text"
+                      readOnly
+                      value={tenantCode || 'TEN'}
+                      className="w-full px-4 py-2.5 rounded-xl text-xs font-mono font-extrabold uppercase bg-cyan-500/10 border border-cyan-500/30 text-cyan-600 dark:text-cyan-400 cursor-default"
+                    />
+                  </div>
+                </div>
               </div>
 
               <Input
@@ -1118,6 +1263,191 @@ export default function TenantSettingsPage() {
             </Button>
           </div>
         </form>
+      </Modal>
+
+      {/* Modal Konfirmasi Hapus Cabang */}
+      <Modal
+        isOpen={isDeleteOutletModalOpen}
+        onClose={() => setIsDeleteOutletModalOpen(false)}
+        title="Konfirmasi Hapus / Tutup Cabang Usaha"
+        size="md"
+      >
+        <div className="space-y-4">
+          {deleteOutletError && (
+            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold">
+              {deleteOutletError}
+            </div>
+          )}
+
+          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-slate-500 dark:text-slate-400">Kode Cabang:</span>
+              <strong className="text-xs font-mono font-bold text-amber-500">
+                {outletToDelete?.code}
+              </strong>
+            </div>
+            <h4 className="text-sm font-black text-slate-900 dark:text-white">
+              {outletToDelete?.name}
+            </h4>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {outletToDelete?.city || 'Kota belum diisi'} - {outletToDelete?.address || 'Alamat belum diisi'}
+            </p>
+          </div>
+
+          <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-900 dark:text-amber-200 space-y-2">
+            <p className="font-bold flex items-center gap-1.5 text-amber-700 dark:text-amber-400">
+              <AlertTriangle className="w-4 h-4 shrink-0 text-amber-500" />
+              Sistem Smart Hybrid Deletion:
+            </p>
+            <ul className="text-[11px] space-y-1 list-disc list-inside leading-relaxed text-slate-700 dark:text-slate-300">
+              <li>
+                <strong>Cabang Bersih (Tanpa Histori):</strong> Jika cabang ini baru dan belum pernah ada penjualan/stok, data akan dihapus permanen dari database.
+              </li>
+              <li>
+                <strong>Cabang Berhistori:</strong> Jika cabang sudah memiliki riwayat transaksi atau stok, cabang akan diarsipkan (nonaktif). Laporan omzet dan pembukuan tetap aman, staf dialihkan ke Cabang Utama, dan <strong>kuota cabang aktif Anda langsung berkurang</strong>.
+              </li>
+            </ul>
+          </div>
+
+          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => setIsDeleteOutletModalOpen(false)}
+            >
+              Batal
+            </Button>
+            <Button
+              type="button"
+              variant="danger"
+              size="sm"
+              isLoading={isDeletingOutlet}
+              leftIcon={<Trash2 className="w-4 h-4" />}
+              onClick={handleConfirmDeleteOutlet}
+            >
+              Ya, Hapus / Tutup Cabang
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Modal Konfirmasi Aktifkan Kembali Cabang (Dual-State: Quota Check & Upsell) */}
+      <Modal
+        isOpen={isReactivateOutletModalOpen}
+        onClose={() => setIsReactivateOutletModalOpen(false)}
+        title={
+          outlets.filter((o) => o.isActive).length >= maxOutlets
+            ? 'Kuota Cabang Aktif Telah Penuh'
+            : 'Konfirmasi Pengaktifan Kembali Cabang'
+        }
+        size="md"
+      >
+        <div className="space-y-4">
+          {reactivateOutletError && (
+            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold">
+              {reactivateOutletError}
+            </div>
+          )}
+
+          {/* Details Cabang */}
+          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-slate-500 dark:text-slate-400">Kode Cabang:</span>
+              <strong className="text-xs font-mono font-bold text-amber-500">
+                {outletToReactivate?.code}
+              </strong>
+            </div>
+            <h4 className="text-sm font-black text-slate-900 dark:text-white">
+              {outletToReactivate?.name}
+            </h4>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {outletToReactivate?.city || 'Kota belum diisi'} - {outletToReactivate?.address || 'Alamat belum diisi'}
+            </p>
+          </div>
+
+          {outlets.filter((o) => o.isActive).length >= maxOutlets ? (
+            /* STATE A: Kuota Cabang Penuh -> Tampilkan Edukasi & Upsell ke Subscriptions */
+            <div className="space-y-4">
+              <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-900 dark:text-amber-200 space-y-2">
+                <p className="font-bold flex items-center gap-1.5 text-amber-700 dark:text-amber-400">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-amber-500" />
+                  Kapasitas Paket Tercapai ({outlets.filter((o) => o.isActive).length} / {maxOutlets} Cabang Aktif)
+                </p>
+                <p className="text-[11px] leading-relaxed text-slate-700 dark:text-slate-300">
+                  Saat ini seluruh kuota cabang aktif pada paket langganan Anda sedang digunakan. Anda tidak dapat mengaktifkan cabang ini sebelum menambah kuota cabang atau menonaktifkan cabang lain yang sedang aktif.
+                </p>
+              </div>
+
+              <div className="p-4 rounded-xl bg-gradient-to-br from-indigo-500/10 to-[#0093E5]/10 border border-[#0093E5]/20 flex items-start gap-3">
+                <Sparkles className="w-5 h-5 text-[#0093E5] shrink-0 mt-0.5" />
+                <div className="text-xs space-y-1">
+                  <h5 className="font-black text-slate-900 dark:text-white">
+                    Tambah Kuota Cabang Instan (+Rp 59rb/bln)
+                  </h5>
+                  <p className="text-slate-600 dark:text-slate-400 text-[11px] leading-relaxed">
+                    Tingkatkan kapasitas cabang usaha Anda secara fleksibel menggunakan Add-On resmi DigitaSuite tanpa perlu mengganti paket utama.
+                  </p>
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setIsReactivateOutletModalOpen(false)}
+                >
+                  Tutup
+                </Button>
+                <Link href="/subscriptions">
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    leftIcon={<Sparkles className="w-4 h-4" />}
+                  >
+                    Beli Add-On Cabang
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          ) : (
+            /* STATE B: Kuota Masih Tersedia -> Konfirmasi Aktifkan */
+            <div className="space-y-4">
+              <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-900 dark:text-emerald-200 space-y-2">
+                <p className="font-bold flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />
+                  Kuota Tersedia ({outlets.filter((o) => o.isActive).length} / {maxOutlets} Cabang Aktif)
+                </p>
+                <p className="text-[11px] leading-relaxed text-slate-700 dark:text-slate-300">
+                  Cabang ini akan diaktifkan kembali. Seluruh inventori, staf, dan akses operasional kasir (DigitaPoS) untuk cabang ini akan kembali berfungsi seperti semula.
+                </p>
+              </div>
+
+              <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setIsReactivateOutletModalOpen(false)}
+                >
+                  Batal
+                </Button>
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  isLoading={isReactivatingOutlet}
+                  leftIcon={<CheckCircle2 className="w-4 h-4" />}
+                  onClick={handleConfirmReactivateOutlet}
+                >
+                  Ya, Aktifkan Kembali
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
       </Modal>
     </div>
   );

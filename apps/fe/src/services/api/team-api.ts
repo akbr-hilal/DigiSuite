@@ -32,10 +32,23 @@ export interface UpdateTeamMemberPayload {
   assignedModules?: string[];
 }
 
+export interface TeamMembersResponse {
+  members: TeamMemberItem[];
+  totalCount: number;
+  maxUsers: number;
+}
+
 export const teamApi = {
-  getTeamMembers: async (): Promise<TeamMemberItem[]> => {
+  getTeamMembers: async (): Promise<TeamMembersResponse> => {
     const { data } = await apiClient.get('/team');
-    return data;
+    if (Array.isArray(data)) {
+      return { members: data, totalCount: data.length, maxUsers: 3 };
+    }
+    return {
+      members: Array.isArray(data.members) ? data.members : [],
+      totalCount: Number(data.totalCount) || (Array.isArray(data.members) ? data.members.length : 0),
+      maxUsers: Number(data.maxUsers) || 3,
+    };
   },
 
   addTeamMember: async (payload: CreateTeamMemberPayload): Promise<{

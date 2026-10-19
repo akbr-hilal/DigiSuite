@@ -14,9 +14,13 @@ export type CashDigiTransactionSource =
   | 'POS_VOID'
   | 'PURCHASE_ORDER'
   | 'MANUAL'
-  | 'OCR_SCAN';
+  | 'OCR_SCAN'
+  | 'DIGIPAY_VAULT'
+  | 'STOCK_INITIAL';
 
 @Entity('cashdigi_transactions', { schema: 'tenant' })
+@Index(['tenantId', 'outletId', 'transactionDate'])
+@Index(['tenantId', 'type'])
 export class CashDigiTransaction {
   @PrimaryGeneratedColumn('uuid')
   id: string;

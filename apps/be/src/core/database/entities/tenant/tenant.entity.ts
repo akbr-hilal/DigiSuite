@@ -17,6 +17,9 @@ export class Tenant {
   @Column({ unique: true, nullable: true })
   slug: string;
 
+  @Column({ unique: true, length: 10, nullable: true })
+  code: string;
+
   @Column({ nullable: true })
   businessCategory: string;
 

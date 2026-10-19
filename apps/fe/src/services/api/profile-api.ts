@@ -41,6 +41,7 @@ export interface UpdateTenantProfilePayload {
 export interface TenantProfileData {
   id: string;
   name: string;
+  code?: string;
   slug: string;
   businessCategory: string;
   whatsappNumber: string;
