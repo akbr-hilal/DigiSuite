@@ -67,6 +67,34 @@ export default function DashboardOverview() {
   const [isSeedingSample, setIsSeedingSample] = useState(false);
   const [isDismissSeedBanner, setIsDismissSeedBanner] = useState(false);
 
+  // Production Environment Detection (Hide sample seed banner on production)
+  const [isProduction, setIsProduction] = useState<boolean>(() => {
+    if (process.env.NEXT_PUBLIC_APP_ENV === 'production') return true;
+    if (process.env.NEXT_PUBLIC_APP_ENV === 'staging' || process.env.NEXT_PUBLIC_APP_ENV === 'development') return false;
+    return false;
+  });
+
+  useEffect(() => {
+    if (process.env.NEXT_PUBLIC_APP_ENV === 'production') {
+      setIsProduction(true);
+      return;
+    }
+    if (process.env.NEXT_PUBLIC_APP_ENV === 'staging' || process.env.NEXT_PUBLIC_APP_ENV === 'development') {
+      setIsProduction(false);
+      return;
+    }
+    if (typeof window !== 'undefined') {
+      const hostname = window.location.hostname.toLowerCase();
+      const isStaging =
+        hostname === 'localhost' ||
+        hostname === '127.0.0.1' ||
+        hostname.includes('staging') ||
+        hostname.includes('sandbox') ||
+        hostname.includes('cloudjkt02');
+      setIsProduction(!isStaging);
+    }
+  }, []);
+
   useEffect(() => {
     let isMounted = true;
     moduleCatalogApi
@@ -230,7 +258,7 @@ export default function DashboardOverview() {
       </div>
 
       {/* 1.5. Onboarding Sample Data Banner (When Store Has 0 Products) */}
-      {(user.role === 'OWNER' || user.role === 'ADMIN') && posMetrics.totalProducts === 0 && !isDismissSeedBanner && hasPos && (
+      {!isProduction && (user.role === 'OWNER' || user.role === 'ADMIN') && posMetrics.totalProducts === 0 && !isDismissSeedBanner && hasPos && (
         <div className="p-6 rounded-3xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-amber-500/15 border-2 border-amber-500/30 text-slate-800 dark:text-slate-100 shadow-md relative overflow-hidden animate-in fade-in duration-300">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
             <div className="flex items-start gap-4">
