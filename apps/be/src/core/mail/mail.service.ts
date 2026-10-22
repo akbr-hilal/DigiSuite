@@ -224,13 +224,31 @@ export class MailService implements OnModuleInit {
   /**
    * Send Welcome Email using Dynamic Notification Template from Database
    */
+  /**
+   * Helper to retrieve Frontend Base URL with safe fallback for production & staging
+   */
+  private getFrontendUrl(): string {
+    const configuredUrl = this.configService.get<string>('FRONTEND_URL');
+    if (configuredUrl && configuredUrl.trim() !== '') {
+      return configuredUrl.trim().replace(/\/+$/, '');
+    }
+    const nodeEnv = this.configService.get<string>('NODE_ENV');
+    if (nodeEnv === 'production') {
+      return 'https://app.digitalinkglobal.id';
+    }
+    if (nodeEnv === 'staging') {
+      return 'https://digisuite-staging.digitalinkglobal.id';
+    }
+    return 'http://localhost:3000';
+  }
+
   async sendStaffWelcomeEmail(
     toEmail: string,
     staffName: string,
     tempPassword: string,
     role: string = 'KASIR',
   ): Promise<boolean> {
-    const portalUrl = this.configService.get<string>('FRONTEND_URL') || 'http://localhost:3000/login';
+    const portalUrl = `${this.getFrontendUrl()}/login`;
 
     // 1. Fetch Dynamic Template from Database (Code: STAFF_WELCOME_EMAIL)
     const dbTemplate = await this.notificationTplRepository.findOne({
@@ -285,7 +303,7 @@ export class MailService implements OnModuleInit {
     tenantName: string,
     trialDays: number = 14,
   ): Promise<boolean> {
-    const loginUrl = `${this.configService.get<string>('FRONTEND_URL') || 'http://localhost:3000'}/login`;
+    const loginUrl = `${this.getFrontendUrl()}/login`;
 
     // 1. Fetch Dynamic Template from Database
     const dbTemplate = await this.notificationTplRepository.findOne({
@@ -347,7 +365,7 @@ export class MailService implements OnModuleInit {
     code: string,
     expiredInMinutes: number = 1440,
   ): Promise<boolean> {
-    const frontendUrl = this.configService.get<string>('FRONTEND_URL') || 'http://localhost:3000';
+    const frontendUrl = this.getFrontendUrl();
     const verificationUrl = `${frontendUrl}/verify-email?token=${encodeURIComponent(token)}&email=${encodeURIComponent(toEmail)}`;
 
     // 1. Fetch Dynamic Template from Database (Code: OWNER_EMAIL_VERIFICATION)
