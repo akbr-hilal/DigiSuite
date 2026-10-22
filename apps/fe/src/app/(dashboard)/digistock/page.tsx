@@ -190,6 +190,7 @@ export default function DigiStockModulePage() {
   const [isParsingExcel, setIsParsingExcel] = useState(false);
   const [isSubmittingImport, setIsSubmittingImport] = useState(false);
   const [importError, setImportError] = useState('');
+  const [isDraggingExcel, setIsDraggingExcel] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // ---------------------------------------------------------------------------
@@ -834,9 +835,15 @@ export default function DigiStockModulePage() {
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const processExcelFile = (file: File) => {
     if (!file) return;
+    const ext = file.name.split('.').pop()?.toLowerCase();
+    if (!['xlsx', 'xls', 'csv'].includes(ext || '')) {
+      setImportError('Format file tidak didukung. Mohon gunakan file .xlsx, .xls, atau .csv');
+      setImportFile(null);
+      setParsedRows([]);
+      return;
+    }
     setImportFile(file);
     setImportError('');
     setIsParsingExcel(true);
@@ -944,6 +951,35 @@ export default function DigiStockModulePage() {
       setIsParsingExcel(false);
     };
     reader.readAsBinaryString(file);
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDraggingExcel(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDraggingExcel(false);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDraggingExcel(false);
+    const file = e.dataTransfer?.files?.[0];
+    if (file) {
+      processExcelFile(file);
+    }
+  };
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      processExcelFile(file);
+    }
   };
 
   const handleExecuteImport = async () => {
@@ -3428,7 +3464,15 @@ export default function DigiStockModulePage() {
           {/* Upload Dropzone */}
           <div
             onClick={() => fileInputRef.current?.click()}
-            className="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500/50 rounded-2xl p-6 text-center cursor-pointer transition-all bg-slate-50/50 dark:bg-slate-900/50 hover:bg-emerald-500/5"
+            onDragOver={handleDragOver}
+            onDragEnter={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all ${
+              isDraggingExcel
+                ? 'border-emerald-500 bg-emerald-500/10 dark:bg-emerald-500/20 scale-[1.01] shadow-lg shadow-emerald-500/10'
+                : 'border-slate-300 dark:border-slate-700 hover:border-emerald-500/50 bg-slate-50/50 dark:bg-slate-900/50 hover:bg-emerald-500/5'
+            }`}
           >
             <input
               ref={fileInputRef}
