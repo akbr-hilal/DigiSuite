@@ -688,8 +688,8 @@ export default function DashboardOverview() {
             return true;
           }).map((mod) => {
             const isComingSoon = !mod.isAvailable || mod.badge === 'SEGERA HADIR' || ['DIGICRM', 'DIGITAX', 'DIGIHR'].includes(mod.code);
-            const isSubscribed = user.activeModules.includes(mod.code) && !isComingSoon;
-            const isAllowedRole = user.role === 'OWNER' || mod.allowedRoles.includes(user.role);
+            const isSubscribed = Boolean(activeModules.includes(mod.code)) && !isComingSoon;
+            const isAllowedRole = user?.role === 'OWNER' || Boolean(mod.allowedRoles?.includes(user?.role || ''));
 
             return (
               <Card
@@ -731,7 +731,7 @@ export default function DashboardOverview() {
                 <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
                   {!isAllowedRole ? (
                     <span className="text-xs text-rose-500 font-medium flex items-center gap-1">
-                      <Shield className="w-3.5 h-3.5" /> Khusus Akun {mod.allowedRoles.join(', ')}
+                      <Shield className="w-3.5 h-3.5" /> Khusus Akun {(mod.allowedRoles || []).join(', ')}
                     </span>
                   ) : isComingSoon ? (
                     <Button
