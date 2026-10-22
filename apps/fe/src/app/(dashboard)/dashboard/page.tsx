@@ -111,8 +111,8 @@ export default function DashboardOverview() {
             href: `/${m.code.toLowerCase()}`,
             allowedRoles: m.allowedRoles || fallback?.allowedRoles || ['OWNER', 'ADMIN'],
             colorGradient: fallback?.colorGradient || 'from-sky-500 to-blue-700',
-            isAvailable: m.status === 'ACTIVE',
-            badge: m.badge || (m.status === 'COMING_SOON' ? 'SEGERA HADIR' : undefined),
+            isAvailable: ['DIGICRM', 'DIGITAX', 'DIGIHR'].includes(m.code) ? false : (m.status === 'ACTIVE'),
+            badge: ['DIGICRM', 'DIGITAX', 'DIGIHR'].includes(m.code) ? 'SEGERA HADIR' : (m.badge || (m.status === 'COMING_SOON' ? 'SEGERA HADIR' : undefined)),
           };
         });
         setCatalogModules(mapped);
@@ -677,8 +677,18 @@ export default function DashboardOverview() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {catalogModules.map((mod) => {
-            const isSubscribed = user.activeModules.includes(mod.code);
+          {catalogModules.filter((mod) => {
+            if (mod.code === 'DIGIPAY') {
+              const isDevelop = !isProduction && (
+                process.env.NEXT_PUBLIC_APP_ENV === 'development' ||
+                (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'))
+              );
+              return isDevelop;
+            }
+            return true;
+          }).map((mod) => {
+            const isComingSoon = !mod.isAvailable || mod.badge === 'SEGERA HADIR' || ['DIGICRM', 'DIGITAX', 'DIGIHR'].includes(mod.code);
+            const isSubscribed = user.activeModules.includes(mod.code) && !isComingSoon;
             const isAllowedRole = user.role === 'OWNER' || mod.allowedRoles.includes(user.role);
 
             return (
@@ -687,6 +697,8 @@ export default function DashboardOverview() {
                 className={`p-6 flex flex-col justify-between space-y-5 transition-all ${
                   isSubscribed
                     ? 'border-slate-200 dark:border-slate-800 hover:border-[#0093E5] shadow-sm'
+                    : isComingSoon
+                    ? 'opacity-80 bg-slate-50/60 dark:bg-slate-900/40 border-dashed border-slate-300 dark:border-slate-800'
                     : 'opacity-70 bg-slate-50/50 dark:bg-slate-900/40'
                 }`}
               >
@@ -695,7 +707,11 @@ export default function DashboardOverview() {
                     <span className="font-extrabold text-xs px-2.5 py-1 rounded-lg bg-[#00507C]/10 text-[#00507C] dark:bg-[#0093E5]/20 dark:text-[#0093E5] font-mono">
                       {mod.code}
                     </span>
-                    {isSubscribed ? (
+                    {isComingSoon ? (
+                      <Badge variant="warning" size="sm" className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25 font-bold">
+                        Segera Hadir
+                      </Badge>
+                    ) : isSubscribed ? (
                       <Badge variant="success" size="sm" icon={<CheckCircle2 className="w-3.5 h-3.5" />}>
                         Siap Digunakan
                       </Badge>
@@ -717,6 +733,15 @@ export default function DashboardOverview() {
                     <span className="text-xs text-rose-500 font-medium flex items-center gap-1">
                       <Shield className="w-3.5 h-3.5" /> Khusus Akun {mod.allowedRoles.join(', ')}
                     </span>
+                  ) : isComingSoon ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => toast.info(`Modul ${mod.name} sedang dalam tahap pengembangan.`)}
+                      className="w-full text-xs opacity-75 bg-slate-100/50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800 cursor-not-allowed"
+                    >
+                      Segera Hadir
+                    </Button>
                   ) : isSubscribed ? (
                     <Link href={mod.href} className="w-full">
                       <Button variant="secondary" size="sm" className="w-full text-xs justify-between" rightIcon={<ArrowRight className="w-4 h-4" />}>

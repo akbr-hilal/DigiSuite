@@ -50,8 +50,8 @@ export const DIGI_SUITE_MODULES: DigiModuleDefinition[] = [
   // Plug-and-Play Future Modules
   {
     code: 'DIGICRM',
-    name: 'DigitaCRM',
-    description: 'Manajemen Pelanggan, Leads & WhatsApp Automation',
+    name: 'DigitaCust',
+    description: 'Database member pelanggan, broadcast promo WhatsApp, & program poin belanja.',
     iconName: 'Users',
     href: '/digicrm',
     allowedRoles: ['OWNER', 'ADMIN'],
@@ -62,7 +62,7 @@ export const DIGI_SUITE_MODULES: DigiModuleDefinition[] = [
   {
     code: 'DIGITAX',
     name: 'DigitaTax',
-    description: 'Perhitungan Pajak Bisnis & Integrasi E-Faktur',
+    description: 'Kalkulasi otomatis PPh/PPN transaksi usaha & laporan perpajakan terstandar.',
     iconName: 'FileText',
     href: '/digitax',
     allowedRoles: ['OWNER', 'ADMIN', 'FINANCE'],
@@ -72,8 +72,8 @@ export const DIGI_SUITE_MODULES: DigiModuleDefinition[] = [
   },
   {
     code: 'DIGIHR',
-    name: 'DigitaHR',
-    description: 'Manajemen Karyawan, Payroll & Presensi',
+    name: 'DigitaStaff',
+    description: 'Absensi digital staf toko, pembagian shift kerja, & slip gaji (payroll).',
     iconName: 'UserCheck',
     href: '/digihr',
     allowedRoles: ['OWNER', 'ADMIN'],
