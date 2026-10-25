@@ -215,7 +215,7 @@ export default function TenantLoginPage() {
               <div className="pt-2 border-t border-rose-500/20 flex items-center justify-between">
                 <span className="text-[11px] text-slate-400 font-mono">PT DigitaLink Support Center</span>
                 <a
-                  href="https://wa.me/6287797784989"
+                  href="https://wa.me/6288975077146"
                   target="_blank"
                   rel="noreferrer"
                   className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] flex items-center gap-1.5 transition-all shadow-md"
