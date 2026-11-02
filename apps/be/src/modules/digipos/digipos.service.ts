@@ -498,32 +498,43 @@ export class DigiPosService {
       });
     }
 
-    const initialStock = Number(dto.stock || 0);
+    const targetOutletId = dto.initialOutletId || dto.outletId;
+    const initialStock = Number(dto.initialStock ?? dto.stock ?? 0);
+    const minStock = Number(dto.minStock ?? 5);
 
     const product = this.productRepo.create({
       tenantId,
-      ...dto,
-      outletId: null, // Master catalog belongs to tenant
       sku: dto.sku ? dto.sku.toUpperCase() : `SKU-${Date.now().toString().slice(-6)}`,
-      isActive: dto.stock !== undefined && dto.stock <= 0 ? true : (dto as any).isActive ?? true,
+      name: dto.name,
+      categoryId: dto.categoryId,
+      description: dto.description,
+      price: Number(dto.price),
+      costPrice: Number(dto.costPrice || 0),
+      unit: dto.unit || 'Pcs',
+      imageUrl: dto.imageUrl,
+      outletId: null, // Master catalog belongs to tenant
+      isActive: dto.isActive !== undefined ? dto.isActive : true,
       modifierGroups,
       stock: initialStock,
     });
     const savedProduct = await this.productRepo.save(product);
 
     // Initialize OutletStock for the creation outlet if specified
-    if (dto.outletId) {
+    if (targetOutletId) {
       const os = await this.getOrCreateOutletStock(
         tenantId,
-        dto.outletId,
+        targetOutletId,
         savedProduct.id,
         initialStock,
         Number(dto.costPrice || 0),
       );
+      if (dto.minStock !== undefined) {
+        os.minStock = minStock;
+      }
       if (dto.shelfLocation) {
         os.shelfLocation = dto.shelfLocation.trim();
-        await this.outletStockRepo.save(os);
       }
+      await this.outletStockRepo.save(os);
     }
 
     // Auto-Sync to DigitaCash: Emit stock.initial_valued if product has initial stock and cost price
@@ -531,7 +542,7 @@ export class DigiPosService {
     if (initialStock > 0 && costPrice > 0) {
       this.eventEmitter.emit('stock.initial_valued', {
         tenantId,
-        outletId: dto.outletId || undefined,
+        outletId: targetOutletId || undefined,
         totalAssetValue: initialStock * costPrice,
         productCount: 1,
         createdById: (dto as any).createdById,
@@ -566,7 +577,7 @@ export class DigiPosService {
     Object.assign(prod, prodUpdates);
     const savedProd = await this.productRepo.save(prod);
 
-    if (targetOutletId && (dto.stock !== undefined || dto.shelfLocation !== undefined)) {
+    if (targetOutletId && (dto.stock !== undefined || dto.shelfLocation !== undefined || dto.minStock !== undefined)) {
       const outletStock = await this.getOrCreateOutletStock(
         tenantId,
         targetOutletId,
@@ -576,6 +587,7 @@ export class DigiPosService {
       );
       if (dto.stock !== undefined) outletStock.stock = Number(dto.stock);
       if (dto.costPrice !== undefined) outletStock.costPrice = Number(dto.costPrice);
+      if (dto.minStock !== undefined) outletStock.minStock = Number(dto.minStock);
       if (dto.shelfLocation !== undefined) {
         outletStock.shelfLocation = dto.shelfLocation.trim() || (null as any);
       }

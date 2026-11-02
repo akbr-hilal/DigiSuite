@@ -34,6 +34,7 @@ export function StockAddProductModal({
   const [price, setPrice] = useState<number | ''>(15000);
   const [costPrice, setCostPrice] = useState<number | ''>(8000);
   const [initialStock, setInitialStock] = useState<number | ''>(10);
+  const [minStock, setMinStock] = useState<number | ''>(5);
   const [unit, setUnit] = useState('Pcs');
   const [shelfLocation, setShelfLocation] = useState('');
   const [targetOutletId, setTargetOutletId] = useState(defaultOutletId || (outlets[0]?.id || ''));
@@ -82,8 +83,11 @@ export function StockAddProductModal({
         categoryId: categoryId || (categories[0]?.id || undefined),
         price: Number(price),
         costPrice: Number(costPrice) || 0,
+        stock: initialStock === '' ? 0 : Number(initialStock),
         initialStock: initialStock === '' ? 0 : Number(initialStock),
+        outletId: targetOutletId || undefined,
         initialOutletId: targetOutletId || undefined,
+        minStock: minStock === '' ? 5 : Number(minStock),
         unit: unit.trim() || 'Pcs',
         shelfLocation: shelfLocation.trim() || undefined,
         isActive: true,
@@ -96,6 +100,7 @@ export function StockAddProductModal({
       setPrice(15000);
       setCostPrice(8000);
       setInitialStock(10);
+      setMinStock(5);
       setShelfLocation('');
       setSelectedModifierGroupIds([]);
       onSuccess();
@@ -219,12 +224,12 @@ export function StockAddProductModal({
           />
         </div>
 
-        {/* 4. Cabang & Stok Awal */}
+        {/* 4. Cabang & Penetapan Stok */}
         <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 space-y-3">
           <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">
-            Penetapan Stok Awal Masuk Cabang
+            Penetapan Stok Awal & Lokasi Gudang
           </h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">
                 Cabang Penempatan
@@ -249,6 +254,15 @@ export function StockAddProductModal({
               placeholder="Contoh: 50"
               value={initialStock}
               onChange={(e) => setInitialStock(e.target.value === '' ? '' : Number(e.target.value))}
+            />
+
+            <Input
+              label={`Stok Minimum (${unit || 'Unit'})`}
+              type="number"
+              min={0}
+              placeholder="Contoh: 5"
+              value={minStock}
+              onChange={(e) => setMinStock(e.target.value === '' ? '' : Number(e.target.value))}
             />
           </div>
 
