@@ -210,6 +210,8 @@ export default function CashDigiModulePage() {
     totalIncome: 0,
     totalExpense: 0,
     netProfit: 0,
+    totalTax: 0,
+    todayTax: 0,
     todayIncome: 0,
     todayExpense: 0,
     transactionCount: 0,
@@ -324,7 +326,7 @@ export default function CashDigiModulePage() {
       </div>
 
       {/* 2. Kartu Ringkasan Arus Kas Dinamis */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         <StatCard
           title={`Total Uang Masuk (${isAllSelected ? 'Semua Cabang' : currentOutletName})`}
           value={`Rp ${stats.totalIncome.toLocaleString('id-ID')}`}
@@ -351,6 +353,15 @@ export default function CashDigiModulePage() {
           iconBgColor={stats.netProfit >= 0 ? 'bg-[#0093E5]/10 border-[#0093E5]/20' : 'bg-rose-500/10 border-rose-500/20'}
           iconTextColor={stats.netProfit >= 0 ? 'text-[#0093E5]' : 'text-rose-500'}
           trend={{ value: stats.netProfit >= 0 ? 'SURPLUS (LABA)' : 'DEFISIT', isUp: stats.netProfit >= 0 }}
+        />
+        <StatCard
+          title={`Pajak Penjualan (PPN POS)`}
+          value={`Rp ${(stats.totalTax || 0).toLocaleString('id-ID')}`}
+          subtext="Total pajak terhimpun dari transaksi kasir POS"
+          icon={Receipt}
+          iconBgColor="bg-amber-500/10 border-amber-500/20"
+          iconTextColor="text-amber-500"
+          trend={{ value: `Hari Ini: Rp ${(stats.todayTax || 0).toLocaleString('id-ID')}`, isUp: true }}
         />
       </div>
 
@@ -499,6 +510,17 @@ export default function CashDigiModulePage() {
                           </span>
                         )}
                       </p>
+                      {Number(tx.taxAmount || 0) > 0 && (
+                        <div className="mt-1 flex items-center gap-1.5 flex-wrap">
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60">
+                            <Receipt className="w-3 h-3 text-amber-500" />
+                            Pajak (PPN): Rp {Number(tx.taxAmount).toLocaleString('id-ID')}
+                          </span>
+                          <span className="text-[10px] text-slate-400">
+                            (Dasar Pengenaan Pajak: Rp {(Number(tx.amount || 0) - Number(tx.taxAmount || 0)).toLocaleString('id-ID')})
+                          </span>
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -511,6 +533,11 @@ export default function CashDigiModulePage() {
                         {tx.type === 'IN' ? '+' : '-'} Rp {Number(tx.amount || 0).toLocaleString('id-ID')}
                       </span>
                       <p className="text-[10px] text-slate-400 uppercase font-bold">{tx.type === 'IN' ? 'Uang Masuk' : 'Uang Keluar'}</p>
+                      {Number(tx.taxAmount || 0) > 0 && (
+                        <p className="text-[9px] text-amber-600 dark:text-amber-400 font-semibold">
+                          Termasuk Pajak Rp {Number(tx.taxAmount).toLocaleString('id-ID')}
+                        </p>
+                      )}
                     </div>
 
                     {tx.source === 'MANUAL' && (

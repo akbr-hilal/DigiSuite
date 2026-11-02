@@ -17,6 +17,11 @@ export class CreatePosProductDto {
   @IsOptional()
   outletId?: string;
 
+  @ApiPropertyOptional({ description: 'ID Cabang/Outlet awal untuk penempatan stok' })
+  @IsString()
+  @IsOptional()
+  initialOutletId?: string;
+
   @ApiPropertyOptional({ description: 'ID Kategori Produk' })
   @IsString()
   @IsOptional()
@@ -43,6 +48,23 @@ export class CreatePosProductDto {
   @IsOptional()
   @Min(0)
   stock?: number;
+
+  @ApiPropertyOptional({ description: 'Jumlah stok awal penempatan', example: 100 })
+  @IsNumber()
+  @IsOptional()
+  @Min(0)
+  initialStock?: number;
+
+  @ApiPropertyOptional({ description: 'Batas stok minimum peringatan menipis', example: 5 })
+  @IsNumber()
+  @IsOptional()
+  @Min(0)
+  minStock?: number;
+
+  @ApiPropertyOptional({ description: 'Status aktif produk', example: true })
+  @IsBoolean()
+  @IsOptional()
+  isActive?: boolean;
 
   @ApiPropertyOptional({ description: 'Satuan unit produk', example: 'Cup' })
   @IsString()
@@ -93,6 +115,12 @@ export class UpdatePosProductDto {
   @IsOptional()
   @Min(0)
   stock?: number;
+
+  @ApiPropertyOptional({ description: 'Batas stok minimum peringatan menipis' })
+  @IsNumber()
+  @IsOptional()
+  @Min(0)
+  minStock?: number;
 
   @ApiPropertyOptional({ description: 'Satuan unit produk' })
   @IsString()

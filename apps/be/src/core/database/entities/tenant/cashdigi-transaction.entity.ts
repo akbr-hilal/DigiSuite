@@ -43,6 +43,9 @@ export class CashDigiTransaction {
   @Column({ type: 'decimal', precision: 14, scale: 2, default: 0 })
   amount: number;
 
+  @Column({ name: 'tax_amount', type: 'decimal', precision: 14, scale: 2, default: 0 })
+  taxAmount: number;
+
   @Column({ name: 'payment_method', length: 50, default: 'CASH' })
   paymentMethod: string;
 

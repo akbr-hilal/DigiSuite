@@ -13,6 +13,7 @@ export interface CreateCashDigiTxDto {
   type: 'IN' | 'OUT';
   category: string;
   amount: number;
+  taxAmount?: number;
   paymentMethod?: string;
   description?: string;
   transactionDate?: string;
@@ -45,6 +46,7 @@ export class CashDigiService {
         type: 'IN',
         category: 'Penjualan Kasir (POS)',
         amount: Number(event.paidAmount),
+        taxAmount: Number(event.taxAmount || 0),
         paymentMethod: event.paymentMethod || 'CASH',
         description: `Penjualan POS #${event.orderNumber} (${event.customerName || 'Pelanggan Umum'})`,
         referenceId: event.orderId,
@@ -236,9 +238,12 @@ export class CashDigiService {
    * 5. Get Finance Overview (100% Dynamic calculation from real transactions via pure SQL Aggregation)
    */
   async getFinanceOverview(tenantId: string, outletId?: string) {
+    const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
     const now = new Date();
-    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const nowWib = new Date(now.getTime() + WIB_OFFSET_MS);
+
+    const startOfMonthWib = new Date(Date.UTC(nowWib.getUTCFullYear(), nowWib.getUTCMonth(), 1) - WIB_OFFSET_MS);
+    const startOfTodayWib = new Date(Date.UTC(nowWib.getUTCFullYear(), nowWib.getUTCMonth(), nowWib.getUTCDate()) - WIB_OFFSET_MS);
 
     const qb = this.txRepo
       .createQueryBuilder('t')
@@ -249,10 +254,12 @@ export class CashDigiService {
         "COALESCE(SUM(CASE WHEN t.type = 'OUT' AND COALESCE(t.transaction_date, t.created_at) >= :startOfMonth THEN t.amount ELSE 0 END), 0) AS month_expense",
         "COALESCE(SUM(CASE WHEN t.type = 'IN' AND COALESCE(t.transaction_date, t.created_at) >= :startOfToday THEN t.amount ELSE 0 END), 0) AS today_income",
         "COALESCE(SUM(CASE WHEN t.type = 'OUT' AND COALESCE(t.transaction_date, t.created_at) >= :startOfToday THEN t.amount ELSE 0 END), 0) AS today_expense",
+        "COALESCE(SUM(CASE WHEN t.type = 'IN' THEN COALESCE(t.tax_amount, 0) ELSE 0 END), 0) AS total_tax",
+        "COALESCE(SUM(CASE WHEN t.type = 'IN' AND COALESCE(t.transaction_date, t.created_at) >= :startOfToday THEN COALESCE(t.tax_amount, 0) ELSE 0 END), 0) AS today_tax",
         "COUNT(t.id) AS tx_count",
       ])
       .where('t.tenantId = :tenantId', { tenantId })
-      .setParameters({ startOfMonth, startOfToday });
+      .setParameters({ startOfMonth: startOfMonthWib, startOfToday: startOfTodayWib });
 
     if (outletId && outletId !== 'ALL') {
       qb.andWhere('(t.outletId = :outletId OR t.outletId IS NULL)', { outletId });
@@ -266,9 +273,11 @@ export class CashDigiService {
     const monthExpense = Number(row?.month_expense || 0);
     const todayIncome = Number(row?.today_income || 0);
     const todayExpense = Number(row?.today_expense || 0);
+    const totalTax = Number(row?.total_tax || 0);
+    const todayTax = Number(row?.today_tax || 0);
     const transactionCount = parseInt(row?.tx_count || '0', 10);
 
-    const netProfit = monthIncome - monthExpense;
+    const netProfit = totalIncome - totalExpense;
     const allTimeProfit = totalIncome - totalExpense;
 
     return {
@@ -277,12 +286,16 @@ export class CashDigiService {
       outletId: outletId && outletId !== 'ALL' ? outletId : 'ALL',
       status: 'Active',
       stats: {
-        totalIncome: monthIncome,
-        totalExpense: monthExpense,
+        totalIncome,
+        totalExpense,
         netProfit,
+        totalTax,
+        todayTax,
         allTimeIncome: totalIncome,
         allTimeExpense: totalExpense,
         allTimeProfit,
+        monthIncome,
+        monthExpense,
         todayIncome,
         todayExpense,
         transactionCount,
@@ -377,6 +390,7 @@ export class CashDigiService {
       type: dto.type,
       category: dto.category || (dto.type === 'IN' ? 'Pendapatan Lain-lain' : 'Pengeluaran Operasional'),
       amount: Number(dto.amount),
+      taxAmount: Number(dto.taxAmount || 0),
       paymentMethod: dto.paymentMethod || 'CASH',
       description: dto.description || (dto.type === 'IN' ? 'Pemasukan Kas Manual' : 'Pengeluaran Kas Manual'),
       source: 'MANUAL',
@@ -431,6 +445,7 @@ export class CashDigiService {
       type: 'OUT',
       category: 'Belanja Bahan Baku',
       amount: totalAmount,
+      taxAmount: Number(taxAmount || 0),
       paymentMethod: 'TRANSFER',
       description: `[OCR]: Belanja ${supplierName} (${invoiceNo})`,
       source: 'OCR_SCAN',

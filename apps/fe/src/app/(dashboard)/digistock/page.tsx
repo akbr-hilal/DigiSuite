@@ -18,7 +18,10 @@ import {
   DigiStockMatrixItem,
   ImportStockItemRow,
 } from '@/services/api/digistock-api';
-import { digiPosApi, PosCategoryItem } from '@/services/api/digipos-api';
+import { digiPosApi, PosCategoryItem, PosModifierGroupItem } from '@/services/api/digipos-api';
+import { StockCategoriesTab } from '@/components/digistock/stock-categories-tab';
+import { StockModifiersTab } from '@/components/digistock/stock-modifiers-tab';
+import { StockAddProductModal } from '@/components/digistock/stock-add-product-modal';
 import { profileApi, TenantReportSettings } from '@/services/api/profile-api';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -70,6 +73,7 @@ import {
   TrendingUp,
   Layers,
   ChevronDown,
+  PackagePlus,
 } from 'lucide-react';
 import { StockAnalyticsView } from '@/components/digistock/stock-analytics-view';
 
@@ -99,9 +103,11 @@ export default function DigiStockModulePage() {
 
   // Active Main Tab
   const [activeTab, setActiveTab] = useState<
-    'ITEMS' | 'TRANSFERS' | 'PURCHASE_ORDERS' | 'MOVEMENTS' | 'ANALYTICS'
+    'ITEMS' | 'CATEGORIES' | 'MODIFIERS' | 'TRANSFERS' | 'PURCHASE_ORDERS' | 'MOVEMENTS' | 'ANALYTICS'
   >(
-    queryTab === 'TRANSFERS' ||
+    queryTab === 'CATEGORIES' ||
+      queryTab === 'MODIFIERS' ||
+      queryTab === 'TRANSFERS' ||
       queryTab === 'PURCHASE_ORDERS' ||
       queryTab === 'MOVEMENTS' ||
       queryTab === 'ANALYTICS'
@@ -112,6 +118,8 @@ export default function DigiStockModulePage() {
   useEffect(() => {
     if (
       queryTab === 'ITEMS' ||
+      queryTab === 'CATEGORIES' ||
+      queryTab === 'MODIFIERS' ||
       queryTab === 'TRANSFERS' ||
       queryTab === 'PURCHASE_ORDERS' ||
       queryTab === 'MOVEMENTS' ||
@@ -142,6 +150,10 @@ export default function DigiStockModulePage() {
   const [summary, setSummary] = useState<DigiStockSummaryResponse | null>(null);
   const [stockItems, setStockItems] = useState<DigiStockItem[]>([]);
   const [categories, setCategories] = useState<PosCategoryItem[]>([]);
+  const [modifierGroups, setModifierGroups] = useState<PosModifierGroupItem[]>([]);
+  const [isLoadingCategories, setIsLoadingCategories] = useState(false);
+  const [isLoadingModifiers, setIsLoadingModifiers] = useState(false);
+  const [isAddProductModalOpen, setIsAddProductModalOpen] = useState(false);
   const [isLoadingSummary, setIsLoadingSummary] = useState(true);
   const [isLoadingItems, setIsLoadingItems] = useState(true);
 
@@ -315,13 +327,35 @@ export default function DigiStockModulePage() {
     }
   }, [effectiveOutletId, outlets]);
 
-  // Fetch Categories on Mount
-  useEffect(() => {
-    digiPosApi
-      .getCategories()
-      .then((cats) => setCategories(cats || []))
-      .catch((err) => console.error('Failed to load categories:', err));
+  // Fetch Categories & Modifiers
+  const fetchStockCategories = useCallback(async () => {
+    setIsLoadingCategories(true);
+    try {
+      const cats = await digiPosApi.getCategories();
+      setCategories(cats || []);
+    } catch (err) {
+      console.error('Failed to load categories:', err);
+    } finally {
+      setIsLoadingCategories(false);
+    }
   }, []);
+
+  const fetchStockModifiers = useCallback(async () => {
+    setIsLoadingModifiers(true);
+    try {
+      const mods = await digiPosApi.getModifierGroups();
+      setModifierGroups(mods || []);
+    } catch (err) {
+      console.error('Failed to load modifiers:', err);
+    } finally {
+      setIsLoadingModifiers(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchStockCategories();
+    fetchStockModifiers();
+  }, [fetchStockCategories, fetchStockModifiers]);
 
   // ---------------------------------------------------------------------------
   // Fetch Functions
@@ -446,6 +480,10 @@ export default function DigiStockModulePage() {
       fetchStockItems();
     } else if (activeTab === 'MOVEMENTS') {
       fetchMovements();
+    } else if (activeTab === 'CATEGORIES') {
+      fetchStockCategories();
+    } else if (activeTab === 'MODIFIERS') {
+      fetchStockModifiers();
     }
   }, [
     fetchSummary,
@@ -455,6 +493,8 @@ export default function DigiStockModulePage() {
     fetchSuppliers,
     fetchPurchaseOrders,
     fetchMovements,
+    fetchStockCategories,
+    fetchStockModifiers,
     activeTab,
     effectiveOutletId,
     isAllSelected,
@@ -1402,6 +1442,18 @@ export default function DigiStockModulePage() {
             icon: Package,
           },
           {
+            key: 'CATEGORIES' as const,
+            label: 'Kategori Produk',
+            icon: Layers,
+            badge: categories.length > 0 ? categories.length : undefined,
+          },
+          {
+            key: 'MODIFIERS' as const,
+            label: 'Modifier & Varian',
+            icon: SlidersHorizontal,
+            badge: modifierGroups.length > 0 ? modifierGroups.length : undefined,
+          },
+          {
             key: 'TRANSFERS' as const,
             label: 'Transfer Antar Cabang',
             icon: ArrowLeftRight,
@@ -1603,6 +1655,13 @@ export default function DigiStockModulePage() {
               <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap">
                 <Button
                   variant="gradient-tenant"
+                  leftIcon={<PackagePlus className="w-4 h-4" />}
+                  onClick={() => setIsAddProductModalOpen(true)}
+                >
+                  + Tambah Produk Baru
+                </Button>
+                <Button
+                  variant="outline"
                   leftIcon={<SlidersHorizontal className="w-4 h-4" />}
                   onClick={() => handleOpenAdjustModal()}
                 >
@@ -2130,6 +2189,32 @@ export default function DigiStockModulePage() {
               </div>
             )}
           </Card>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* TAB: KATEGORI PRODUK (FULL CRUD) */}
+      {/* ========================================================================= */}
+      {activeTab === 'CATEGORIES' && (
+        <div className="space-y-6 animate-fadeIn">
+          <StockCategoriesTab
+            categories={categories}
+            isLoading={isLoadingCategories}
+            onRefresh={fetchStockCategories}
+          />
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* TAB: MODIFIER & VARIAN (FULL CRUD) */}
+      {/* ========================================================================= */}
+      {activeTab === 'MODIFIERS' && (
+        <div className="space-y-6 animate-fadeIn">
+          <StockModifiersTab
+            modifierGroups={modifierGroups}
+            isLoading={isLoadingModifiers}
+            onRefresh={fetchStockModifiers}
+          />
         </div>
       )}
 
@@ -2666,6 +2751,26 @@ export default function DigiStockModulePage() {
           currentOutletName={currentOutletName}
         />
       )}
+
+      {/* ========================================================================= */}
+      {/* MODAL: TAMBAH PRODUK BARU MANDIRI */}
+      {/* ========================================================================= */}
+      <StockAddProductModal
+        isOpen={isAddProductModalOpen}
+        onClose={() => setIsAddProductModalOpen(false)}
+        categories={categories}
+        modifierGroups={modifierGroups}
+        outlets={outlets}
+        defaultOutletId={effectiveOutletId !== 'ALL' ? effectiveOutletId : outlets[0]?.id}
+        onSuccess={() => {
+          fetchStockItems();
+          fetchSummary();
+        }}
+        onOpenAddCategory={() => {
+          setIsAddProductModalOpen(false);
+          setActiveTab('CATEGORIES');
+        }}
+      />
 
       {/* ========================================================================= */}
       {/* MODAL: STOCK OPNAME & ADJUSTMENT */}

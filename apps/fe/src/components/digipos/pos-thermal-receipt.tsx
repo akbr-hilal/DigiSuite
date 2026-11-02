@@ -286,15 +286,21 @@ export function PosThermalReceipt({
               </div>
 
               {/* Split Payments Breakdown */}
-              {order.paymentMethod === 'SPLIT' && order.splitPayments && order.splitPayments.length > 0 && (
-                <div className="pl-2 space-y-0.5 text-[9px] text-slate-700">
-                  {order.splitPayments.map((sp, sIdx) => (
-                    <div key={sIdx} className="flex justify-between">
-                      <span>• {sp.method}:</span>
-                      <span className="font-semibold">Rp {Number(sp.amount || 0).toLocaleString('id-ID')}</span>
+              {order.paymentMethod === 'SPLIT' && order.splitPayments && (
+                (() => {
+                  const validSplits = order.splitPayments.filter((sp) => Number(sp.amount || 0) > 0);
+                  if (validSplits.length === 0) return null;
+                  return (
+                    <div className="pl-2 space-y-0.5 text-[9px] text-slate-700">
+                      {validSplits.map((sp, sIdx) => (
+                        <div key={sIdx} className="flex justify-between">
+                          <span>• {sp.method === 'CASH' ? 'TUNAI' : sp.method}:</span>
+                          <span className="font-semibold">Rp {Number(sp.amount || 0).toLocaleString('id-ID')}</span>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
+                  );
+                })()
               )}
 
               {order.paymentMethod === 'CASH' && (
