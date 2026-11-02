@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuthStore } from '@/store/auth-store';
 import { useOutletStore } from '@/store/outlet-store';
 import { outletApi } from '@/services/api/outlet-api';
@@ -9,13 +9,15 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
 import { SelectCombobox, ComboboxOption } from '@/components/ui/select-combobox';
-import { Building, Shield, User, Menu } from 'lucide-react';
+import { Building, Shield, User, Menu, HelpCircle } from 'lucide-react';
 import { useMobileNavStore } from '@/store/mobile-nav-store';
+import { UserGuideModal } from '@/components/layout/user-guide-modal';
 
 export function Navbar() {
   const { user } = useAuthStore();
   const { outlets, activeOutlet, setOutlets, setActiveOutlet } = useOutletStore();
   const { toggleMobileNav } = useMobileNavStore();
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
 
   const isOwnerOrAdmin = user?.role === 'OWNER' || user?.role === 'ADMIN' || user?.role === 'SUPERADMIN';
   const isBranchLocked = !isOwnerOrAdmin && (user?.role === 'KASIR' || user?.role === 'GUDANG' || !!user?.primaryOutletId);
@@ -150,6 +152,17 @@ export function Navbar() {
       </div>
 
       <div className="flex items-center gap-3 sm:gap-4">
+        {/* User Guide Pop-up Modal Trigger */}
+        <button
+          type="button"
+          onClick={() => setIsGuideOpen(true)}
+          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700/60 transition-all shadow-xs hover:border-emerald-500/40 active:scale-95 cursor-pointer"
+          title="Panduan Penggunaan DigitaSuite"
+        >
+          <HelpCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+          <span className="hidden sm:inline">Panduan</span>
+        </button>
+
         {/* Theme Toggle Button */}
         <ThemeToggle />
 
@@ -173,6 +186,9 @@ export function Navbar() {
           </div>
         </div>
       </div>
+
+      {/* Interactive User Guide Modal */}
+      <UserGuideModal isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} />
     </header>
   );
 }
