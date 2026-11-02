@@ -8,6 +8,7 @@ export interface CashDigiTransactionItem {
   type: 'IN' | 'OUT';
   category: string;
   amount: number;
+  taxAmount?: number;
   paymentMethod: string;
   description: string;
   referenceId?: string;
@@ -34,11 +35,15 @@ export interface CashDigiOverviewResponse {
     totalIncome: number;
     totalExpense: number;
     netProfit: number;
+    totalTax?: number;
+    todayTax?: number;
     allTimeIncome: number;
     allTimeExpense: number;
     allTimeProfit: number;
     todayIncome: number;
     todayExpense: number;
+    monthIncome?: number;
+    monthExpense?: number;
     transactionCount: number;
   };
 }
@@ -55,6 +60,7 @@ export interface CreateCashDigiTxPayload {
   type: 'IN' | 'OUT';
   category: string;
   amount: number;
+  taxAmount?: number;
   paymentMethod?: string;
   description?: string;
   transactionDate?: string;

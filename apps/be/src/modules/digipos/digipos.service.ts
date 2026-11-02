@@ -1233,6 +1233,7 @@ export class DigiPosService {
           userId,
           cleanUserName,
           savedOrder.createdAt || new Date(),
+          Number(savedOrder.taxAmount || 0),
         ),
       );
     } catch (evtErr) {

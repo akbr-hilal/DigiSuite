@@ -1,4 +1,4 @@
-﻿export class OrderCompletedEvent {
+export class OrderCompletedEvent {
   constructor(
     public readonly tenantId: string,
     public readonly orderId: string,
@@ -20,5 +20,6 @@
     public readonly createdById?: string,
     public readonly createdByName?: string,
     public readonly createdAt: Date = new Date(),
+    public readonly taxAmount: number = 0,
   ) {}
 }
