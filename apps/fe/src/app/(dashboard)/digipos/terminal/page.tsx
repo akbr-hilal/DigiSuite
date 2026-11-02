@@ -835,15 +835,41 @@ export default function PosTerminalPage() {
       }
     } else {
       // Split Payment Validation
-      if (totalSplitPaid < totalAmount) {
-        setPayModalError(`Total pembayaran multi-bayar (Rp ${totalSplitPaid.toLocaleString('id-ID')}) kurang dari total tagihan (Rp ${totalAmount.toLocaleString('id-ID')}).`);
+      const activeSplits = splitPayments
+        .map((sp) => ({ ...sp, amount: Number(sp.amount) || 0 }))
+        .filter((sp) => sp.amount > 0);
+      const activeSplitTotal = activeSplits.reduce((acc, sp) => acc + sp.amount, 0);
+
+      if (activeSplitTotal < totalAmount) {
+        setPayModalError(`Total pembayaran multi-bayar (Rp ${activeSplitTotal.toLocaleString('id-ID')}) kurang dari total tagihan (Rp ${totalAmount.toLocaleString('id-ID')}).`);
         return;
       }
     }
 
     setIsProcessingOrder(true);
     try {
-      const isSplit = paymentMode === 'SPLIT';
+      let finalPaymentMethod = paymentMethod;
+      let finalSplitPayments: Array<{ method: string; amount: number; referenceNumber?: string }> | undefined = undefined;
+      let finalCashAmount = paymentMethod === 'CASH' ? cashReceived : totalAmount;
+
+      if (paymentMode === 'SPLIT') {
+        const activeSplits = splitPayments
+          .map((sp) => ({ ...sp, amount: Number(sp.amount) || 0 }))
+          .filter((sp) => sp.amount > 0);
+
+        // Smart Single-Method Auto-Fallback: Jika hanya 1 metode yang terisi bernilai > 0
+        if (activeSplits.length === 1) {
+          finalPaymentMethod = activeSplits[0].method as 'CASH' | 'QRIS' | 'TRANSFER' | 'DEBT';
+          finalSplitPayments = undefined;
+          finalCashAmount = activeSplits[0].method === 'CASH' ? activeSplits[0].amount : totalAmount;
+        } else {
+          finalPaymentMethod = 'SPLIT';
+          finalSplitPayments = activeSplits;
+          const splitCash = activeSplits.find((s) => s.method === 'CASH');
+          finalCashAmount = splitCash ? splitCash.amount : 0;
+        }
+      }
+
       const effectiveOutletId = (!activeOutlet || activeOutlet.id === 'ALL')
         ? (outlets.find((o) => o.isMain)?.id || outlets[0]?.id || 'otl-01')
         : activeOutlet.id;
@@ -856,14 +882,14 @@ export default function PosTerminalPage() {
         tableId: (isFnB && orderType === 'DINE_IN') ? selectedTable?.id : undefined,
         tableName: (isFnB && orderType === 'DINE_IN') ? selectedTable?.tableNumber : undefined,
         orderType: isFnB ? orderType : 'TAKEAWAY',
-        dueDate: !isSplit && paymentMethod === 'DEBT' ? dueDateInput : undefined,
-        dpAmount: !isSplit && paymentMethod === 'DEBT' ? (Number(dpAmountInput) || 0) : undefined,
+        dueDate: finalPaymentMethod === 'DEBT' ? dueDateInput : undefined,
+        dpAmount: finalPaymentMethod === 'DEBT' ? (Number(dpAmountInput) || 0) : undefined,
         discountAmount,
         serviceChargeAmount,
         taxAmount,
-        cashAmount: isSplit ? 0 : paymentMethod === 'CASH' ? cashReceived : totalAmount,
-        paymentMethod: isSplit ? 'SPLIT' : paymentMethod,
-        splitPayments: isSplit ? splitPayments : undefined,
+        cashAmount: finalCashAmount,
+        paymentMethod: finalPaymentMethod,
+        splitPayments: finalSplitPayments,
         items: cart.map((item) => ({
           productId: item.product.id,
           productName: item.product.name,
@@ -1961,7 +1987,6 @@ export default function PosTerminalPage() {
                         <option value="CASH">TUNAI</option>
                         <option value="QRIS">QRIS</option>
                         <option value="TRANSFER">TRANSFER</option>
-                        {enableDebtPayment && <option value="DEBT">KASBON</option>}
                       </select>
 
                       <div className="flex-1">

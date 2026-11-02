@@ -1040,15 +1040,36 @@ export class DigiPosService {
       if (!dto.splitPayments || !Array.isArray(dto.splitPayments) || dto.splitPayments.length === 0) {
         throw new BadRequestException('Rincian multi-pembayaran (split payments) harus diisi.');
       }
-      const totalSplitPaid = dto.splitPayments.reduce((sum, sp) => sum + Number(sp.amount || 0), 0);
+
+      // Tolak jika ada metode DEBT (Kasbon) di dalam split payment
+      const hasDebt = dto.splitPayments.some((sp) => sp.method === 'DEBT');
+      if (hasDebt) {
+        throw new BadRequestException('Metode KASBON tidak dapat digunakan dalam Split Payment. Silakan gunakan metode Kasbon secara tunggal.');
+      }
+
+      // Filter entri yang bernilai > 0
+      const validSplits = dto.splitPayments
+        .map((sp) => ({ ...sp, amount: Number(sp.amount || 0) }))
+        .filter((sp) => sp.amount > 0);
+
+      const totalSplitPaid = validSplits.reduce((sum, sp) => sum + sp.amount, 0);
       if (totalSplitPaid < totalAmount) {
         throw new BadRequestException(
           `Total pembayaran split (Rp ${totalSplitPaid.toLocaleString('id-ID')}) kurang dari total tagihan (Rp ${totalAmount.toLocaleString('id-ID')}).`
         );
       }
-      const splitCashEntry = dto.splitPayments.find((sp) => sp.method === 'CASH');
-      cashAmount = splitCashEntry ? Number(splitCashEntry.amount || 0) : 0;
-      changeAmount = 0;
+
+      // Smart Single-Method Fallback jika hanya 1 metode yang terisi > 0
+      if (validSplits.length === 1) {
+        dto.paymentMethod = validSplits[0].method;
+        dto.splitPayments = undefined;
+        cashAmount = validSplits[0].method === 'CASH' ? validSplits[0].amount : totalAmount;
+      } else {
+        dto.splitPayments = validSplits;
+        const splitCashEntry = validSplits.find((sp) => sp.method === 'CASH');
+        cashAmount = splitCashEntry ? Number(splitCashEntry.amount || 0) : 0;
+      }
+      changeAmount = Math.max(0, cashAmount - totalAmount);
     }
 
     // Professional Order Invoice Number Generator: SLUGTENANT-DDMMYY-0001
