@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import * as XLSX from 'xlsx';
 import { useAuthStore } from '@/store/auth-store';
 import { useOutletStore } from '@/store/outlet-store';
@@ -38,6 +39,7 @@ import {
   ChevronRight,
   SlidersHorizontal,
   Sparkles,
+  Info,
 } from 'lucide-react';
 
 export default function PosProductsPage() {
@@ -513,70 +515,56 @@ export default function PosProductsPage() {
         title={
           <span className="flex items-center gap-2 text-lg sm:text-2xl font-black">
             <Package className="w-5 h-5 sm:w-6 sm:h-6 text-amber-500 shrink-0" />
-            <span>Katalog Produk, Kategori & Modifier</span>
+            <span>Katalog Menu Kasir (Hanya Baca / Read-Only)</span>
           </span>
         }
-        description={`Kelola menu produk kasir, varian ukuran, level rasa, dan kategori. Cabang: ${activeOutlet?.name || 'Cabang Pusat'}`}
+        description={`Katalog menu produk kasir, varian rasa, dan kategori untuk operasional transaksi. Cabang: ${activeOutlet?.name || 'Cabang Pusat'}`}
         action={
-          activeTab === 'PRODUCTS' ? (
-            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-              <Button
-                variant="outline"
-                size="sm"
-                className="flex-1 sm:flex-initial text-xs"
-                leftIcon={<Download className="w-3.5 h-3.5 text-emerald-500" />}
-                onClick={handleDownloadTemplate}
-              >
-                Template
-              </Button>
-
-              <Button
-                variant="secondary"
-                size="sm"
-                className="flex-1 sm:flex-initial text-xs"
-                leftIcon={<FileSpreadsheet className="w-3.5 h-3.5 text-[#0093E5]" />}
-                onClick={() => {
-                  setImportError('');
-                  setImportSuccessMsg('');
-                  setIsImportModalOpen(true);
-                }}
-              >
-                Import Excel
-              </Button>
-
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex-1 sm:flex-initial text-xs"
+              leftIcon={<Download className="w-3.5 h-3.5 text-emerald-500" />}
+              onClick={handleDownloadTemplate}
+            >
+              Unduh Format Excel
+            </Button>
+            <Link href="/digistock">
               <Button
                 variant="gradient-tenant"
                 size="sm"
                 className="w-full sm:w-auto text-xs font-bold"
-                leftIcon={<Plus className="w-4 h-4" />}
-                onClick={handleOpenAddProduct}
+                leftIcon={<Package className="w-4 h-4" />}
               >
-                + Tambah Produk POS
+                Kelola Master di DigitaStock
               </Button>
-            </div>
-          ) : activeTab === 'CATEGORIES' ? (
-            <Button
-              variant="gradient-tenant"
-              size="sm"
-              className="w-full sm:w-auto text-xs font-bold"
-              leftIcon={<Plus className="w-4 h-4" />}
-              onClick={handleOpenAddCategory}
-            >
-              + Tambah Kategori
-            </Button>
-          ) : (
-            <Button
-              variant="gradient-tenant"
-              size="sm"
-              className="w-full sm:w-auto text-xs font-bold"
-              leftIcon={<Plus className="w-4 h-4" />}
-              onClick={handleOpenAddModifierGroup}
-            >
-              + Tambah Grup Modifier
-            </Button>
-          )
+            </Link>
+          </div>
         }
       />
+
+      {/* RBAC Read-Only Informational Alert Banner */}
+      <div className="p-4 rounded-2xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/80 text-blue-900 dark:text-blue-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+        <div className="flex items-start gap-3">
+          <div className="w-8 h-8 rounded-xl bg-blue-500/10 text-[#0093E5] flex items-center justify-center shrink-0 mt-0.5">
+            <Info className="w-4 h-4" />
+          </div>
+          <div className="text-xs">
+            <p className="font-bold text-slate-900 dark:text-white">
+              Katalog Menu Kasir Berstatus Hanya Baca (Read-Only)
+            </p>
+            <p className="text-slate-600 dark:text-slate-300 mt-0.5">
+              Untuk mendaftarkan produk baru, mengatur harga modal/jual, menambah kategori, dan mengelola varian/modifier, silakan gunakan modul <strong>DigitaStock</strong> (wewenang Owner, Admin, dan Gudang).
+            </p>
+          </div>
+        </div>
+        <Link href="/digistock" className="shrink-0 self-end sm:self-center">
+          <Button size="xs" variant="outline" className="border-blue-300 dark:border-blue-700 text-[#0093E5] hover:bg-blue-500/10">
+            Buka DigitaStock &rarr;
+          </Button>
+        </Link>
+      </div>
 
       {/* Navigation Tabs & Search */}
       <div className="flex flex-col gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
@@ -709,22 +697,9 @@ export default function PosProductsPage() {
                       </div>
 
                       <div className="flex items-center gap-1.5">
-                        <Button
-                          variant="outline"
-                          size="xs"
-                          leftIcon={<Edit2 className="w-3.5 h-3.5 text-[#0093E5]" />}
-                          onClick={() => handleOpenEditProduct(p)}
-                        >
-                          Edit
-                        </Button>
-                        <Button
-                          variant="danger"
-                          size="xs"
-                          leftIcon={<Trash2 className="w-3.5 h-3.5" />}
-                          onClick={() => setDeleteProductTarget(p)}
-                        >
-                          Hapus
-                        </Button>
+                        <span className="text-[10px] text-slate-400 italic font-semibold">
+                          Read-Only
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -810,21 +785,10 @@ export default function PosProductsPage() {
                           )}
                         </TableCell>
 
-                        <TableCell className="text-right space-x-1.5">
-                          <IconButton
-                            variant="outline"
-                            size="xs"
-                            tooltip="Edit Data Produk"
-                            icon={<Edit2 className="w-3.5 h-3.5 text-[#0093E5]" />}
-                            onClick={() => handleOpenEditProduct(p)}
-                          />
-                          <IconButton
-                            variant="danger"
-                            size="xs"
-                            tooltip="Hapus Produk"
-                            icon={<Trash2 className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />}
-                            onClick={() => setDeleteProductTarget(p)}
-                          />
+                        <TableCell className="text-right">
+                          <span className="text-[11px] font-semibold text-slate-400 italic">
+                            Read-Only
+                          </span>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -874,22 +838,9 @@ export default function PosProductsPage() {
                       <p className="text-slate-500 dark:text-slate-400 text-xs line-clamp-2">{c.description}</p>
                     )}
                     <div className="flex justify-end gap-1.5 pt-1 border-t border-slate-100 dark:border-slate-800/60">
-                      <Button
-                        variant="outline"
-                        size="xs"
-                        leftIcon={<Edit2 className="w-3.5 h-3.5 text-[#0093E5]" />}
-                        onClick={() => handleOpenEditCategory(c)}
-                      >
-                        Edit
-                      </Button>
-                      <Button
-                        variant="danger"
-                        size="xs"
-                        leftIcon={<Trash2 className="w-3.5 h-3.5" />}
-                        onClick={() => setDeleteCategoryTarget(c)}
-                      >
-                        Hapus
-                      </Button>
+                      <span className="text-[10px] text-slate-400 italic font-semibold">
+                        Read-Only
+                      </span>
                     </div>
                   </div>
                 ))}
@@ -932,21 +883,10 @@ export default function PosProductsPage() {
                           )}
                         </TableCell>
 
-                        <TableCell className="text-right space-x-1.5">
-                          <IconButton
-                            variant="outline"
-                            size="xs"
-                            tooltip="Edit Kategori Produk"
-                            icon={<Edit2 className="w-3.5 h-3.5 text-[#0093E5]" />}
-                            onClick={() => handleOpenEditCategory(c)}
-                          />
-                          <IconButton
-                            variant="danger"
-                            size="xs"
-                            tooltip="Hapus Kategori"
-                            icon={<Trash2 className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />}
-                            onClick={() => setDeleteCategoryTarget(c)}
-                          />
+                        <TableCell className="text-right">
+                          <span className="text-[11px] font-semibold text-slate-400 italic">
+                            Read-Only
+                          </span>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -1041,22 +981,9 @@ export default function PosProductsPage() {
                     </div>
 
                     <div className="flex justify-end gap-1.5 pt-1 border-t border-slate-100 dark:border-slate-800/60">
-                      <Button
-                        variant="outline"
-                        size="xs"
-                        leftIcon={<Edit2 className="w-3.5 h-3.5 text-[#0093E5]" />}
-                        onClick={() => handleOpenEditModifierGroup(grp)}
-                      >
-                        Edit
-                      </Button>
-                      <Button
-                        variant="danger"
-                        size="xs"
-                        leftIcon={<Trash2 className="w-3.5 h-3.5" />}
-                        onClick={() => setDeleteModifierTarget(grp)}
-                      >
-                        Hapus
-                      </Button>
+                      <span className="text-[10px] text-slate-400 italic font-semibold">
+                        Read-Only
+                      </span>
                     </div>
                   </div>
                 ))}
@@ -1154,21 +1081,10 @@ export default function PosProductsPage() {
                           )}
                         </TableCell>
 
-                        <TableCell className="text-right space-x-1.5">
-                          <IconButton
-                            variant="outline"
-                            size="xs"
-                            tooltip="Edit Grup Modifier"
-                            icon={<Edit2 className="w-3.5 h-3.5 text-[#0093E5]" />}
-                            onClick={() => handleOpenEditModifierGroup(grp)}
-                          />
-                          <IconButton
-                            variant="danger"
-                            size="xs"
-                            tooltip="Hapus Grup Modifier"
-                            icon={<Trash2 className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />}
-                            onClick={() => setDeleteModifierTarget(grp)}
-                          />
+                        <TableCell className="text-right">
+                          <span className="text-[11px] font-semibold text-slate-400 italic">
+                            Read-Only
+                          </span>
                         </TableCell>
                       </TableRow>
                     ))}
