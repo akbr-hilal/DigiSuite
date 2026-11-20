@@ -586,13 +586,23 @@ export default function SubscriptionsPage() {
 
       {/* Expired License Warning Alert */}
       {isSubExpired && (
-        <div className="bg-rose-500/15 border-2 border-rose-500/30 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 text-rose-200 shadow-lg animate-in fade-in duration-300">
-          <div className="p-2 bg-rose-500/20 text-rose-400 rounded-xl shrink-0 mt-0.5">
+        <div className="p-4 sm:p-5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border-2 border-rose-200 dark:border-rose-900/60 text-slate-900 dark:text-slate-100 shadow-sm dark:shadow-lg flex items-start gap-3.5 transition-all animate-in fade-in duration-300">
+          <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 mt-0.5 border border-rose-200 dark:border-rose-800">
             <AlertTriangle className="w-5 h-5 animate-pulse" />
           </div>
-          <div className="text-xs sm:text-sm space-y-1">
-            <p className="font-black text-white text-sm sm:text-base">Masa Aktif Lisensi Akun Toko Telah Berakhir</p>
-            <p className="text-slate-300 leading-relaxed">
+          <div className="space-y-1.5 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-700 uppercase tracking-wider">
+                Akses Terkunci
+              </span>
+              <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 uppercase tracking-wider">
+                Lisensi Kedaluwarsa
+              </span>
+            </div>
+            <h4 className="text-base font-black text-rose-950 dark:text-rose-100">
+              Masa Aktif Lisensi Akun Toko Telah Berakhir
+            </h4>
+            <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
               Seluruh modul operasional usaha (DigitaPoS, DigitaStock, DigitaCash) dinonaktifkan sementara. Seluruh data transaksi, produk, dan stok Anda tetap tersimpan utuh dan aman di cloud database. Silakan pilih paket lisensi di bawah ini untuk mengaktifkan kembali seluruh modul operasional usaha Anda secara instan.
             </p>
           </div>
