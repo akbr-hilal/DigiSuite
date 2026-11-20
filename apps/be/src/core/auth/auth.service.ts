@@ -244,24 +244,6 @@ export class AuthService {
       }
     }
 
-    // Check & Link Referral Code if provided
-    let referredByTenantId: string | undefined = undefined;
-    let referralCodeUsed: string | undefined = undefined;
-
-    if (dto.referralCode && dto.referralCode.trim() !== '') {
-      const cleanRefCode = dto.referralCode.trim().toUpperCase();
-      const referrerTenant = await this.tenantRepository.findOne({
-        where: { code: cleanRefCode, status: 'ACTIVE' },
-      });
-      if (referrerTenant) {
-        referredByTenantId = referrerTenant.id;
-        referralCodeUsed = cleanRefCode;
-        this.logger.log(
-          `🤝 [Referral Attached] Tenant '${dto.tenantName}' didaftarkan via rekomendasi '${cleanRefCode}' (Usaha: ${referrerTenant.name}).`
-        );
-      }
-    }
-
     const tenant = this.tenantRepository.create({
       name: dto.tenantName,
       slug: targetSlug,
@@ -271,8 +253,6 @@ export class AuthService {
       ownerName: user.name,
       ownerEmail: user.email,
       status: 'ACTIVE',
-      referredByTenantId,
-      referralCodeUsed,
     });
 
     const savedTenant = await this.tenantRepository.save(tenant);
