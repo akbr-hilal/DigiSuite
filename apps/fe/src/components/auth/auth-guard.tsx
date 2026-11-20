@@ -68,13 +68,21 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
             const current = tenantAuth.user.activeModules || [];
             const modulesChanged = JSON.stringify(current) !== JSON.stringify(profile.activeModules);
             const verifiedChanged = tenantAuth.user.isEmailVerified !== profile.isEmailVerified;
+            const subStatusChanged =
+              tenantAuth.user.isSubscriptionExpired !== profile.isSubscriptionExpired ||
+              tenantAuth.user.subscriptionStatus !== profile.subscriptionStatus ||
+              tenantAuth.user.subscriptionPlanName !== profile.subscriptionPlanName;
 
-            if (modulesChanged || verifiedChanged) {
+            if (modulesChanged || verifiedChanged || subStatusChanged) {
               tenantAuth.setUser({
                 ...tenantAuth.user,
                 ...profile,
                 activeModules: profile.activeModules || current,
                 isEmailVerified: profile.isEmailVerified,
+                subscriptionStatus: profile.subscriptionStatus,
+                isSubscriptionExpired: profile.isSubscriptionExpired,
+                subscriptionEndDate: profile.subscriptionEndDate,
+                subscriptionPlanName: profile.subscriptionPlanName,
               });
             }
 

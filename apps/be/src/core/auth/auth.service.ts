@@ -384,6 +384,10 @@ export class AuthService {
         activeModules: trialModuleCodes,
         isEmailVerified: Boolean(user.isEmailVerified),
         mustChangePassword: false,
+        subscriptionStatus: 'TRIAL',
+        isSubscriptionExpired: false,
+        subscriptionPlanName: 'Starter Free Trial',
+        subscriptionEndDate: trialExpiresAt.toISOString(),
       },
     };
   }
@@ -411,6 +415,10 @@ export class AuthService {
 
     let tenantName = 'DigitaLink Suite';
     let activeModules: string[] = [];
+    let isSubscriptionExpired = false;
+    let subscriptionStatus = 'ACTIVE';
+    let subscriptionPlanName = 'Enterprise SuperAdmin';
+    let subscriptionEndDate: string | null = null;
 
     if (user.role === 'SUPERADMIN') {
       tenantName = 'PT DigitaLink Global Integration Innovation';
@@ -436,21 +444,39 @@ export class AuthService {
         relations: ['plan'],
       });
 
+      const now = new Date();
+      if (mainSub) {
+        subscriptionStatus = mainSub.status;
+        subscriptionPlanName = mainSub.plan?.name || 'Starter Free';
+        const effectiveEnd = mainSub.trialEndsAt || mainSub.currentPeriodEnd || null;
+        subscriptionEndDate = effectiveEnd ? new Date(effectiveEnd).toISOString() : null;
+
+        if (
+          mainSub.status === 'EXPIRED' ||
+          mainSub.status === 'CANCELLED' ||
+          (effectiveEnd && new Date(effectiveEnd) <= now)
+        ) {
+          isSubscriptionExpired = true;
+          subscriptionStatus = 'EXPIRED';
+          if (mainSub.status !== 'EXPIRED' && mainSub.status !== 'CANCELLED') {
+            await this.mainSubRepository.update(mainSub.id, { status: 'EXPIRED' });
+          }
+        }
+      } else {
+        isSubscriptionExpired = true;
+        subscriptionStatus = 'EXPIRED';
+        subscriptionPlanName = 'Trial Belum Terdaftar';
+      }
+
       let planModules: string[] = [];
-      if (mainSub && mainSub.plan) {
+      if (!isSubscriptionExpired && mainSub && mainSub.plan) {
         planModules = (Array.isArray(mainSub.plan.includedModules)
           ? mainSub.plan.includedModules
           : String(mainSub.plan.includedModules || '').split(',')
         ).map((s) => s.trim()).filter(Boolean);
-      } else {
-        const coreModules = await this.moduleRegistryRepository.find({
-          where: { isActive: true },
-        });
-        planModules = coreModules.map((m) => m.code);
       }
 
       // 2. Get active a-la-carte add-on modules
-      const now = new Date();
       const addonSubs = await this.subscriptionRepository.find({
         where: { tenantId: user.tenantId, status: 'ACTIVE' },
       });
@@ -552,6 +578,10 @@ export class AuthService {
         activeModules,
         isEmailVerified: Boolean(user.isEmailVerified),
         mustChangePassword: user.mustChangePassword === true,
+        subscriptionStatus,
+        isSubscriptionExpired,
+        subscriptionPlanName,
+        subscriptionEndDate,
       },
     };
   }

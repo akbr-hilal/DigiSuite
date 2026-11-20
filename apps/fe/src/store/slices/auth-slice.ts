@@ -12,6 +12,10 @@ export interface UserSession {
   activeModules: string[];
   isEmailVerified?: boolean;
   mustChangePassword?: boolean;
+  subscriptionStatus?: 'TRIAL' | 'ACTIVE' | 'EXPIRED' | 'CANCELLED';
+  isSubscriptionExpired?: boolean;
+  subscriptionEndDate?: string | null;
+  subscriptionPlanName?: string;
 }
 
 export interface AuthState {

@@ -106,10 +106,19 @@ export class SubscriptionService implements OnModuleInit {
       });
       sub = await this.subRepo.save(sub);
       sub.plan = plan as any;
-    } else if (sub.status === "TRIAL") {
-      // Ensure currentPeriodEnd matches trialEndsAt for trial tenants ONLY
-      if (sub.trialEndsAt) {
+    } else {
+      if (sub.status === "TRIAL" && sub.trialEndsAt) {
         sub.currentPeriodEnd = sub.trialEndsAt;
+      }
+      const now = new Date();
+      const effectiveEnd = sub.trialEndsAt || sub.currentPeriodEnd;
+      if (
+        (sub.status === "TRIAL" || sub.status === "ACTIVE") &&
+        effectiveEnd &&
+        new Date(effectiveEnd) <= now
+      ) {
+        sub.status = "EXPIRED";
+        await this.subRepo.update(sub.id, { status: "EXPIRED" });
       }
     }
 

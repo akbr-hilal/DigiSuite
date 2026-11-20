@@ -48,18 +48,19 @@ export class ModuleEntitlementGuard implements CanActivate {
       throw new ForbiddenException('Akses ditolak. Sesi otentikasi pengguna tidak valid.');
     }
 
+    // Platform SuperAdmin has unconditional system-level audit access
+    if (user.role === 'SUPERADMIN') {
+      return true;
+    }
+
     const activeModules = Array.isArray(user.activeModules) ? user.activeModules : [];
 
-    // RBAC: SUPERADMIN can audit everything; OWNER & ADMIN have full tenant module access; Staff restricted to their activeModules
-    const hasModuleAccess =
-      user.role === 'SUPERADMIN' ||
-      user.role === 'OWNER' ||
-      user.role === 'ADMIN' ||
-      activeModules.includes(requiredModule);
+    // All tenant roles (OWNER, ADMIN, KASIR, GUDANG, FINANCE) MUST have active license entitlement
+    const hasModuleAccess = activeModules.includes(requiredModule);
 
     if (!hasModuleAccess) {
       throw new ForbiddenException(
-        `Modul [${requiredModule}] belum diaktifkan atau Anda tidak memiliki izin penugasan untuk modul ini. Hubungi Owner untuk mengatur penugasan modul Anda.`
+        `Akses modul operasional [${requiredModule}] tidak aktif atau masa aktif lisensi akun telah berakhir. Silakan perpanjang lisensi paket di halaman Paket & Subskripsi.`
       );
     }
 

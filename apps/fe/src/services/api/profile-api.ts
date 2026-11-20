@@ -58,8 +58,23 @@ export interface TenantProfileData {
   createdAt: string;
 }
 
+export interface UserProfile {
+  id: string;
+  name: string;
+  email: string;
+  phoneNumber?: string;
+  role: 'OWNER' | 'ADMIN' | 'KASIR' | 'GUDANG' | 'FINANCE' | 'SUPERADMIN';
+  tenantId: string;
+  activeModules: string[];
+  isEmailVerified: boolean;
+  subscriptionStatus?: 'TRIAL' | 'ACTIVE' | 'EXPIRED' | 'CANCELLED';
+  isSubscriptionExpired?: boolean;
+  subscriptionPlanName?: string;
+  subscriptionEndDate?: string | null;
+}
+
 export const profileApi = {
-  getProfile: async () => {
+  getProfile: async (): Promise<UserProfile> => {
     const { data } = await apiClient.get('/profile');
     return data;
   },

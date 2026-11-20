@@ -486,6 +486,11 @@ export default function SubscriptionsPage() {
   };
 
   const daysRemaining = calculateDaysRemaining(currentSub?.currentPeriodEnd || currentSub?.trialEndsAt);
+  const isSubExpired =
+    currentSub?.status === 'EXPIRED' ||
+    daysRemaining === 0 ||
+    user?.isSubscriptionExpired === true ||
+    Boolean(currentSub?.currentPeriodEnd && new Date(currentSub.currentPeriodEnd).getTime() <= Date.now());
 
   return (
     <div className="space-y-8 max-w-6xl mx-auto pb-12">
@@ -579,13 +584,47 @@ export default function SubscriptionsPage() {
         </div>
       )}
 
+      {/* Expired License Warning Alert */}
+      {isSubExpired && (
+        <div className="p-4 sm:p-5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border-2 border-rose-200 dark:border-rose-900/60 text-slate-900 dark:text-slate-100 shadow-sm dark:shadow-lg flex items-start gap-3.5 transition-all animate-in fade-in duration-300">
+          <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 mt-0.5 border border-rose-200 dark:border-rose-800">
+            <AlertTriangle className="w-5 h-5 animate-pulse" />
+          </div>
+          <div className="space-y-1.5 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-700 uppercase tracking-wider">
+                Akses Terkunci
+              </span>
+              <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 uppercase tracking-wider">
+                Lisensi Kedaluwarsa
+              </span>
+            </div>
+            <h4 className="text-base font-black text-rose-950 dark:text-rose-100">
+              Masa Aktif Lisensi Akun Toko Telah Berakhir
+            </h4>
+            <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              Seluruh modul operasional usaha (DigitaPoS, DigitaStock, DigitaCash) dinonaktifkan sementara. Seluruh data transaksi, produk, dan stok Anda tetap tersimpan utuh dan aman di cloud database. Silakan pilih paket lisensi di bawah ini untuk mengaktifkan kembali seluruh modul operasional usaha Anda secara instan.
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Active License Status Banner */}
-      <Card className="p-6 bg-gradient-to-r from-[#00507C] via-slate-900 to-[#0093E5] text-white border-0 shadow-xl">
+      <Card
+        className={`p-6 text-white border-0 shadow-xl ${
+          isSubExpired
+            ? 'bg-gradient-to-r from-rose-950 via-slate-900 to-rose-900 border-2 border-rose-600/40'
+            : 'bg-gradient-to-r from-[#00507C] via-slate-900 to-[#0093E5]'
+        }`}
+      >
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <Badge variant={currentSub?.status === 'CANCELLED' ? 'warning' : 'info'} size="md">
-                Status Lisensi: {currentSub?.status || 'TRIAL'}
+              <Badge
+                variant={isSubExpired ? 'danger' : currentSub?.status === 'CANCELLED' ? 'warning' : 'info'}
+                size="md"
+              >
+                Status Lisensi: {isSubExpired ? 'KEDALUWARSA (EXPIRED)' : (currentSub?.status || 'TRIAL')}
               </Badge>
               {currentSub?.billingCycle && (
                 <span className="text-xs bg-white/10 text-white px-2.5 py-0.5 rounded-full font-mono">
@@ -611,8 +650,14 @@ export default function SubscriptionsPage() {
               })()}
             </h2>
             <p className="text-xs text-slate-300 flex items-center gap-2 font-mono">
-              <Clock className="w-4 h-4 text-amber-400" />
-              Sisa Masa Aktif Lisensi: <strong className="text-amber-300 font-bold">{daysRemaining} Hari Lagi</strong> (Berakhir: {currentSub?.currentPeriodEnd ? new Date(currentSub.currentPeriodEnd).toLocaleDateString('id-ID') : '—'})
+              <Clock className={`w-4 h-4 ${isSubExpired ? 'text-rose-400' : 'text-amber-400'}`} />
+              Sisa Masa Aktif Lisensi:{' '}
+              {isSubExpired ? (
+                <strong className="text-rose-300 font-bold">0 Hari (Telah Berakhir)</strong>
+              ) : (
+                <strong className="text-amber-300 font-bold">{daysRemaining} Hari Lagi</strong>
+              )}{' '}
+              (Berakhir: {currentSub?.currentPeriodEnd ? new Date(currentSub.currentPeriodEnd).toLocaleDateString('id-ID') : '—'})
             </p>
           </div>
 
@@ -626,7 +671,9 @@ export default function SubscriptionsPage() {
                 if (paidPlan) handleOpenPlanCheckout(paidPlan);
               }}
             >
-              {currentSub?.status === 'TRIAL' || currentSub?.plan?.isTrial || !currentSub?.planId
+              {isSubExpired
+                ? 'Pilih Paket & Aktifkan Kembali Sekarang'
+                : currentSub?.status === 'TRIAL' || currentSub?.plan?.isTrial || !currentSub?.planId
                 ? 'Upgrade ke Paket Berbayar'
                 : 'Perpanjang / Upgrade Sekarang'}
             </Button>
