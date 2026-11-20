@@ -43,7 +43,7 @@ export function SubscriptionGuard({ children }: SubscriptionGuardProps) {
     user?.subscriptionStatus === 'EXPIRED';
 
   if (isExpired) {
-    return <LicenseExpiredView moduleName={targetRoute.moduleName} reason="EXPIRED" />;
+    return <LicenseExpiredView moduleName={targetRoute.moduleName} moduleCode={targetRoute.moduleCode} reason="EXPIRED" />;
   }
 
   // Check if tenant has entitlement for this specific module
@@ -51,7 +51,7 @@ export function SubscriptionGuard({ children }: SubscriptionGuardProps) {
   const hasModule = activeModules.includes(targetRoute.moduleCode);
 
   if (!hasModule) {
-    return <LicenseExpiredView moduleName={targetRoute.moduleName} reason="NOT_SUBSCRIBED" />;
+    return <LicenseExpiredView moduleName={targetRoute.moduleName} moduleCode={targetRoute.moduleCode} reason="NOT_SUBSCRIBED" />;
   }
 
   return <>{children}</>;
