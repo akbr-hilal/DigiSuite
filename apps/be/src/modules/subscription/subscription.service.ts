@@ -19,8 +19,9 @@ import {
   TenantSubscription,
   ModuleCode,
 } from "../../core/database/entities/tenant/tenant-subscription.entity";
-import { ModuleRegistry } from "../../core/database/entities/module/module-registry.entity";
 import { AuditLog } from "../../core/database/entities/iam/audit-log.entity";
+import { ModuleRegistry } from "../../core/database/entities/module/module-registry.entity";
+import { ReferralWallet } from "../../core/database/entities/tenant/referral-wallet.entity";
 import { WeselAjaService } from "./weselaja.service";
 import { PromoCouponService } from "../promo-coupon/promo-coupon.service";
 
@@ -43,6 +44,8 @@ export class SubscriptionService implements OnModuleInit {
     private readonly moduleRepo: Repository<ModuleRegistry>,
     @InjectRepository(AuditLog)
     private readonly auditLogRepo: Repository<AuditLog>,
+    @InjectRepository(ReferralWallet)
+    private readonly referralWalletRepo: Repository<ReferralWallet>,
     private readonly configService: ConfigService,
     private readonly weselajaService: WeselAjaService,
     private readonly promoCouponService: PromoCouponService,
@@ -106,10 +109,19 @@ export class SubscriptionService implements OnModuleInit {
       });
       sub = await this.subRepo.save(sub);
       sub.plan = plan as any;
-    } else if (sub.status === "TRIAL") {
-      // Ensure currentPeriodEnd matches trialEndsAt for trial tenants ONLY
-      if (sub.trialEndsAt) {
+    } else {
+      if (sub.status === "TRIAL" && sub.trialEndsAt) {
         sub.currentPeriodEnd = sub.trialEndsAt;
+      }
+      const now = new Date();
+      const effectiveEnd = sub.trialEndsAt || sub.currentPeriodEnd;
+      if (
+        (sub.status === "TRIAL" || sub.status === "ACTIVE") &&
+        effectiveEnd &&
+        new Date(effectiveEnd) <= now
+      ) {
+        sub.status = "EXPIRED";
+        await this.subRepo.update(sub.id, { status: "EXPIRED" });
       }
     }
 
@@ -158,6 +170,7 @@ export class SubscriptionService implements OnModuleInit {
       quantity?: number;
       billingCycle: "MONTHLY" | "YEARLY";
       voucherCode?: string;
+      useReferralBalance?: boolean;
     },
   ) {
     const tenant = await this.tenantRepo.findOne({ where: { id: tenantId } });
@@ -243,7 +256,21 @@ export class SubscriptionService implements OnModuleInit {
       }
     }
 
-    const finalPrice = Math.max(0, basePrice - discountAmount);
+    const priceAfterVoucher = Math.max(0, basePrice - discountAmount);
+
+    let referralDiscountAmount = 0;
+    if (dto.useReferralBalance) {
+      const wallet = await this.referralWalletRepo.findOne({ where: { tenantId } });
+      const currentWalletBalance = Number(wallet?.balance || 0);
+      if (currentWalletBalance > 0) {
+        referralDiscountAmount = Math.min(currentWalletBalance, priceAfterVoucher);
+        this.logger.log(
+          `💳 [Checkout Referral] Tenant ${tenantId} menggunakan saldo referral Rp ${referralDiscountAmount.toLocaleString("id-ID")}`,
+        );
+      }
+    }
+
+    const finalPrice = Math.max(0, priceAfterVoucher - referralDiscountAmount);
     const invoiceNumber = await this.generateInvoiceNumber();
 
     // 1. Find or create Subscription record
@@ -324,6 +351,7 @@ export class SubscriptionService implements OnModuleInit {
       invoiceNumber,
       amount: basePrice,
       discountAmount,
+      referralDiscountAmount,
       totalAmount: finalPrice,
       itemType: checkoutType,
       itemQuantity: quantity,
@@ -333,6 +361,8 @@ export class SubscriptionService implements OnModuleInit {
         billingCycle: dto.billingCycle,
         moduleCode: dto.moduleCode,
         planCode: dto.planCode,
+        useReferralBalance: !!dto.useReferralBalance,
+        referralDiscountAmount,
       },
       status: "PENDING",
       dueDate,
@@ -347,7 +377,7 @@ export class SubscriptionService implements OnModuleInit {
     let paymentLinkUrl = `http://localhost:3000/subscriptions?status=success_free`;
 
     if (finalPrice === 0) {
-      // Free Trial / 100% Discount -> Instant Auto-Activation without Gateway
+      // Free Trial / 100% Discount / 100% Paid by Referral Balance -> Instant Auto-Activation without Gateway
       savedInvoice.status = "PAID";
       savedInvoice.paidAt = now;
       savedInvoice.paymentGateway = "WESELAJA";
@@ -357,6 +387,15 @@ export class SubscriptionService implements OnModuleInit {
       savedInvoice.xenditInvoiceId = "FREE_PLAN";
       savedInvoice.xenditInvoiceUrl = paymentLinkUrl;
       await this.invoiceRepo.save(savedInvoice);
+
+      // Potong saldo referral seketika jika tagihan ditutup dengan saldo referral
+      if (referralDiscountAmount > 0) {
+        this.eventEmitter.emit("referral.balance.deducted", {
+          tenantId,
+          deductAmount: referralDiscountAmount,
+          invoiceId: savedInvoice.id,
+        });
+      }
 
       // Catat penggunaan voucher jika ada
       if (dto.voucherCode) {
@@ -375,8 +414,16 @@ export class SubscriptionService implements OnModuleInit {
         await this.recalculateTenantSubscriptions(tenantId);
       }
       await this.tenantRepo.update(tenantId, { status: "ACTIVE" });
+
+      // Emit event subscription.invoice.paid untuk auto-activate dan trigger referral reward
+      this.eventEmitter.emit("subscription.invoice.paid", {
+        invoice: savedInvoice,
+        tenantId,
+        amount: basePrice,
+      });
+
       this.logger.log(
-        `🎉 [Free Plan Activated] Subskripsi '${itemName}' diaktifkan secara instan (Rp 0).`,
+        `🎉 [Plan Activated] Subskripsi '${itemName}' diaktifkan secara instan (Rp 0 - Kupon / Referral).`,
       );
     } else {
       // Call WeselAja / XenithPay Open API for Paid Items (finalPrice > 0)
@@ -849,6 +896,15 @@ export class SubscriptionService implements OnModuleInit {
     invoice.paidAt = new Date();
     await this.invoiceRepo.save(invoice);
 
+    // Potong saldo referral jika invoice menggunakan potongan saldo referral
+    if (Number(invoice.referralDiscountAmount || 0) > 0) {
+      this.eventEmitter.emit("referral.balance.deducted", {
+        tenantId: invoice.tenantId,
+        deductAmount: Number(invoice.referralDiscountAmount),
+        invoiceId: invoice.id,
+      });
+    }
+
     // Catat penggunaan kupon promo setelah invoice terkonfirmasi LUNAS
     if (invoice.voucherCode) {
       let promoCode = invoice.voucherCode;
@@ -863,6 +919,13 @@ export class SubscriptionService implements OnModuleInit {
     }
 
     await this.recalculateTenantSubscriptions(invoice.tenantId);
+
+    // Emit event subscription.invoice.paid agar referral reward & bonus hari referee terdistribusi
+    this.eventEmitter.emit("subscription.invoice.paid", {
+      invoice,
+      tenantId: invoice.tenantId,
+      amount: Number(invoice.amount || invoice.totalAmount || 0),
+    });
 
     this.logger.log(
       `🎉 [Invoice Paid & Fulfilled] Invoice ${invoice.invoiceNumber} LUNAS & hak akses tenant ${invoice.tenantId} dikalkulasi ulang secara akurat.`,

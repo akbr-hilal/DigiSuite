@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useRouter, usePathname } from 'next/navigation';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { toast } from 'react-toastify';
 import { useAuthStore } from '@/store/auth-store';
 import { useOutletStore } from '@/store/outlet-store';
@@ -39,6 +39,14 @@ import {
   Send,
   ShoppingCart,
   X,
+  Banknote,
+  Calendar,
+  Gift,
+  Package,
+  Layers,
+  SlidersHorizontal,
+  Lock,
+  ShieldAlert,
 } from 'lucide-react';
 import { useMobileNavStore } from '@/store/mobile-nav-store';
 import { SelectCombobox, ComboboxOption } from '@/components/ui/select-combobox';
@@ -52,11 +60,13 @@ const ICON_MAP: Record<string, any> = {
   UserCheck,
   Scale,
   Store,
+  Banknote,
 };
 
 export function Sidebar() {
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { user, refreshToken, logout } = useAuthStore();
   const { outlets, activeOutlet, setActiveOutlet } = useOutletStore();
   const { isOpen, closeMobileNav } = useMobileNavStore();
@@ -71,6 +81,7 @@ export function Sidebar() {
     DIGIPOS: true,
     CASHDIGI: true,
     DIGISTOCK: true,
+    DIGIPAY: true,
   });
 
   // Auto-close mobile drawer on route navigation
@@ -136,16 +147,17 @@ export function Sidebar() {
         if (!isMounted || !Array.isArray(items) || items.length === 0) return;
         const mapped = items.map((m) => {
           const fallback = DIGI_SUITE_MODULES.find((f) => f.code === m.code);
+          const targetHref = m.code === 'DIGIPAY' ? '/digipay' : (fallback?.href || `/${m.code.toLowerCase()}`);
           return {
             code: m.code,
             name: m.name.split('(')[0].split('—')[0].trim(),
             description: m.description || fallback?.description || '',
             iconName: m.iconName || fallback?.iconName || 'Store',
-            href: `/${m.code.toLowerCase()}`,
+            href: targetHref,
             allowedRoles: m.allowedRoles || fallback?.allowedRoles || ['OWNER', 'ADMIN'],
             colorGradient: fallback?.colorGradient || 'from-sky-500 to-blue-700',
-            isAvailable: m.status === 'ACTIVE',
-            badge: m.badge || (m.status === 'COMING_SOON' ? 'SEGERA HADIR' : undefined),
+            isAvailable: ['DIGICRM', 'DIGITAX', 'DIGIHR'].includes(m.code) ? false : (m.status === 'ACTIVE'),
+            badge: ['DIGICRM', 'DIGITAX', 'DIGIHR'].includes(m.code) ? 'SEGERA HADIR' : (m.badge || (m.status === 'COMING_SOON' ? 'SEGERA HADIR' : undefined)),
           };
         });
         setCatalogModules(mapped);
@@ -167,6 +179,8 @@ export function Sidebar() {
       setExpandedMenus((prev) => ({ ...prev, CASHDIGI: true }));
     } else if (pathname.startsWith('/digistock')) {
       setExpandedMenus((prev) => ({ ...prev, DIGISTOCK: true }));
+    } else if (pathname.startsWith('/digipay')) {
+      setExpandedMenus((prev) => ({ ...prev, DIGIPAY: true }));
     }
   }, [pathname]);
 
@@ -192,7 +206,22 @@ export function Sidebar() {
   const isConsolidated = !activeOutlet || activeOutlet.id === 'ALL';
 
   // Filter modules based on User Assigned / Active Modules (RBAC)
+  const isDevelop =
+    process.env.NEXT_PUBLIC_APP_ENV !== 'production' &&
+    process.env.NEXT_PUBLIC_APP_ENV !== 'staging' &&
+    (typeof window === 'undefined' ||
+      window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1');
+
+  const isLicenseExpired =
+    user.isSubscriptionExpired === true ||
+    user.subscriptionStatus === 'EXPIRED';
+
   const accessibleModules = catalogModules.filter((mod) => {
+    if (mod.code === 'DIGIPAY' && !isDevelop) return false;
+    if (isLicenseExpired) {
+      return ['DIGIPOS', 'DIGISTOCK', 'CASHDIGI'].includes(mod.code) || user.activeModules?.includes(mod.code);
+    }
     return user.activeModules?.includes(mod.code);
   });
 
@@ -218,6 +247,12 @@ export function Sidebar() {
                 },
               ]
             : []),
+          {
+            href: '/digipos/products',
+            label: 'Katalog Menu Kasir (Lihat)',
+            icon: Package,
+            active: pathname.startsWith('/digipos/products'),
+          },
           {
             href: '/digipos/promos',
             label: 'Promo & Voucher',
@@ -260,18 +295,55 @@ export function Sidebar() {
       case 'DIGISTOCK':
         return [
           {
+            href: '/digistock?tab=CATEGORIES',
+            label: 'Kategori Produk',
+            icon: Layers,
+            active: pathname === '/digistock' && searchParams?.get('tab') === 'CATEGORIES',
+          },
+          {
+            href: '/digistock?tab=MODIFIERS',
+            label: 'Modifier & Varian',
+            icon: SlidersHorizontal,
+            active: pathname === '/digistock' && searchParams?.get('tab') === 'MODIFIERS',
+          },
+          {
             href: '/digistock?tab=TRANSFERS',
             label: 'Transfer Antar Cabang',
             icon: Send,
-            active: pathname === '/digistock',
+            active: pathname === '/digistock' && searchParams?.get('tab') === 'TRANSFERS',
             badge: 'Mutasi',
           },
           {
             href: '/digistock?tab=PURCHASE_ORDERS',
             label: 'Pengadaan PO',
             icon: ShoppingCart,
-            active: pathname === '/digistock',
+            active: pathname === '/digistock' && searchParams?.get('tab') === 'PURCHASE_ORDERS',
             badge: 'PO',
+          },
+        ];
+
+      case 'DIGIPAY':
+        return [
+          {
+            href: '/digipay',
+            label: 'Deposit & Payroll Vault',
+            icon: Banknote,
+            active: pathname === '/digipay' && !pathname.includes('tab='),
+            badge: 'Vault',
+          },
+          {
+            href: '/digipay?tab=PERIODS',
+            label: 'Periode Payroll & Gaji',
+            icon: Calendar,
+            active: pathname.includes('tab=PERIODS'),
+            badge: 'Payroll',
+          },
+          {
+            href: '/digipay?tab=SCHEMES',
+            label: 'Skema Gaji Karyawan',
+            icon: Users,
+            active: pathname.includes('tab=SCHEMES'),
+            badge: 'Skema',
           },
         ];
 
@@ -454,6 +526,23 @@ export function Sidebar() {
             </p>
           )}
 
+          {!isCollapsed && isLicenseExpired && (
+            <div
+              onClick={() => router.push('/subscriptions')}
+              role="button"
+              tabIndex={0}
+              className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 cursor-pointer hover:bg-rose-500/20 transition-all mb-2"
+            >
+              <div className="flex items-center gap-1.5 font-bold text-[11px]">
+                <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
+                <span>Lisensi Kedaluwarsa</span>
+              </div>
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+                Modul operasional terkunci. Klik untuk perpanjang di sini.
+              </p>
+            </div>
+          )}
+
           {accessibleModules.length === 0 ? (
             !isCollapsed && (
               <p className="px-3 py-1.5 text-xs text-slate-400 italic">
@@ -516,7 +605,17 @@ export function Sidebar() {
                       <IconComponent
                         className={`w-5 h-5 shrink-0 ${isBaseActive ? 'text-white' : 'text-[#0093E5]'}`}
                       />
-                      {!isCollapsed && <span className="flex-1 truncate">{mod.name}</span>}
+                      {!isCollapsed && (
+                        <div className="flex-1 flex items-center justify-between min-w-0 pr-1">
+                          <span className="truncate">{mod.name}</span>
+                          {isLicenseExpired && !user.activeModules?.includes(mod.code) && (
+                            <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-rose-500/10 text-rose-500 border border-rose-500/25 shrink-0 flex items-center gap-0.5 ml-1">
+                              <Lock className="w-2.5 h-2.5" />
+                              Terkunci
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </Link>
 
                     {/* Chevron toggle button (Only when expanded & has sub-menu) */}
@@ -645,6 +744,32 @@ export function Sidebar() {
                 <div className="flex-1">
                   <p className="font-bold">DigitaSuite Store</p>
                   <p className="text-[10px] text-[#FF6B00]/90 font-normal">Paket Langganan & Modul</p>
+                </div>
+              )}
+            </Link>
+
+            {/* Program Referral */}
+            <Link
+              href="/referral"
+              className={`flex items-center ${
+                isCollapsed ? 'justify-center px-2' : 'space-x-3 px-3'
+              } py-2.5 rounded-xl text-sm font-semibold transition-all ${
+                pathname === '/referral'
+                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-bold'
+                  : 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/5 border border-emerald-500/20 hover:bg-emerald-500/15'
+              }`}
+              title={isCollapsed ? 'Program Referral' : undefined}
+            >
+              <Gift className="w-5 h-5 text-emerald-500 shrink-0" />
+              {!isCollapsed && (
+                <div className="flex-1">
+                  <div className="flex items-center justify-between">
+                    <p className="font-bold">Program Referral</p>
+                    <span className="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                      5% Komisi
+                    </span>
+                  </div>
+                  <p className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 font-normal">Undang Teman & Cuan</p>
                 </div>
               )}
             </Link>

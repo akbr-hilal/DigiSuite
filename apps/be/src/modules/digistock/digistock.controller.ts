@@ -11,7 +11,12 @@ import {
   Req,
   ForbiddenException,
 } from '@nestjs/common';
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../core/auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../../core/auth/guards/roles.guard';
+import { PermissionsGuard } from '../../core/auth/guards/permissions.guard';
+import { RequireModule } from '../../core/auth/decorators/require-module.decorator';
+import { ModuleCode } from '../../core/database/entities/tenant/tenant-subscription.entity';
 import {
   DigiStockService,
   AdjustStockDto,
@@ -23,8 +28,11 @@ import {
   ImportStockExcelDto,
 } from './digistock.service';
 
+@ApiTags('Module 2: DigiStock (Manajemen Persediaan & Multi-Branch Gudang)')
+@ApiBearerAuth('JWT-auth')
 @Controller('digistock')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, PermissionsGuard)
+@RequireModule(ModuleCode.DIGISTOCK)
 export class DigiStockController {
   constructor(private readonly digiStockService: DigiStockService) {}
 

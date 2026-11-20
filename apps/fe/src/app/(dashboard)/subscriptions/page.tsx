@@ -6,6 +6,7 @@ import { subscriptionPlanApi, SubscriptionPlanItem } from '@/services/api/subscr
 import { subscriptionApi, SubscriptionData, SubscriptionInvoiceData } from '@/services/api/subscription-api';
 import { moduleCatalogApi, ModuleCatalogItem } from '@/services/api/module-catalog-api';
 import { promoCouponApi } from '@/services/api/promo-api';
+import { referralApi, ReferralWalletData } from '@/services/api/referral-api';
 import { PageHeader } from '@/components/ui/page-header';
 import { Card, StatCard } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -41,6 +42,7 @@ import {
   Users,
   Plus,
   Minus,
+  Gift,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 
@@ -71,6 +73,8 @@ export default function SubscriptionsPage() {
   const [voucherCodeInput, setVoucherCodeInput] = useState('');
   const [voucherDiscount, setVoucherDiscount] = useState(0);
   const [voucherMessage, setVoucherMessage] = useState('');
+  const [referralWallet, setReferralWallet] = useState<ReferralWalletData | null>(null);
+  const [useReferralBalance, setUseReferralBalance] = useState(false);
   const [isProcessingCheckout, setIsProcessingCheckout] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
 
@@ -130,18 +134,22 @@ export default function SubscriptionsPage() {
   const loadSubscriptionData = async () => {
     setIsLoading(true);
     try {
-      const [plansData, modulesData, subData, activeModsData, invoicesData] = await Promise.all([
+      const [plansData, modulesData, subData, activeModsData, invoicesData, walletRes] = await Promise.all([
         subscriptionPlanApi.getActivePlans().catch(() => []),
         moduleCatalogApi.getActiveModules().catch(() => []),
         subscriptionApi.getCurrentSubscription().catch(() => null),
         subscriptionApi.getActiveModuleSubscriptions().catch(() => []),
         subscriptionApi.getInvoices().catch(() => []),
+        referralApi.getTenantWallet().catch(() => null),
       ]);
       setPlans(plansData);
       setModules(modulesData);
       setCurrentSub(subData);
       setActiveModuleSubs(activeModsData);
       setInvoices(invoicesData);
+      if (walletRes && walletRes.wallet) {
+        setReferralWallet(walletRes.wallet);
+      }
 
       // Sync combined active modules dynamically to auth store for Sidebar navigation
       if (user) {
@@ -461,12 +469,15 @@ export default function SubscriptionsPage() {
         quantity: (checkoutType === 'ADDON_OUTLET' || checkoutType === 'ADDON_USER') ? checkoutQuantity : 1,
         billingCycle,
         voucherCode: voucherCodeInput.trim() || undefined,
+        useReferralBalance: useReferralBalance,
       });
 
       setIsCheckoutModalOpen(false);
 
-      if (result && result.paymentUrl) {
+      if (result && result.paymentUrl && !result.paymentUrl.includes('status=success_free')) {
         window.open(result.paymentUrl, '_blank');
+      } else {
+        toast.success('🎉 Langganan berhasil diaktifkan seketika!');
       }
 
       loadSubscriptionData();
@@ -486,6 +497,11 @@ export default function SubscriptionsPage() {
   };
 
   const daysRemaining = calculateDaysRemaining(currentSub?.currentPeriodEnd || currentSub?.trialEndsAt);
+  const isSubExpired =
+    currentSub?.status === 'EXPIRED' ||
+    daysRemaining === 0 ||
+    user?.isSubscriptionExpired === true ||
+    Boolean(currentSub?.currentPeriodEnd && new Date(currentSub.currentPeriodEnd).getTime() <= Date.now());
 
   return (
     <div className="space-y-8 max-w-6xl mx-auto pb-12">
@@ -579,13 +595,37 @@ export default function SubscriptionsPage() {
         </div>
       )}
 
+      {/* Expired License Warning Alert */}
+      {isSubExpired && (
+        <div className="bg-rose-500/15 border-2 border-rose-500/30 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 text-rose-200 shadow-lg animate-in fade-in duration-300">
+          <div className="p-2 bg-rose-500/20 text-rose-400 rounded-xl shrink-0 mt-0.5">
+            <AlertTriangle className="w-5 h-5 animate-pulse" />
+          </div>
+          <div className="text-xs sm:text-sm space-y-1">
+            <p className="font-black text-white text-sm sm:text-base">Masa Aktif Lisensi Akun Toko Telah Berakhir</p>
+            <p className="text-slate-300 leading-relaxed">
+              Seluruh modul operasional usaha (DigitaPoS, DigitaStock, DigitaCash) dinonaktifkan sementara. Seluruh data transaksi, produk, dan stok Anda tetap tersimpan utuh dan aman di cloud database. Silakan pilih paket lisensi di bawah ini untuk mengaktifkan kembali seluruh modul operasional usaha Anda secara instan.
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Active License Status Banner */}
-      <Card className="p-6 bg-gradient-to-r from-[#00507C] via-slate-900 to-[#0093E5] text-white border-0 shadow-xl">
+      <Card
+        className={`p-6 text-white border-0 shadow-xl ${
+          isSubExpired
+            ? 'bg-gradient-to-r from-rose-950 via-slate-900 to-rose-900 border-2 border-rose-600/40'
+            : 'bg-gradient-to-r from-[#00507C] via-slate-900 to-[#0093E5]'
+        }`}
+      >
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <Badge variant={currentSub?.status === 'CANCELLED' ? 'warning' : 'info'} size="md">
-                Status Lisensi: {currentSub?.status || 'TRIAL'}
+              <Badge
+                variant={isSubExpired ? 'danger' : currentSub?.status === 'CANCELLED' ? 'warning' : 'info'}
+                size="md"
+              >
+                Status Lisensi: {isSubExpired ? 'KEDALUWARSA (EXPIRED)' : (currentSub?.status || 'TRIAL')}
               </Badge>
               {currentSub?.billingCycle && (
                 <span className="text-xs bg-white/10 text-white px-2.5 py-0.5 rounded-full font-mono">
@@ -611,8 +651,14 @@ export default function SubscriptionsPage() {
               })()}
             </h2>
             <p className="text-xs text-slate-300 flex items-center gap-2 font-mono">
-              <Clock className="w-4 h-4 text-amber-400" />
-              Sisa Masa Aktif Lisensi: <strong className="text-amber-300 font-bold">{daysRemaining} Hari Lagi</strong> (Berakhir: {currentSub?.currentPeriodEnd ? new Date(currentSub.currentPeriodEnd).toLocaleDateString('id-ID') : '—'})
+              <Clock className={`w-4 h-4 ${isSubExpired ? 'text-rose-400' : 'text-amber-400'}`} />
+              Sisa Masa Aktif Lisensi:{' '}
+              {isSubExpired ? (
+                <strong className="text-rose-300 font-bold">0 Hari (Telah Berakhir)</strong>
+              ) : (
+                <strong className="text-amber-300 font-bold">{daysRemaining} Hari Lagi</strong>
+              )}{' '}
+              (Berakhir: {currentSub?.currentPeriodEnd ? new Date(currentSub.currentPeriodEnd).toLocaleDateString('id-ID') : '—'})
             </p>
           </div>
 
@@ -626,7 +672,9 @@ export default function SubscriptionsPage() {
                 if (paidPlan) handleOpenPlanCheckout(paidPlan);
               }}
             >
-              {currentSub?.status === 'TRIAL' || currentSub?.plan?.isTrial || !currentSub?.planId
+              {isSubExpired
+                ? 'Pilih Paket & Aktifkan Kembali Sekarang'
+                : currentSub?.status === 'TRIAL' || currentSub?.plan?.isTrial || !currentSub?.planId
                 ? 'Upgrade ke Paket Berbayar'
                 : 'Perpanjang / Upgrade Sekarang'}
             </Button>
@@ -1497,11 +1545,48 @@ export default function SubscriptionsPage() {
               </div>
             )}
 
+            {useReferralBalance && Number(referralWallet?.balance || 0) > 0 && (
+              <div className="flex justify-between text-cyan-600 dark:text-cyan-400 font-bold">
+                <span>Potongan Saldo Komisi Referral:</span>
+                <span>- Rp {Math.min(Number(referralWallet?.balance || 0), Math.max(0, getBasePrice() - voucherDiscount)).toLocaleString('id-ID')}</span>
+              </div>
+            )}
+
             <div className="flex justify-between pt-2 border-t font-bold text-sm text-[#0093E5]">
               <span>Total Harus Dibayar:</span>
-              <span>Rp {Math.max(0, getBasePrice() - voucherDiscount).toLocaleString('id-ID')}</span>
+              <span>
+                Rp {Math.max(
+                  0,
+                  Math.max(0, getBasePrice() - voucherDiscount) -
+                    (useReferralBalance ? Math.min(Number(referralWallet?.balance || 0), Math.max(0, getBasePrice() - voucherDiscount)) : 0)
+                ).toLocaleString('id-ID')}
+              </span>
             </div>
           </div>
+
+          {/* Referral Balance Toggle Section */}
+          {Number(referralWallet?.balance || 0) > 0 && (
+            <div className="p-3.5 rounded-xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-cyan-500/10 border border-emerald-500/30 flex items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <p className="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                  <Gift className="w-4 h-4 text-emerald-400 shrink-0" />
+                  Gunakan Saldo Komisi Referral
+                </p>
+                <p className="text-[11px] text-slate-300">
+                  Saldo tersedia: <strong className="text-white font-mono">Rp {Number(referralWallet?.balance || 0).toLocaleString('id-ID')}</strong>
+                </p>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={useReferralBalance}
+                  onChange={(e) => setUseReferralBalance(e.target.checked)}
+                  className="sr-only peer"
+                />
+                <div className="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+              </label>
+            </div>
+          )}
 
           {/* Voucher Code Input Section */}
           <div className="space-y-1.5">
@@ -1547,14 +1632,29 @@ export default function SubscriptionsPage() {
             </div>
           )}
 
-          <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs text-slate-600 dark:text-slate-300 space-y-1">
-            <p className="font-bold text-[#0093E5] flex items-center gap-1">
-              <ShieldCheck className="w-4 h-4" /> Keamanan Pembayaran Gateway Resmi:
-            </p>
-            <p className="text-[11px]">
-              Setelah mengklik tombol di bawah, Anda akan diarahkan ke halaman pembayaran resmi yang aman dan terenkripsi. Pilihan pembayaran tersedia via <strong>QRIS, Virtual Account Bank (BCA, Mandiri, BNI, BRI), E-Wallet, dan Kartu Debit/Kredit</strong>.
-            </p>
-          </div>
+          {Math.max(
+            0,
+            Math.max(0, getBasePrice() - voucherDiscount) -
+              (useReferralBalance ? Math.min(Number(referralWallet?.balance || 0), Math.max(0, getBasePrice() - voucherDiscount)) : 0)
+          ) === 0 ? (
+            <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-400 space-y-1">
+              <p className="font-bold flex items-center gap-1">
+                <CheckCircle2 className="w-4 h-4" /> Tagihan Rp 0 (Lunas Otomatis):
+              </p>
+              <p className="text-[11px] text-emerald-300/90">
+                Tagihan ini sepenuhnya tertutup oleh diskon / saldo komisi referral Anda. Tidak ada transaksi transfer bank yang diperlukan. Lisensi akan langsung aktif saat tombol diklik.
+              </p>
+            </div>
+          ) : (
+            <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs text-slate-600 dark:text-slate-300 space-y-1">
+              <p className="font-bold text-[#0093E5] flex items-center gap-1">
+                <ShieldCheck className="w-4 h-4" /> Keamanan Pembayaran Gateway Resmi:
+              </p>
+              <p className="text-[11px]">
+                Setelah mengklik tombol di bawah, Anda akan diarahkan ke halaman pembayaran resmi yang aman dan terenkripsi. Pilihan pembayaran tersedia via <strong>QRIS, Virtual Account Bank (BCA, Mandiri, BNI, BRI), E-Wallet, dan Kartu Debit/Kredit</strong>.
+              </p>
+            </div>
+          )}
 
           <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={() => setIsCheckoutModalOpen(false)}>
@@ -1565,9 +1665,27 @@ export default function SubscriptionsPage() {
               variant="gradient-tenant"
               isLoading={isProcessingCheckout}
               disabled={isStagingActionDisabled}
-              leftIcon={<ExternalLink className="w-4 h-4" />}
+              leftIcon={
+                Math.max(
+                  0,
+                  Math.max(0, getBasePrice() - voucherDiscount) -
+                    (useReferralBalance ? Math.min(Number(referralWallet?.balance || 0), Math.max(0, getBasePrice() - voucherDiscount)) : 0)
+                ) === 0 ? (
+                  <Zap className="w-4 h-4" />
+                ) : (
+                  <ExternalLink className="w-4 h-4" />
+                )
+              }
             >
-              {isStagingActionDisabled ? 'Pembayaran Dinonaktifkan di Staging' : 'Bayar Sekarang (Buka Gateway)'}
+              {isStagingActionDisabled
+                ? 'Pembayaran Dinonaktifkan di Staging'
+                : Math.max(
+                    0,
+                    Math.max(0, getBasePrice() - voucherDiscount) -
+                      (useReferralBalance ? Math.min(Number(referralWallet?.balance || 0), Math.max(0, getBasePrice() - voucherDiscount)) : 0)
+                  ) === 0
+                ? 'Aktifkan Langganan Sekarang (Bebas Biaya)'
+                : 'Bayar Sekarang (Buka Gateway)'}
             </Button>
           </div>
         </form>
