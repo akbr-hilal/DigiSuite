@@ -755,21 +755,21 @@ export function Sidebar() {
                 isCollapsed ? 'justify-center px-2' : 'space-x-3 px-3'
               } py-2.5 rounded-xl text-sm font-semibold transition-all ${
                 pathname === '/referral'
-                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-bold'
-                  : 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/5 border border-emerald-500/20 hover:bg-emerald-500/15'
+                  ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30 font-bold'
+                  : 'text-amber-600 dark:text-amber-400 bg-amber-500/5 border border-amber-500/20 hover:bg-amber-500/15'
               }`}
               title={isCollapsed ? 'Program Referral' : undefined}
             >
-              <Gift className="w-5 h-5 text-emerald-500 shrink-0" />
+              <Gift className="w-5 h-5 text-amber-500 shrink-0" />
               {!isCollapsed && (
                 <div className="flex-1">
                   <div className="flex items-center justify-between">
                     <p className="font-bold">Program Referral</p>
-                    <span className="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                      5% Komisi
+                    <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                      Segera Hadir
                     </span>
                   </div>
-                  <p className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 font-normal">Undang Teman & Cuan</p>
+                  <p className="text-[10px] text-amber-600/80 dark:text-amber-400/80 font-normal">Nantikan Program Kemitraan</p>
                 </div>
               )}
             </Link>
